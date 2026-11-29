@@ -25,7 +25,7 @@ const pricing: VsPricing = {
   ],
   notForYou: [
     'You need live chat, phone, WhatsApp or a marketplace of apps today.',
-    'You need AI that answers tickets on its own today: auto-answer is not built yet (reply drafts and triage are shipped).',
+    'You need AI that answers most tickets on its own from day one: Colliedesk sends by itself only from articles whose drafts were sent as written 10 times, so it starts small.',
     'You want the founding price and have more than 20 GiB of Freshdesk attachments: founding includes 20 GiB, imported files included.',
   ],
 };
@@ -44,7 +44,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Is Colliedesk ready to replace Freshdesk today?',
-    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. Not built yet: AI auto-answer, automations, macros, CSAT, live chat (coming Q1 2027) and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks $99 every 3 months for life and includes the migration.',
+    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. AI auto-answer is shipped, off until an admin turns it on, and sends only where drafts proved right. Not built yet: automations, macros, CSAT, live chat (coming Q1 2027) and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks $99 every 3 months for life and includes the migration.',
   },
   {
     q: 'Can I get my tickets out of Freshdesk with the full conversation?',
@@ -60,11 +60,11 @@ Freshdesk prices are per agent per month, as published on ${PRICES_READ}. The fi
 |---|---|---|
 | Plans | Growth $23 / $19, Pro $66 / $55, Enterprise $107 / $89 per agent per month | ${c.price} |
 | AI drafting | Freddy AI Copilot $35 / $29 per agent per month, add-on for Pro and Enterprise only | ${c.ai} |
-| AI agent | 500 sessions free once per account, then $49 per 100 sessions | Auto-answer with a human in the loop, same AI pricing (not built yet) |
+| AI agent | 500 sessions free once per account, then $49 per 100 sessions | Auto-answer only where drafts proved right, off until an admin turns it on, included until billing ships |
 | Free option | No free plan on the pricing page; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
 
-List prices before tax. On Colliedesk, AI reply drafts and triage are included with a monthly allowance; with your own key your provider bills you. Auto-answer, once it ships, is ${AI_RESOLUTION} per resolution.
+List prices before tax. On Colliedesk, AI reply drafts and triage are included with a monthly allowance; with your own key your provider bills you. Auto-answer is included until billing ships, then ${AI_RESOLUTION} per resolution.
 
 ## Leaving: what Freshdesk gives you
 
