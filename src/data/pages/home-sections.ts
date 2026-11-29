@@ -101,7 +101,6 @@ export const GUARANTEES: readonly (readonly [title: string, text: string])[] = [
 export const STATUS_NOTE = `Live from ${new URL(STATUS_PAGE).host}, checked from several regions. Paid plans: 99.9% uptime a month, with service credits.`;
 /** Roadmap items still to come, with their state on the roadmap and their issue. */
 export const STILL_COMING: readonly { title: string; text: string; state: string; issue: number; soon?: boolean }[] = [
-  { title: 'Live chat widget', text: 'Chats from your site land in the same inbox as email.', state: 'Coming Q1 2027', issue: 124, soon: true },
   { title: 'Zendesk importer', text: 'Move from Zendesk with the same reconcile report.', state: 'Later', issue: 122 },
 ];
 export const issueHref = (n: number): string => `${REPO}/issues/${n}`;
