@@ -103,6 +103,5 @@ export const STATUS_NOTE = `Live from ${new URL(STATUS_PAGE).host}, checked from
 export const STILL_COMING: readonly { title: string; text: string; state: string; issue: number; soon?: boolean }[] = [
   { title: 'Live chat widget', text: 'Chats from your site land in the same inbox as email.', state: 'Coming Q1 2027', issue: 124, soon: true },
   { title: 'Zendesk importer', text: 'Move from Zendesk with the same reconcile report.', state: 'Later', issue: 122 },
-  { title: 'Auto-answer where drafts proved right', text: 'Only for topics where drafts were accurate, with a person in the loop.', state: 'Planned', issue: 281 },
 ];
 export const issueHref = (n: number): string => `${REPO}/issues/${n}`;
