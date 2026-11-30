@@ -64,6 +64,13 @@ Business is the lowest Chatwoot plan with automation rules and teams.
 
 ${statusTable}
 
+## Related pages
+
+- [Colliedesk vs Zammad](/vs/zammad)
+- [Colliedesk vs FreeScout](/vs/freescout)
+- [Colliedesk open source: license and self-hosting](/open-source)
+- [Every Colliedesk comparison](/compare)
+
 ## Sources
 
 Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.

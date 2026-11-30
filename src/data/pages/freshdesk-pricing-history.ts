@@ -134,7 +134,7 @@ A per-agent bill grows with every hire. A flat price stays the same as you add a
 
 Five agents on Freshdesk Pro with Copilot pay $5,040 a year billed annually ([pricing page](${SRC.pricing}), read on ${READ}). ${FOUNDING_LEAD || `Colliedesk ${OUR_PLAN} is ${OUR_PRICE} for up to 10 agents.`} AI reply drafts are included up to a monthly allowance. [Start the 14-day trial, no card](${TRIAL_HREF}).
 
-Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). The [Freshdesk import](/migrate/freshdesk) moves tickets, replies, private notes and attachments. See what your workspace would pay on [Colliedesk pricing](/pricing).
+Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). The [Freshdesk import](/migrate/freshdesk) moves tickets, replies, private notes and attachments. See what your workspace would pay on [Colliedesk pricing](/pricing). Want a copy of your tickets before the renewal? [Export your tickets from Freshdesk](/migrate/freshdesk/export) compares the CSV export, the account export and the API.
 
 ## Method
 

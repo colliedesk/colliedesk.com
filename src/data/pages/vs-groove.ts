@@ -60,6 +60,13 @@ ${c.export}
 
 ${statusTable}
 
+## Related pages
+
+- [Colliedesk vs Help Scout](/vs/help-scout)
+- [Colliedesk vs Front](/vs/front)
+- [Export conversations from Help Scout](/migrate/help-scout/export)
+- [Every Colliedesk comparison](/compare)
+
 ## Sources
 
 Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.

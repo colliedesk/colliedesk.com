@@ -48,6 +48,14 @@ const body = `## The short answer
 
 ${statusTable}
 
+## Related pages
+
+- [Colliedesk vs Zammad](/vs/zammad)
+- [Colliedesk vs Chatwoot](/vs/chatwoot)
+- [Self-hosted helpdesk](/self-hosted-helpdesk)
+- [Export your tickets from Freshdesk](/migrate/freshdesk/export)
+- [Every Colliedesk comparison](/compare)
+
 ## Sources
 
 Read on ${PRICES_READ}.
