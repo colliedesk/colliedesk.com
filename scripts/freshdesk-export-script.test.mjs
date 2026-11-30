@@ -56,7 +56,9 @@ function certificate(dir) {
 
 const ticketTime = (id) => `2026-01-01T${LIVE[id] ?? '00:00'}:00Z`;
 
-function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = false, idle = false }) {
+function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = false, idle = false, archivedDuringRun = false }) {
+  // archivedDuringRun: ticket 2 is in the list, then Freshdesk archives it before the script reads it.
+  const archived = archivedDuringRun ? [...ARCHIVED, 2] : ARCHIVED;
   // idle: every ticket is archived or gone, so the ticket list is empty.
   const live = idle ? {} : LIVE;
   const seen = { throttled: false, failedOnce: false, keyOnFileHost: false };
@@ -100,14 +102,14 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
     if (parts[0] === 'tickets' && parts[1] === 'archived') {
       const id = Number(parts[2]);
       if (archiveRefused) return send(res, 403, { message: 'archive not enabled' });
-      if (!ARCHIVED.includes(id)) return send(res, 404, {});
+      if (!archived.includes(id)) return send(res, 404, {});
       return parts[3] === 'conversations' ? page(res, url, conversations(id)) : send(res, 200, ticket(id, { archived: true }));
     }
     if (parts[0] === 'tickets') {
       const id = Number(parts[1]);
       if (id === 4 && !seen.failedOnce) { seen.failedOnce = true; return send(res, 503, {}); }
-      if (parts[2] === 'conversations') return live[id] ? page(res, url, conversations(id)) : send(res, 404, {});
-      if (live[id]) return send(res, 200, ticket(id));
+      if (parts[2] === 'conversations') return live[id] && !archived.includes(id) ? page(res, url, conversations(id)) : send(res, 404, {});
+      if (live[id] && !archived.includes(id)) return send(res, 200, ticket(id));
       if (id === SPAM) return send(res, 200, ticket(id, { spam: true }));
       if (id === DELETED) return send(res, 200, ticket(id, { deleted: true }));
       return send(res, 404, {});
@@ -127,7 +129,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
 
 const listen = (server) => new Promise((resolve) => server.listen(0, 'localhost', () => resolve(server.address().port)));
 
-async function runExport({ dirty = false, ...variant } = {}) {
+async function runExport({ dirty = false, finder = false, ...variant } = {}) {
   const script = scriptFromPage();
   const dir = mkdtempSync(join(tmpdir(), 'freshdesk-export-'));
   const tls = certificate(dir);
@@ -143,6 +145,7 @@ async function runExport({ dirty = false, ...variant } = {}) {
     await new Promise((resolve) => fake.files.listen(filesPort, 'localhost', resolve));
     execFileSync('mkdir', [work]);
     if (dirty) writeFileSync(join(work, 'tickets.ndjson'), '{"id":1}\n');
+    if (finder) { writeFileSync(join(work, '.DS_Store'), ''); writeFileSync(join(work, 'freshdesk-export.sh'), '# saved copy\n'); }
     writeFileSync(join(dir, 'export.sh'), script);
     const child = spawn('bash', [join(dir, 'export.sh')], {
       cwd: work,
@@ -208,4 +211,16 @@ test('the script refuses a folder that already holds files, so a new run never m
   assert.notEqual(run.code, 0);
   assert.match(run.out, /empty folder/);
   assert.equal(run.read('tickets.ndjson'), '{"id":1}\n', 'the old export is left as it was');
+});
+
+test('a listed ticket that Freshdesk archives during the run is read from the archive', opts, async () => {
+  const run = await runExport({ archivedDuringRun: true });
+  assert.equal(run.code, 0, run.out);
+  assert.match(run.out, /^Tickets exported: 6 live, 4 archived$/m);
+  assert.match(run.out, /^Not exported: 1 spam, 1 deleted, 2 ids with no ticket$/m);
+});
+
+test('a folder holding only the script and a Finder .DS_Store file counts as empty', opts, async () => {
+  const run = await runExport({ finder: true });
+  assert.equal(run.code, 0, run.out);
 });
