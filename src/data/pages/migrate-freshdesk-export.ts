@@ -42,7 +42,7 @@ touch ids-live.txt ids-archived.txt ids-spam.txt ids-deleted.txt ids-absent.txt 
 get() {
   local code tries=0 wait
   while :; do
-    code=$(curl -sS -K auth.conf -o body.json -D headers.txt -w '%{http_code}' "$1") || code=000
+    code=$(curl -sSg --connect-timeout 30 --max-time 600 -K auth.conf -o body.json -D headers.txt -w '%{http_code}' "$1") || code=000
     if [ "$code" = 429 ]; then
       wait=$(awk -F': ' 'tolower($1)=="retry-after" {print $2+0}' headers.txt)
       [ -n "$wait" ] || wait=60
@@ -106,17 +106,17 @@ while [ "$id" -lt "$max" ] || [ "$misses" -lt "$PROBE_AHEAD" ]; do
 
   # 4. The ticket, every page of its conversations, then its files while the links are fresh.
   jq -c --arg k "$kind" '. + {export_kind: $k}' body.json >> tickets.ndjson.partial
-  jq -r '.attachments[]? | [.id, (.size // .file_size), .name, .attachment_url] | @tsv' body.json > files.tsv
+  jq -r '.attachments[]? | [.id, (.size // .file_size // -1), (.name // "" | if . == "" then "unnamed" else . end), .attachment_url] | @tsv' body.json > files.tsv
   url="$API/$path/$id/conversations?per_page=100"
   while [ -n "$url" ]; do
     need "$(get "$url")" "conversations of ticket $id"
     jq -c '.[]' body.json >> conversations.ndjson.partial
-    jq -r '.[].attachments[]? | [.id, (.size // .file_size), .name, .attachment_url] | @tsv' body.json >> files.tsv
+    jq -r '.[].attachments[]? | [.id, (.size // .file_size // -1), (.name // "" | if . == "" then "unnamed" else . end), .attachment_url] | @tsv' body.json >> files.tsv
     url=$(next_link)
   done
   while IFS=$'\t' read -r fid size name furl; do
     file="attachments/$fid-$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' _)"
-    if ! curl -sSfL -o "$file" "$furl"; then echo "$fid download failed (ticket $id)" >> attachment-errors.txt
+    if ! curl -sSfLg --connect-timeout 30 --max-time 600 -o "$file" "$furl"; then echo "$fid download failed (ticket $id)" >> attachment-errors.txt
     elif [ "$(wc -c < "$file" | tr -d ' ')" != "$size" ]; then echo "$fid size differs from $size (ticket $id)" >> attachment-errors.txt; fi
   done < files.tsv
 done
@@ -133,17 +133,17 @@ echo "Conversations exported: $(n conversations.ndjson)"
 echo "Attachments: $(find attachments -type f | wc -l | tr -d ' ') files," \
   "$(find attachments -type f -exec cat {} + | wc -c | tr -d ' ') bytes; size or download problems: $(n attachment-errors.txt)"`;
 
-const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, archived tickets included, and ends with counts you check against Freshdesk's own total. Use Freshdesk's CSV export when a spreadsheet of ticket fields is enough; use the script when you must show that nothing is missing before you cancel.
+const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, archived tickets included, and ends with counts you check against Freshdesk's own total. Freshdesk's All tickets export (CSV or Excel) has the ticket fields only: no replies, notes or archived tickets.
 
 | What you get | Ticket list export (CSV/Excel) | Account export (XML) | API script on this page |
 |---|---|---|---|
 | Ticket fields (subject, status, priority, dates) | Yes, fields you choose | Yes | Yes |
 | Replies and private notes | No | Yes | Yes, every page of each ticket's conversations |
 | Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id |
-| Attachments | No | Not covered in Freshdesk's export articles | Downloaded into \`attachments/\` |
+| Attachments | Not offered in Freshdesk's export article | Not covered in Freshdesk's export articles | Downloaded into \`attachments/\` |
 | Customers | Separate contact and company exports | The customer list | No |
 | Counts you can check | No | No | Yes, printed at the end |
-| Who can run it | Admin or Supervisor | The Account Administrator | Anyone whose API key can view the tickets |
+| Who can run it | Admin or Supervisor whose role has export permission | The Account Administrator | Anyone whose API key can view the tickets |
 
 Moving to a new helpdesk, not keeping a backup? Skip to [Moving to Colliedesk](#moving-to-colliedesk): its importer reads the same API for you.
 
@@ -205,7 +205,7 @@ ${script}
 - **Archive refused.** If Freshdesk answers 403 on the archive endpoint, the script stops trying it, says so in its last lines and reads the rest. Archived tickets then count as ids with no ticket.
 - **10 conversations.** \`include=conversations\` returns at most 10. The script calls \`/conversations\` for each ticket and follows every page.
 - **Attachment links.** The docs do not say how long a link works, so the script downloads each file right after its ticket. It sends no API key with the downloads. A failed download, or a file whose size differs from what Freshdesk reported, goes into \`attachment-errors.txt\`. The script downloads only the files in each ticket's and reply's \`attachments\` list. It does not download images pasted inside a message; the HTML \`body\` keeps whatever link Freshdesk put there.
-- **Rate limits** are per minute, by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute, with a separate 40 a minute for the ticket list. Freshdesk says ticket list and view calls have such a separate limit, and nearly every call the script makes starts with \`/tickets\`. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
+- **Rate limits** are per minute (accounts Freshdesk has not moved to per-minute limits have hourly ones), by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute, with a separate 40 a minute for the ticket list. Freshdesk says ticket list and view calls have such a separate limit, and nearly every call the script makes starts with \`/tickets\`. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
 
 The script retries a 5xx error 4 times and stops at any other error. It writes tickets and conversations to \`.partial\` files that are renamed only at the end, so a stopped run never looks complete. It refuses a folder that already holds files other than the script, so a second run never mixes with the first.
 
@@ -235,7 +235,7 @@ The script ends with five lines (six if the archive was refused):
 
 ## Moving to Colliedesk
 
-Colliedesk's importer reads the same API for you, from **Settings > Data > Import from Freshdesk** in the app or the \`collie import freshdesk\` command. It copies tickets with every reply and note, archived tickets, attachments with a SHA-256 checksum, tags, contacts, companies and time entries. It ends with a reconcile report: if one count does not match, the report says **FAILED** and lists the Freshdesk ids. The [import guide](/docs/import-freshdesk) has the steps.
+Colliedesk's importer reads the same API for you, from **Settings > Data > Import from Freshdesk** in the app or the \`collie import freshdesk\` command. It copies tickets with every reply and note, archived tickets where your Freshdesk plan allows the archive API, attachments with a SHA-256 checksum, tags, contacts, companies and time entries. It ends with a reconcile report: if one count does not match, the report says **FAILED** and lists the Freshdesk ids. The [import guide](/docs/import-freshdesk) has the steps.
 
 [Start the free trial](${TRIAL_HREF}) and run the import into it; on Colliedesk Cloud the first import extends a trial to 30 days. Compare plans on [Colliedesk pricing](/pricing), or read how the [done-for-you Freshdesk migration](/migrate/freshdesk/done-for-you) works. The full exit plan is in [Migrate from Freshdesk](/migrate/freshdesk). Still choosing a helpdesk? Read [Freshdesk alternatives](/freshdesk-alternative). Leaving another helpdesk too? Read [Export your tickets from Zendesk](/migrate/zendesk/export) or [Export conversations from Help Scout](/migrate/help-scout/export).
 
@@ -263,7 +263,7 @@ const page: Page = {
   summary: 'Export Freshdesk tickets with replies, notes, archived tickets and attachments: CSV export vs account export (XML) vs an API script with completeness counts',
   eyebrow: 'Migrate · Freshdesk · Export',
   h1: 'Export every Freshdesk ticket and reply, archived ones too, with a 107-line script',
-  lede: 'The All tickets export leaves out every reply and note. Here is what each Freshdesk export keeps, and a script for the rest.',
+  lede: 'Three ways to get tickets out of Freshdesk, what each one keeps, and the counts that show nothing is missing before you cancel.',
   cta: true,
   ctaCall: { href: '/docs/import-freshdesk', label: 'Import Freshdesk with a reconcile report' },
   body,

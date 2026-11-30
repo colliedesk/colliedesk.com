@@ -64,7 +64,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
   const seen = { throttled: false, failedOnce: false, keyOnFileHost: false };
   const file = (id, ticket) => ({
     id: Number(id), name: id === '902' ? 'report final.pdf' : `file-${id}.txt`,
-    size: id === '903' ? 4 : FILES[id].length, attachment_url: `${filesOrigin}/files/${id}?ticket=${ticket}`,
+    size: id === '903' ? 4 : FILES[id].length, attachment_url: `${filesOrigin}/files/${id}?ticket=${ticket}&part=[1]`, // brackets as in some signed URLs
   });
   const ticket = (id, extra = {}) => ({ id, subject: `Ticket ${id}`, updated_at: ticketTime(id),
     attachments: id === 1 ? [file('901', id)] : [], ...extra });
