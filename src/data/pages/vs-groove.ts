@@ -64,7 +64,7 @@ ${statusTable}
 
 - [Colliedesk vs Help Scout](/vs/help-scout)
 - [Colliedesk vs Front](/vs/front)
-- [Export conversations from Help Scout](/migrate/help-scout/export)
+- [Colliedesk pricing](/pricing)
 - [Every Colliedesk comparison](/compare)
 
 ## Sources

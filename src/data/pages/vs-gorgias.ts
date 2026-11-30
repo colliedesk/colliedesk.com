@@ -53,7 +53,7 @@ ${statusTable}
 
 - [Colliedesk vs Zendesk](/vs/zendesk)
 - [Colliedesk vs Help Scout](/vs/help-scout)
-- [Export your tickets from Zendesk](/migrate/zendesk/export)
+- [Colliedesk pricing](/pricing)
 - [Every Colliedesk comparison](/compare)
 
 ## Sources

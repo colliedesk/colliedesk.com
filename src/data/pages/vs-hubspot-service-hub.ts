@@ -59,7 +59,7 @@ ${statusTable}
 
 - [Colliedesk vs Zendesk](/vs/zendesk)
 - [Colliedesk vs Zoho Desk](/vs/zoho-desk)
-- [Export your tickets from Zendesk](/migrate/zendesk/export)
+- [Colliedesk pricing](/pricing)
 - [Every Colliedesk comparison](/compare)
 
 ## Sources

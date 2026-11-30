@@ -57,7 +57,7 @@ ${COMPARISONS.map((p) => `| [Colliedesk vs ${competitorOf(p)}](${p.path}) | ${p.
 ## Leaving Zendesk or Help Scout
 
 - [Export your tickets from Zendesk](/migrate/zendesk/export): the data export and the API, with the comments.
-- [Export conversations from Help Scout](/migrate/help-scout/export): every thread, with the message text, as one CSV.`;
+- [Export conversations from Help Scout](/migrate/help-scout/export): every thread with the message text, one CSV per inbox (not on the Free plan).`;
 
 const page: Page = {
   jsonLd: [],

@@ -61,7 +61,7 @@ ${statusTable}
 
 - [Colliedesk vs Freshdesk](/vs/freshdesk)
 - [Colliedesk vs HappyFox](/vs/happyfox)
-- [Export your tickets from Freshdesk](/migrate/freshdesk/export)
+- [Colliedesk pricing](/pricing)
 - [Every Colliedesk comparison](/compare)
 
 ## Sources
