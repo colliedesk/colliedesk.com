@@ -21,16 +21,17 @@ const opts = { skip: built ? false : 'no _site/: run `pnpm build` first' };
 const KEY = 'test-api-key';
 const PAGE_SIZE = 2; // the stand-in ignores per_page so a handful of tickets spans several pages
 const PAGE_CAP = 2; // ticket list pages per query; Freshdesk's is 300, the test lowers the script's constant to match
+const PROBE_AHEAD = 5; // ids past the highest found one that must all be missing before the script stops
 
 // The account, written out by hand. Live tickets sorted by updated_at; 6 and 7 share one time.
 const LIVE = { 1: '01:00', 2: '02:00', 4: '03:00', 6: '04:00', 7: '04:00', 10: '05:00', 12: '06:00' };
-const ARCHIVED = [3, 8];
+const ARCHIVED = [3, 8, 14]; // 14 is above the highest listed id
 const SPAM = 5;
 const DELETED = 9;
-// 11 does not exist. Ticket 1 has 13 replies and notes (more than the 10 include=conversations embeds).
-const CONVERSATIONS = { 1: 13, 2: 1, 3: 3, 4: 1, 6: 1, 7: 1, 8: 0, 10: 1, 12: 1 };
+// 11 and 13 do not exist. Ticket 1 has 13 replies and notes (more than the 10 include=conversations embeds).
+const CONVERSATIONS = { 1: 13, 2: 1, 3: 3, 4: 1, 6: 1, 7: 1, 8: 0, 10: 1, 12: 1, 14: 1 };
 // Files: 901 on ticket 1, 902 on ticket 1's first reply, 903 on archived ticket 3's first reply.
-// 903 is reported as 4 bytes but serves 3.
+// 903 is reported as 4 bytes but serves 3. 901 is served through a redirect.
 const FILES = { 901: 'hello', 902: 'quarter', 903: 'abc' };
 
 function fail(message) {
@@ -41,7 +42,9 @@ function scriptFromPage() {
   const md = readFileSync(twin, 'utf8');
   const script = md.match(/<summary>Show the script[^<]*<\/summary>\s*```bash\n([\s\S]*?)\n```/)?.[1] ?? fail('no bash script in a <details> block on the page');
   assert.match(script, /^PAGES_PER_WINDOW=300\b/m, 'the script names the 300-page cap in one constant');
-  return script.replace(/^PAGES_PER_WINDOW=300\b/m, `PAGES_PER_WINDOW=${PAGE_CAP}`);
+  assert.match(script, /^PROBE_AHEAD=200\b/m, 'the script names how far it looks past the highest id in one constant');
+  return script.replace(/^PAGES_PER_WINDOW=300\b/m, `PAGES_PER_WINDOW=${PAGE_CAP}`)
+    .replace(/^PROBE_AHEAD=200\b/m, `PROBE_AHEAD=${PROBE_AHEAD}`);
 }
 
 function certificate(dir) {
@@ -53,7 +56,9 @@ function certificate(dir) {
 
 const ticketTime = (id) => `2026-01-01T${LIVE[id] ?? '00:00'}:00Z`;
 
-function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = false }) {
+function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = false, idle = false }) {
+  // idle: every ticket is archived or gone, so the ticket list is empty.
+  const live = idle ? {} : LIVE;
   const seen = { throttled: false, failedOnce: false, keyOnFileHost: false };
   const file = (id, ticket) => ({
     id: Number(id), name: id === '902' ? 'report final.pdf' : `file-${id}.txt`,
@@ -70,7 +75,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
     if (n > cap) return send(res, 400, { message: `page ${n} is past the cap of ${cap}` });
     if (n * PAGE_SIZE < items.length) {
       url.searchParams.set('page', String(n + 1));
-      res.setHeader('Link', `<${url.href}>; rel="next"`);
+      res.setHeader('Link', `< ${url.href}>;rel="next"`);
     }
     send(res, 200, items.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE));
   };
@@ -82,7 +87,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
     if (url.pathname === '/api/v2/tickets') {
       if (!seen.throttled) { seen.throttled = true; res.setHeader('Retry-After', '1'); return send(res, 429, {}); }
       const since = url.searchParams.get('updated_since') ?? fail('tickets listed without updated_since');
-      const items = Object.keys(LIVE).map(Number).map((id) => ticket(id))
+      const items = Object.keys(live).map(Number).map((id) => ticket(id))
         .filter((t) => (exclusiveSince ? t.updated_at > since : t.updated_at >= since))
         .sort((a, b) => a.updated_at.localeCompare(b.updated_at) || a.id - b.id)
         .map(({ attachments, ...rest }) => rest); // the list has no attachments
@@ -90,7 +95,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
     }
     if (url.pathname === '/api/v2/search/tickets') {
       assert.equal(url.searchParams.get('query'), `"created_at:>'2000-01-01'"`);
-      return send(res, 200, { total: Object.keys(LIVE).length, results: [] });
+      return send(res, 200, { total: Object.keys(live).length, results: [] });
     }
     if (parts[0] === 'tickets' && parts[1] === 'archived') {
       const id = Number(parts[2]);
@@ -101,8 +106,8 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
     if (parts[0] === 'tickets') {
       const id = Number(parts[1]);
       if (id === 4 && !seen.failedOnce) { seen.failedOnce = true; return send(res, 503, {}); }
-      if (parts[2] === 'conversations') return LIVE[id] ? page(res, url, conversations(id)) : send(res, 404, {});
-      if (LIVE[id]) return send(res, 200, ticket(id));
+      if (parts[2] === 'conversations') return live[id] ? page(res, url, conversations(id)) : send(res, 404, {});
+      if (live[id]) return send(res, 200, ticket(id));
       if (id === SPAM) return send(res, 200, ticket(id, { spam: true }));
       if (id === DELETED) return send(res, 200, ticket(id, { deleted: true }));
       return send(res, 404, {});
@@ -111,7 +116,9 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
   });
   const files = createServer(tls, (req, res) => {
     if (req.headers.authorization) { seen.keyOnFileHost = true; res.writeHead(400); return res.end(); }
-    const id = new URL(req.url, 'https://x').pathname.split('/').pop();
+    const path = new URL(req.url, 'https://x').pathname;
+    if (path === '/files/901') { res.writeHead(302, { Location: '/stored/901' }); return res.end(); }
+    const id = path.split('/').pop();
     res.writeHead(FILES[id] ? 200 : 404);
     res.end(FILES[id] ?? '');
   });
@@ -120,7 +127,7 @@ function stand_in({ tls, filesOrigin, exclusiveSince = false, archiveRefused = f
 
 const listen = (server) => new Promise((resolve) => server.listen(0, 'localhost', () => resolve(server.address().port)));
 
-async function runExport(variant = {}) {
+async function runExport({ dirty = false, ...variant } = {}) {
   const script = scriptFromPage();
   const dir = mkdtempSync(join(tmpdir(), 'freshdesk-export-'));
   const tls = certificate(dir);
@@ -135,6 +142,7 @@ async function runExport(variant = {}) {
     const apiPort = await listen(fake.api);
     await new Promise((resolve) => fake.files.listen(filesPort, 'localhost', resolve));
     execFileSync('mkdir', [work]);
+    if (dirty) writeFileSync(join(work, 'tickets.ndjson'), '{"id":1}\n');
     writeFileSync(join(dir, 'export.sh'), script);
     const child = spawn('bash', [join(dir, 'export.sh')], {
       cwd: work,
@@ -163,18 +171,18 @@ for (const exclusiveSince of [false, true]) {
     const run = await runExport({ exclusiveSince });
     assert.equal(run.code, 0, run.out);
     assert.match(run.out, /^Freshdesk filter total \(archived not counted\): 7$/m);
-    assert.match(run.out, /^Tickets exported: 7 live, 2 archived$/m);
-    assert.match(run.out, /^Not exported: 1 spam, 1 deleted, 1 ids with no ticket$/m);
-    assert.match(run.out, /^Conversations exported: 22$/m);
+    assert.match(run.out, /^Tickets exported: 7 live, 3 archived$/m);
+    assert.match(run.out, /^Not exported: 1 spam, 1 deleted, 2 ids with no ticket$/m);
+    assert.match(run.out, /^Conversations exported: 23$/m);
     assert.match(run.out, /^Attachments: 3 files, 15 bytes; size or download problems: 1$/m);
     const ids = run.lines('tickets.ndjson').map((l) => JSON.parse(l).id).sort((a, b) => a - b);
-    assert.deepEqual(ids, [1, 2, 3, 4, 6, 7, 8, 10, 12]);
-    assert.equal(run.lines('conversations.ndjson').length, 22);
+    assert.deepEqual(ids, [1, 2, 3, 4, 6, 7, 8, 10, 12, 14]);
+    assert.equal(run.lines('conversations.ndjson').length, 23);
     assert.deepEqual(readdirSync(join(run.work, 'attachments')).sort(), ['901-file-901.txt', '902-report_final.pdf', '903-file-903.txt']);
     assert.match(run.read('attachment-errors.txt'), /^903\b/m);
     assert.deepEqual(run.lines('ids-spam.txt'), ['5']);
     assert.deepEqual(run.lines('ids-deleted.txt'), ['9']);
-    assert.deepEqual(run.lines('ids-absent.txt'), ['11']);
+    assert.deepEqual(run.lines('ids-absent.txt'), ['11', '13'], 'the missing ids after the last ticket are not listed');
     assert.ok(!readdirSync(run.work).some((f) => f.endsWith('.partial') || f === 'auth.conf'), 'no partial files or key file left');
     assert.equal(run.seen.keyOnFileHost, false, 'the API key never goes to the attachment host');
   });
@@ -185,4 +193,19 @@ test('when Freshdesk refuses the archive endpoint, the run says archived tickets
   assert.equal(run.code, 0, run.out);
   assert.match(run.out, /^Archived tickets: not checked/m);
   assert.match(run.out, /^Tickets exported: 7 live, 0 archived$/m);
+});
+
+test('an account with every ticket archived still exports them all', opts, async () => {
+  const run = await runExport({ idle: true });
+  assert.equal(run.code, 0, run.out);
+  assert.match(run.out, /^Freshdesk filter total \(archived not counted\): 0$/m);
+  assert.match(run.out, /^Tickets exported: 0 live, 3 archived$/m);
+  assert.match(run.out, /^Conversations exported: 4$/m);
+});
+
+test('the script refuses a folder that already holds files, so a new run never mixes with an old one', opts, async () => {
+  const run = await runExport({ dirty: true });
+  assert.notEqual(run.code, 0);
+  assert.match(run.out, /empty folder/);
+  assert.equal(run.read('tickets.ndjson'), '{"id":1}\n', 'the old export is left as it was');
 });

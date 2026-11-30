@@ -13,7 +13,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Does the Freshdesk API export include archived tickets?',
-    a: 'Not from the ticket list. Freshdesk archives a closed ticket after 120 days with no activity, and the API reads an archived ticket only by its id, from `/api/v2/tickets/archived/[id]`. The script on this page tries every id the list did not return.',
+    a: 'Not from the ticket list. Freshdesk archives a closed ticket after 120 days with no activity, and the API reads an archived ticket only by its id, from `/api/v2/tickets/archived/[id]`. The script on this page tries every id the list did not return, and goes on past the highest one.',
   },
   {
     q: 'How long do Freshdesk attachment links last?',
@@ -29,11 +29,13 @@ const script = String.raw`set -euo pipefail
 umask 077
 API="https://$FRESHDESK_DOMAIN/api/v2"
 PAGES_PER_WINDOW=300 # Freshdesk returns at most 300 pages for one ticket list query
+PROBE_AHEAD=200 # stop after this many ids in a row past the highest listed one do not exist
+[ -z "$(ls -A | grep -v '\.sh$')" ] || { echo "Run the script in an empty folder; this one has files." >&2; exit 1; }
 # The key comes from the environment or a hidden prompt, never from the command line.
 printenv FRESHDESK_API_KEY > /dev/null || { read -rsp 'Freshdesk API key: ' FRESHDESK_API_KEY; echo; }
 printf 'user = "%s:X"\n' "$FRESHDESK_API_KEY" > auth.conf
 trap 'rm -f auth.conf body.json headers.txt files.tsv listed.txt' EXIT
-rm -rf ./*.partial ids-*.txt attachment-errors.txt attachments && mkdir attachments
+mkdir attachments
 touch ids-live.txt ids-archived.txt ids-spam.txt ids-deleted.txt ids-absent.txt attachment-errors.txt
 
 # GET one API URL into body.json and print the HTTP status. Waits on 429, retries a 5xx 4 times.
@@ -50,7 +52,7 @@ get() {
     echo "$code"; return
   done
 }
-next_link() { awk 'tolower($0) ~ /^link:.*rel="?next/ {match($0, /<[^>]*>/); print substr($0, RSTART + 1, RLENGTH - 2)}' headers.txt; }
+next_link() { awk 'tolower($0) ~ /^link:.*rel="?next/ {match($0, /<[^>]*>/); u = substr($0, RSTART + 1, RLENGTH - 2); gsub(/ /, "", u); print u}' headers.txt; }
 need() { [ "$1" = 200 ] || { echo "HTTP $1 on $2" >&2; exit 1; }; }
 
 # 1. List every ticket id outside the archive, oldest update first. One query stops after 300
@@ -77,13 +79,14 @@ sort -nu listed.txt -o listed.txt
 code=$(get "$API/search/tickets?query=%22created_at:%3E%272000-01-01%27%22")
 total=$([ "$code" = 200 ] && jq -r .total body.json || echo "unavailable (HTTP $code)")
 
-# 3. Look up every id from 1 to the highest listed: live, archived, spam, deleted or absent.
-archive=yes
+# 3. Look up every id: live, archived, spam, deleted or absent. Past the highest listed id, go on
+#    until 200 ids in a row do not exist: an old account may hold only archived tickets.
+archive=yes misses=0 gap="" id=0
 max=$(tail -n 1 listed.txt | grep . || echo 0)
 exec 3< listed.txt
 read -r listed <&3 || listed=0
-for ((id = 1; id <= max; id++)); do
-  kind=absent path=tickets
+while [ "$id" -lt "$max" ] || [ "$misses" -lt "$PROBE_AHEAD" ]; do
+  id=$((id + 1)) kind=absent path=tickets
   if [ "$id" = "$listed" ]; then read -r listed <&3 || listed=0
   elif [ "$archive" = yes ]; then
     code=$(get "$API/tickets/archived/$id")
@@ -93,6 +96,9 @@ for ((id = 1; id <= max; id++)); do
     code=$(get "$API/tickets/$id")
     [ "$code" = 404 ] || { need "$code" "ticket $id"; kind=$(jq -r 'if .spam then "spam" elif .deleted then "deleted" else "live" end' body.json); }
   fi
+  if [ "$kind" = absent ]; then gap="$gap $id" misses=$((misses + 1)); continue; fi
+  for g in $gap; do echo "$g" >> ids-absent.txt; done
+  gap="" misses=0
   echo "$id" >> "ids-$kind.txt"
   case $kind in live|archived) ;; *) continue ;; esac
 
@@ -108,7 +114,7 @@ for ((id = 1; id <= max; id++)); do
   done
   while IFS=$'\t' read -r fid size name furl; do
     file="attachments/$fid-$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' _)"
-    if ! curl -sSf -o "$file" "$furl"; then echo "$fid download failed (ticket $id)" >> attachment-errors.txt
+    if ! curl -sSfL -o "$file" "$furl"; then echo "$fid download failed (ticket $id)" >> attachment-errors.txt
     elif [ "$(wc -c < "$file" | tr -d ' ')" != "$size" ]; then echo "$fid size differs from $size (ticket $id)" >> attachment-errors.txt; fi
   done < files.tsv
 done
@@ -125,13 +131,13 @@ echo "Conversations exported: $(n conversations.ndjson)"
 echo "Attachments: $(find attachments -type f | wc -l | tr -d ' ') files," \
   "$(find attachments -type f -exec cat {} + | wc -c | tr -d ' ') bytes; size or download problems: $(n attachment-errors.txt)"`;
 
-const body = `Freshdesk's ticket list export (CSV or Excel) has no replies, notes or archived tickets. To get all of them, run the account export (XML), or the 99-line script in section 3: it reads the Freshdesk API and ends with counts you check against Freshdesk's own total before you cancel.
+const body = `The 105-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, archived tickets included, and ends with counts you check against Freshdesk's own total. Freshdesk's built-in exports give you the ticket fields (CSV or Excel) or an XML backup that Freshdesk suggests a developer converts.
 
 | What you get | Ticket list export (CSV/Excel) | Account export (XML) | API script on this page |
 |---|---|---|---|
 | Ticket fields (subject, status, priority, dates) | Yes, fields you choose | Yes | Yes |
 | Replies and private notes | No | Yes | Yes, every page of each ticket's conversations |
-| Archived tickets | No | Yes | Yes, looked up by id |
+| Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id |
 | Attachments | No | Not covered in Freshdesk's export articles | Downloaded into \`attachments/\` |
 | Customers | Separate contact and company exports | The customer list | No |
 | Counts you can check | No | No | Yes, printed at the end |
@@ -148,7 +154,7 @@ Use this when you need a spreadsheet, not a backup.
 3. Select **Export** in the top-right corner.
 4. Choose CSV or Excel, and the date range.
 5. Select the ticket fields. To include Description, expand **Show multiline text fields**.
-6. Download the file from **Admin > Account exports** when it is ready.
+6. Download the file from **Admin > Accounts exports** when it is ready.
 
 The export covers only tickets inside the list page's time frame, so set the list to **Any time** first and pick the range in the export window.
 
@@ -157,7 +163,7 @@ The export covers only tickets inside the list page's time frame, so set the lis
 1. Sign in as the Account Administrator.
 2. Go to **Admin > Account > Account Details**.
 3. Under **Export data**, click **Export**.
-4. Wait for the email, or download the file from **Admin > Account exports**. Freshdesk says the export can take up to 10 business days, so start it well before you cancel.
+4. Wait for the email, or download the file from **Admin > Accounts exports**. Freshdesk says the export can take up to 10 business days, so start it well before you cancel.
 5. Open a few tickets in the XML and compare them with Freshdesk.
 
 The file holds your tickets, solutions, forums and customer list. Freshdesk suggests you have a developer convert the XML into a readable format. To move to a new helpdesk you still need an importer.
@@ -167,14 +173,21 @@ The file holds your tickets, solutions, forums and customer list. Freshdesk sugg
 You need someone who can run a shell script; if that is not you, send them this section. The script reads tickets, every page of their replies and notes, archived tickets and attachments, and writes them to files in the folder you run it from.
 
 1. **Get your API key.** In Freshdesk, click your profile picture and open **Profile settings**. The key is below the change password section.
-2. **Set two values** in your shell: \`FRESHDESK_DOMAIN\`, for example \`yourcompany.freshdesk.com\`, and \`FRESHDESK_API_KEY\`. If the key is not set, the script asks for it without showing it. The key never goes on the command line.
-3. **Run the script** in an empty folder. It needs \`bash\`, \`curl\` and \`jq\`.
+2. **Save the script** below as \`freshdesk-export.sh\`. It needs \`bash\`, \`curl\` and \`jq\`.
+3. **Run it from an empty folder.** It asks for the key without showing it, so the key never goes on the command line or into your shell history:
+
+   \`\`\`bash
+   export FRESHDESK_DOMAIN=yourcompany.freshdesk.com
+   mkdir freshdesk-export && cd freshdesk-export
+   bash ../freshdesk-export.sh
+   \`\`\`
+
 4. **Keep what it writes:** \`tickets.ndjson\` and \`conversations.ndjson\` (one JSON object per line), \`attachments/\`, the \`ids-*.txt\` files and \`attachment-errors.txt\`.
 
-We ran it against a local stand-in for the Freshdesk API built from Freshdesk's API docs, not a live Freshdesk account, so check the counts before you cancel (see below).
+We ran it against a local stand-in for the Freshdesk API that follows Freshdesk's API docs, not against a live Freshdesk account, so check the counts before you cancel (see below).
 
 <details>
-<summary>Show the script (99 lines of bash)</summary>
+<summary>Show the script (105 lines of bash)</summary>
 
 \`\`\`bash
 ${script}
@@ -186,13 +199,13 @@ ${script}
 
 - **30 days by default.** Listing tickets returns only those created in the last 30 days unless you pass \`updated_since\`. The script starts at 1970.
 - **300 pages per query.** One list query returns at most 300 pages (30,000 tickets at 100 a page). The script starts a new query 1 second before the last update it saw and skips ids it already has.
-- **Spam and deleted tickets** are left out of the list. **Archived tickets** are not in it either, and are read one by one by id. So the script tries every id from 1 to the highest one the list returned: first as an archived ticket, then as a normal one. It sorts each id into \`ids-live.txt\`, \`ids-archived.txt\`, \`ids-spam.txt\`, \`ids-deleted.txt\` or \`ids-absent.txt\`. An id above the highest listed one is not checked.
-- **Archive refused.** If Freshdesk answers 403 on the archive endpoint, the script says so in its last lines and reads the rest.
+- **Spam and deleted tickets** are left out of the list. For **archived tickets**, the API docs give no endpoint that lists them; the API reads one at a time by id. So the script tries every id the list did not return, first as an archived ticket, then as a normal one. It goes on past the highest listed id until 200 ids in a row do not exist, so an account where every ticket is archived still exports in full. Each id lands in \`ids-live.txt\`, \`ids-archived.txt\`, \`ids-spam.txt\`, \`ids-deleted.txt\` or \`ids-absent.txt\`.
+- **Archive refused.** If Freshdesk answers 403 on the archive endpoint, the script stops trying it, says so in its last lines and reads the rest. Archived tickets then count as ids with no ticket.
 - **10 conversations.** \`include=conversations\` returns at most 10. The script calls \`/conversations\` for each ticket and follows every page.
-- **Attachment links.** The docs do not say how long a link works, so the script downloads each file right after its ticket. It sends no API key with the downloads. A failed download, or a file whose size differs from what Freshdesk reported, goes into \`attachment-errors.txt\`.
-- **Rate limits** are per minute, by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute and 40 for the ticket list. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
+- **Attachment links.** The docs do not say how long a link works, so the script downloads each file right after its ticket. It sends no API key with the downloads. A failed download, or a file whose size differs from what Freshdesk reported, goes into \`attachment-errors.txt\`. Images pasted inside a message are not in the attachments list; they stay as links in the message's HTML \`body\`.
+- **Rate limits** are per minute, by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute, with a separate 40 a minute for the ticket list. Freshdesk says ticket list and view calls have such a separate limit, and nearly every call the script makes starts with \`/tickets\`. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
 
-The script retries a 5xx error 4 times and stops at any other error. It writes tickets and conversations to \`.partial\` files that are renamed only at the end, so a stopped run never looks complete.
+The script retries a 5xx error 4 times and stops at any other error. It writes tickets and conversations to \`.partial\` files that are renamed only at the end, so a stopped run never looks complete. It refuses a folder that already holds files, so a second run never mixes with the first.
 
 ## Counts to check before you cancel
 
@@ -201,21 +214,21 @@ The script ends with five lines (six if the archive was refused):
 | Line | What it counts | Check it against |
 |---|---|---|
 | Freshdesk filter total | Freshdesk's own count of tickets outside the archive, from the Filter Tickets API | The \`live\` number on the next line |
-| Tickets exported | \`live\`: tickets read from \`/tickets\`. \`archived\`: tickets read from \`/tickets/archived\` | A few ids from \`ids-archived.txt\` in the **Archive** view of the Tickets tab |
+| Tickets exported | \`live\`: tickets read from \`/tickets\`. \`archived\`: tickets read from \`/tickets/archived\` | The export of the **Archive** view in the Tickets tab, for \`archived\` |
 | Not exported | Spam, deleted, and ids with no ticket | A few ids from each \`ids-*.txt\` file, opened in Freshdesk |
 | Conversations exported | Replies and notes, across all tickets | The thread of 3 long tickets in Freshdesk |
 | Attachments | Files and bytes downloaded, and the problems | \`attachment-errors.txt\`, which should be empty |
 
 1. **Compare \`live\` with the filter total.** Freshdesk says the filter leaves out archived tickets, and that a change takes a few minutes to show in it. Run the script when nobody is working, or compare again a few minutes later.
 2. **If \`live\` is lower,** look in \`ids-spam.txt\` and \`ids-deleted.txt\` first. Freshdesk's docs do not say whether the filter total counts those tickets.
-3. **Check archived tickets.** Freshdesk archives a closed ticket after 120 days with no activity. Open a few ids from \`ids-archived.txt\` in the Archive view.
+3. **Check archived tickets.** Freshdesk archives a closed ticket after 120 days with no activity. In the Tickets tab, select the **Archive** view, apply no filters and export it, then compare its rows with \`ids-archived.txt\`.
 4. **Check long threads.** Pick 3 tickets with many replies, count the replies and notes in Freshdesk, and compare:
 
    \`\`\`bash
    jq -c 'select(.ticket_id == 1234)' conversations.ndjson | wc -l
    \`\`\`
 
-5. **Run the script again** if \`attachment-errors.txt\` is not empty, then check that file again.
+5. **Run the script again in a new empty folder** if \`attachment-errors.txt\` is not empty, then check that file again.
 6. **Cancel only after the counts match.** Freshdesk deletes the account and its data 14 days after the subscription ends.
 
 ## Moving to Colliedesk
@@ -242,13 +255,13 @@ const page: Page = {
   path: '/migrate/freshdesk/export',
   updated: '2026-11-30',
   section: 'Migrate',
-  title: 'Export Freshdesk tickets with every reply: a 99-line script',
+  title: 'Export Freshdesk tickets with every reply: a 105-line script',
   description:
-    'Freshdesk\'s CSV export has no replies or archived tickets. A 99-line script exports every ticket, reply and file, then prints counts to check before you cancel.',
+    'Freshdesk\'s ticket CSV export has no replies or notes. A 105-line script exports every ticket, reply and file, then prints counts to check before you cancel.',
   summary: 'Export Freshdesk tickets with replies, notes, archived tickets and attachments: CSV export vs account export (XML) vs an API script with completeness counts',
   eyebrow: 'Migrate · Freshdesk · Export',
-  h1: 'Export every Freshdesk ticket, reply and attachment with one 99-line script, archived tickets included',
-  lede: 'The CSV export leaves out every reply and every archived ticket. The script gets them through the API and prints the counts to check against Freshdesk\'s own total before you cancel.',
+  h1: 'Export every Freshdesk ticket and reply, archived ones too, with a 105-line script',
+  lede: 'The All tickets export leaves out every reply and note. Here is what each Freshdesk export keeps, and a script for the rest.',
   cta: true,
   ctaCall: { href: '/docs/import-freshdesk', label: 'Import Freshdesk with a reconcile report' },
   body,
