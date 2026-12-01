@@ -1,7 +1,7 @@
 import { FOUNDING_SLOTS, foundingState } from '../../lib/founding';
 import { HOME_FAQ } from '../../data/pages/home';
 import { renderInline } from '../../lib/markdown';
-import { BUSINESS_AGENTS, FOUNDING_CHECKOUT, MONEY_BACK, PRICE, SWITCH_CALL_HREF, TEAM_25, TEAM_25_AGENTS, TRIAL_HREF } from '../../lib/site';
+import { BUSINESS_AGENTS, FOUNDING_CHECKOUT, MONEY_BACK, PRICE, SWITCH_CALL_HREF, SWITCH_CALL_LINE, TEAM_25, TEAM_25_AGENTS, TRIAL_HREF } from '../../lib/site';
 import { FoundingMeter } from '../FoundingMeter';
 import { CheckIcon } from '../Icons';
 import { SectionIntro } from './SectionIntro';
@@ -84,7 +84,7 @@ export function ClosingCta() {
         <p>14-day free trial, no card. {MONEY_BACK}.{open && ' Founding price locked for life.'}</p>
       </div>
       <div className="final-actions">
-        <a className="text-link" href={SWITCH_CALL_HREF} rel="noopener">11 to 100 agents? Book a 30-minute call</a>{' '}
+        <a className="text-link" href={SWITCH_CALL_HREF} rel="noopener">{SWITCH_CALL_LINE}</a>{' '}
         <a className="btn btn-primary" href={TRIAL_HREF}>Start free trial</a>
       </div>
     </section>

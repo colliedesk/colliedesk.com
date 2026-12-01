@@ -129,6 +129,8 @@ export const LADDER_LINE = `Solo ${dollars(SOLO.monthly)} a month for 1 agent, S
 export const SWITCH_HREF = '/migrate/freshdesk/switch';
 // A 30-minute call with the founder on Cal.com; the Business card and the switch offer book it.
 export const SWITCH_CALL_HREF = 'https://cal.com/chinh/colliedesk-switch';
+/** The call link for 11 to 100 agents: it leads with the move we do for them (free on Team 25 and Business). */
+export const SWITCH_CALL_LINE = '11–100 agents? We move your Freshdesk for you, free. Book 30 minutes';
 export const SWITCH_CALL_LABEL = 'Book a 30-min switch call';
 export const SWITCH_OFFER_MD = '**We move your team for you.** We migrate you from Freshdesk, and you pay when your team answers its first real ticket in Colliedesk, not before. After your first payment you still have 30 days to ask for your money back.';
 export const INVOICE_OFFER_MD = "**Don't pay twice while you switch.** Send us your latest Zendesk, Freshdesk, Help Scout or Intercom invoice from the last 3 months. Your first paid month of Colliedesk is on us, up to the amount on that invoice. Paying yearly? You get 13 months for the price of one year.";
