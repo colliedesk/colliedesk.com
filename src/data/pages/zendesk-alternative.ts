@@ -48,10 +48,8 @@ const HOSTED_LINE = FOUNDING_OPEN
 
 // The short form for the lede; the conditions are in the table.
 const LEDE_HOSTED = FOUNDING_OPEN
-  ? '$33 a month on Colliedesk Founding ($99 a quarter, 10 places), $35 on Zoho Desk Express or €35 plus VAT on Zammad, both billed yearly'
+  ? '$33 a month on Colliedesk Founding ($99 every 3 months, 10 places), $35 on Zoho Desk Express or €35 plus VAT on Zammad, both billed yearly'
   : `${dollars(TEAM.monthly)} a month on Colliedesk Team, $35 on Zoho Desk Express or €35 plus VAT on Zammad, the last two billed yearly`;
-// The lowest paid hosted price for 5 agents, for the title-like H1.
-const LOWEST_HOSTED = FOUNDING_OPEN ? '$33' : '$35';
 
 const faq: Faq[] = [
   {
@@ -156,14 +154,14 @@ const page: Page = {
   path: '/zendesk-alternative',
   updated: '2026-11-25',
   section: 'Compare',
-  title: 'Cheapest Zendesk alternatives for small teams: 5 are free',
+  title: 'Zendesk alternatives for 5 agents, ours without an importer',
   description:
     'What 5 agents pay a month on 9 Zendesk alternatives, free and open source first, each price sourced, and what each Zendesk import brings over.',
   summary:
     '9 Zendesk alternatives for small teams: what 5 agents pay a month with a source per price, a free and open-source group, what each Zendesk import brings, and the export checklist',
   eyebrow: `Compare · Prices read ${READ}`,
-  h1: `9 Zendesk alternatives for 5 agents: $0 self-hosted, ${LOWEST_HOSTED} paid, and their imports`,
-  lede: `Five Zendesk alternatives are free for 5 agents: Help Scout Free (25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid and hosted: ${LEDE_HOSTED}. Colliedesk has no Zendesk importer yet.`,
+  h1: 'What 5 agents pay on 9 Zendesk alternatives, and which import Zendesk (Colliedesk can’t yet)',
+  lede: `Five Zendesk alternatives are free for 5 agents: Help Scout Free (25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid and hosted: ${LEDE_HOSTED}.`,
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
