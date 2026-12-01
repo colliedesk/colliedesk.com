@@ -99,9 +99,9 @@ export const TEAM_25_IMPORT = 'We run the Freshdesk import with you.';
 export const BUSINESS_AGENTS = `${BUSINESS.agentsFrom} to ${BUSINESS.agents}`;
 
 // AI on Colliedesk Cloud: reply drafts and triage are included in every plan with a monthly allowance;
-// auto-answer (not built yet) is charged per resolution, only when the customer needs no person
+// auto-answer is included until billing ships (#262), then charged per resolution, only when the customer needs no person
 // afterwards, at this price; your own key adds no Colliedesk fee.
-export const AI_RESOLUTION = '$0.50';
+export const AI_RESOLUTION = '$0.75';
 
 export const PRICE = {
   monthly: dollars(TEAM.monthly),
@@ -111,11 +111,11 @@ export const PRICE = {
   // "$19 to $149": the plans that can be bought today, cheapest to dearest.
   range: `${dollars(SOLO.monthly)} to ${dollars(TEAM_25.monthly)}`,
   founding: '$99 every 3 months ($396 a year), locked for life, with free Freshdesk migration',
-  ai: `reply drafts and triage included with a monthly allowance; auto-answer ${AI_RESOLUTION} per resolution once it ships; your own key adds no fee`,
+  ai: `reply drafts and triage included with a monthly allowance; auto-answer included until billing ships, then ${AI_RESOLUTION} per resolution; your own key adds no fee`,
 } as const;
 // "+ AI ..." after a Colliedesk price in comparisons. Drafts and triage are included, so the only AI
-// that can add to the bill is auto-answer, which is not built yet.
-export const AI_EXTRA = `${AI_RESOLUTION} per AI resolution once auto-answer ships`;
+// that can add to the bill is auto-answer, included until billing ships.
+export const AI_EXTRA = `${AI_RESOLUTION} per AI resolution once billing ships`;
 // One line naming every plan, for page copy and the Markdown twins.
 export const LADDER_LINE = `Solo ${dollars(SOLO.monthly)} a month for 1 agent, Small ${dollars(SMALL.monthly)} for up to 3, Team ${dollars(TEAM.monthly)} for up to 10, Team 25 ${dollars(TEAM_25.monthly)} for up to 25; Business ${dollars(BUSINESS.monthly)} a month for ${BUSINESS_AGENTS} agents, through a call with the founder`;
 
