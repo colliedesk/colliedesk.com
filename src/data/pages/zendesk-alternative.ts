@@ -40,16 +40,16 @@ const OURS_5 = FOUNDING_OPEN
   ? '$33 a month on Colliedesk Founding ($99 every 3 months, for up to 10 agents, 10 places only)'
   : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents)`;
 const OUR_CELL = FOUNDING_OPEN
-  ? `$33 (Founding, $99 every 3 months for up to 10 agents); after the 10 places, ${dollars(TEAM.monthly)} (Team); free self-hosted`
-  : `${dollars(TEAM.monthly)} (Team, up to 10 agents); free self-hosted`;
+  ? `$33 (Founding, $99 every 3 months for up to 10 agents); after the 10 places, ${dollars(TEAM.monthly)} (Team, billed monthly, up to 10 agents); free self-hosted`
+  : `${dollars(TEAM.monthly)} (Team, billed monthly, up to 10 agents); free self-hosted`;
 const HOSTED_LINE = FOUNDING_OPEN
-  ? `${OURS_5}, $35 on Zoho Desk Express and €35 on Zammad Starter, both billed yearly`
-  : `$35 on Zoho Desk Express and €35 on Zammad Starter, both billed yearly, or ${OURS_5}`;
+  ? `${OURS_5}, $35 on Zoho Desk Express (max 5 users) and €35 on Zammad Starter (max 5 agents), both billed yearly`
+  : `$35 on Zoho Desk Express (max 5 users) and €35 on Zammad Starter (max 5 agents), both billed yearly, or ${OURS_5}`;
 
 // The short form for the lede; the conditions are in the table.
 const LEDE_HOSTED = FOUNDING_OPEN
-  ? '$33 a month on Colliedesk Founding ($99 every 3 months, 10 places), $35 on Zoho Desk Express or €35 plus VAT on Zammad, both billed yearly'
-  : `${dollars(TEAM.monthly)} a month on Colliedesk Team, $35 on Zoho Desk Express or €35 plus VAT on Zammad, the last two billed yearly`;
+  ? '$33 a month on Colliedesk Founding ($99 every 3 months, up to 10 agents, 10 places), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), both yearly'
+  : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two yearly`;
 
 const faq: Faq[] = [
   {
@@ -58,7 +58,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Is there a free open-source Zendesk alternative?',
-    a: `Yes. FreeScout and Zammad are AGPL-3.0, and so is Colliedesk, which you can self-host with every feature. Chatwoot is MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})), and its self-hosted Community Edition is $0 ([self-hosted plans](${SRC.chatwootSelf})). Three hosted plans are free with limits: [Help Scout Free](${SRC.helpScout}) (5 users, 1 inbox, 25 contacts a month), [Zoho Desk](${SRC.zoho}) Free (3 users) and [Chatwoot](${SRC.chatwoot}) Hacker (2 agents, 500 conversations a month, live chat only).`,
+    a: `Yes. FreeScout and Zammad are AGPL-3.0, and so is Colliedesk, which you can self-host for free. Chatwoot is MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})), and its self-hosted Community Edition is $0 ([self-hosted plans](${SRC.chatwootSelf})). Three hosted plans are free with limits: [Help Scout Free](${SRC.helpScout}) (5 users, 1 inbox, 25 contacts a month), [Zoho Desk](${SRC.zoho}) Free (3 users) and [Chatwoot](${SRC.chatwoot}) Hacker (2 agents, 500 conversations a month, live chat only).`,
   },
   {
     q: 'Can I keep my Zendesk ticket history when I switch?',
@@ -95,20 +95,20 @@ const body = `Prices below are list prices for 5 agents a month, read on each ve
 | [Front](${SRC.front}) | $125 (Starter, $25 per seat billed yearly) | Cloud | [Free importer, not actively maintained](${SRC.frontImport}), asks for a Zendesk API token; no tags |
 | Zendesk, for reference | $95 (Support Team, $19 per agent) or $275 (Suite Team, $55 per agent), both paid yearly | Cloud | Not needed |
 
-Not in the table: Help Scout Free costs $0 for 5 users, with 1 inbox and 25 contacts a month. See what one Colliedesk price covers for your team on [Colliedesk pricing](/pricing).
+See what one Colliedesk price covers for your team on [Colliedesk pricing](/pricing).
 
 ## Free and open source
 
 These cost no licence fee on your own server. See [Colliedesk open source](/open-source) for its licence.
 
-- **Colliedesk, self-hosted.** Free, with every feature, under AGPL-3.0. It runs as one container plus PostgreSQL ([self-hosted helpdesk](/self-hosted-helpdesk)).
+- **Colliedesk, self-hosted.** Free under AGPL-3.0. It runs as one container plus PostgreSQL ([self-hosted helpdesk](/self-hosted-helpdesk)).
 - **FreeScout.** AGPL-3.0, PHP and MySQL, and it runs on shared hosting, with unlimited agents, tickets and mailboxes ([GitHub](${SRC.freescout})). To move from Zendesk, its wiki points to Help Desk Migration: the demo is free, the full run is paid. Ticket numbers are not kept, and you create agents by hand ([migration guide](${SRC.freescoutImport})).
 - **Zammad.** AGPL-3.0 ([GitHub](${SRC.zammadLicence})). Hosted Starter is €7 per agent a month billed yearly or €9 monthly, for up to 5 agents, before VAT ([pricing](${SRC.zammad})). Its Zendesk migrator runs once, with no catch-up run, and needs a Zendesk plan with API support ([migrator](${SRC.zammadImport})).
 - **Chatwoot.** MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})). The self-hosted Community Edition is $0, without Captain AI or roles and permissions ([self-hosted plans](${SRC.chatwootSelf})). The free Hacker cloud plan has up to 2 agents, 500 conversations a month, live chat only and 30 days of data. Startups is $19 per agent a month, with 300 Captain AI credits ([pricing](${SRC.chatwoot})). From Zendesk you upload contacts as a CSV and bring conversations through its API yourself ([Zendesk guide](${SRC.chatwootImport})).
 
 ## Hosted, on a budget
 
-- **Colliedesk Cloud.** ${foundingFirst(`Team is ${dollars(TEAM.monthly)} a month for up to 10 agents.`)} AI reply drafts are in every plan, with a monthly allowance. It has the email channel today. Live chat, automations, macros and CSAT are not built yet.
+- **Colliedesk Cloud.** ${foundingFirst(`Team is ${dollars(TEAM.monthly)} a month for up to 10 agents.`)} AI reply drafts are in every plan, with a monthly allowance. It has email, a live chat widget into the same inbox, and customer ratings after resolve (CSAT) today. Automations and macros are not built yet.
 - **Zoho Desk.** Express is $7 per user a month billed yearly, or $9 monthly, for up to 5 users ([Express](${SRC.zohoExpress})). The Free edition has 3 users. Zoho offers to guide your move from another helpdesk for free ([pricing](${SRC.zoho})).
 - **Freshdesk.** Growth is $19 per agent a month billed yearly, with 500 free AI agent sessions once per account, then $49 per 100 ([pricing](${SRC.freshdesk})). Its migration guide points to automated services such as Help Desk Migration ([migration guide](${SRC.freshdeskImport})). Leaving Freshdesk instead? Read [Freshdesk alternatives](/freshdesk-alternative).
 
@@ -132,7 +132,7 @@ These cost no licence fee on your own server. See [Colliedesk open source](/open
 
 ## Where Colliedesk fits
 
-Colliedesk is for **support teams of 3 to 10 agents, mostly on email**, who want one price for the team and their data in an open database. It does not import from Zendesk yet. If you need your Zendesk history inside the new helpdesk on day one, pick one with a Zendesk import above. If a fresh start works for you, first [export every Zendesk comment with the 41-line script](/migrate/zendesk/export), then [open a Colliedesk workspace for 14 days, no card](${TRIAL_HREF}) and forward your support address to it. Prices for your team size are on [Colliedesk pricing](/pricing). Comparing the two products feature by feature? Read [Colliedesk vs Zendesk](/vs/zendesk).
+Colliedesk is for **support teams of 3 to 10 agents, mostly on email**, who want one price for the team and their data in an open database. It does not import from Zendesk yet. If you need your Zendesk history inside the new helpdesk on day one, pick one with a Zendesk import above. If a fresh start works for you, first [export every Zendesk comment with the 41-line script](/migrate/zendesk/export), then [open a Colliedesk workspace for 14 days](${TRIAL_HREF}) and forward your support address to it. Prices for your team size are on [Colliedesk pricing](/pricing). Comparing the two products feature by feature? Read [Colliedesk vs Zendesk](/vs/zendesk).
 
 ## Sources
 
@@ -154,16 +154,17 @@ const page: Page = {
   path: '/zendesk-alternative',
   updated: '2026-11-25',
   section: 'Compare',
-  title: 'Zendesk alternatives for 5 agents, ours without an importer',
+  title: "Zendesk alternatives for 5 agents (Colliedesk can't import)",
   description:
     'What 5 agents pay a month on 9 Zendesk alternatives, free and open source first, each price sourced, and what each Zendesk import brings over.',
   summary:
     '9 Zendesk alternatives for small teams: what 5 agents pay a month with a source per price, a free and open-source group, what each Zendesk import brings, and the export checklist',
   eyebrow: `Compare · Prices read ${READ}`,
   h1: 'What 5 agents pay on 9 Zendesk alternatives, and which import Zendesk (Colliedesk can’t yet)',
-  lede: `Five Zendesk alternatives are free for 5 agents: Help Scout Free (25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid and hosted: ${LEDE_HOSTED}.`,
+  lede: `Five are free for 5 agents: Help Scout Free (1 inbox, 25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid and hosted: ${LEDE_HOSTED}.`,
   cta: true,
   ctaFounding: FOUNDING_ACTION,
+  ctaCall: { href: '/migrate/zendesk/export', label: 'Export Zendesk first: 41-line script' },
   body,
   faq,
 };
