@@ -114,7 +114,7 @@ const page: Page = {
   summary: `FreeScout free core plus paid modules, no official cloud or Freshdesk importer vs Colliedesk every feature free, flat-priced Cloud (${OUR_PLAN} ${OUR_PRICE}), importer available now`,
   eyebrow: 'Compare · Open source',
   h1: 'Colliedesk vs FreeScout: tags and a knowledge base as paid modules, or in the free code',
-  lede: 'FreeScout imports agents from LDAP with a paid module, customers from a CSV file with another paid module, and old tickets only through Help Desk Migration, a paid third-party service. FreeScout runs even on shared hosting and sells modules such as Tags or Live Chat; Colliedesk keeps every feature in the free code, its Freshdesk importer included.',
+  lede: 'FreeScout imports agents from LDAP with a paid module, customers from a CSV file with another paid module, and old tickets through Help Desk Migration, a paid third-party service, or its paid API module. FreeScout runs even on shared hosting and sells modules such as Tags or Live Chat; Colliedesk keeps every feature in the free code, its Freshdesk importer included.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
