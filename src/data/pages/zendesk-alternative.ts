@@ -48,8 +48,8 @@ const HOSTED_LINE = FOUNDING_OPEN
 
 // The short form for the lede; the conditions are in the table.
 const LEDE_HOSTED = FOUNDING_OPEN
-  ? '$33 a month on Colliedesk Founding ($99 every 3 months, up to 10 agents, 10 places), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), both yearly'
-  : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two yearly`;
+  ? '$33 a month on Colliedesk Founding ($99 every 3 months, up to 10 agents, 10 places), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two billed yearly'
+  : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two billed yearly`;
 
 const faq: Faq[] = [
   {
@@ -161,7 +161,7 @@ const page: Page = {
     '9 Zendesk alternatives for small teams: what 5 agents pay a month with a source per price, a free and open-source group, what each Zendesk import brings, and the export checklist',
   eyebrow: `Compare · Prices read ${READ}`,
   h1: 'What 5 agents pay on 9 Zendesk alternatives, and which import Zendesk (Colliedesk can’t yet)',
-  lede: `Five are free for 5 agents: Help Scout Free (1 inbox, 25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid and hosted: ${LEDE_HOSTED}.`,
+  lede: `Free for 5 agents: Help Scout Free (1 inbox, 25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid: ${LEDE_HOSTED}.`,
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   ctaCall: { href: '/migrate/zendesk/export', label: 'Export Zendesk first: 41-line script' },
