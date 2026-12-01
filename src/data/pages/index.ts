@@ -16,6 +16,7 @@ import migrateHelpScoutExport from './migrate-help-scout-export';
 import helpdeskFlatPricing from './helpdesk-flat-pricing';
 import helpdeskMcpServer from './helpdesk-mcp-server';
 import openSource from './open-source';
+import partners from './partners';
 import pricing from './pricing';
 import privacy from './privacy';
 import { docsPages, roadmapPage } from './repo-docs';
@@ -43,7 +44,7 @@ export function allPages(): readonly Page[] {
     home, pricing, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, helpdeskFlatPricing, audit,
     compare, vsFreshdesk, vsZendesk, vsHelpScout, vsFront, vsZammad, vsChatwoot, vsFreescout,
     vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, freshdeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), changelog,
-    privacy, terms, ...docsPages(),
+    partners, privacy, terms, ...docsPages(),
   ];
   return cache;
 }
