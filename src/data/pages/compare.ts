@@ -51,7 +51,13 @@ ${COMPARISONS.map((p) => `| [Colliedesk vs ${competitorOf(p)}](${p.path}) | ${p.
 
 - [Freshdesk alternatives](${freshdeskAlternative.path}): the options, including other tools, and who each one fits.
 - [Freshdesk pricing history](${freshdeskPricingHistory.path}): how the per-agent price and the AI add-ons changed.
-- [Migrate from Freshdesk](/migrate/freshdesk): every ticket, reply, note and attachment, with a reconcile report.`;
+- [Migrate from Freshdesk](/migrate/freshdesk): every ticket, reply, note and attachment, with a reconcile report.
+- [Export your tickets from Freshdesk](/migrate/freshdesk/export): the CSV export, the account export and the API, side by side.
+
+## Leaving Zendesk or Help Scout
+
+- [Export your tickets from Zendesk](/migrate/zendesk/export): the data export and the API, with the comments.
+- [Export conversations from Help Scout](/migrate/help-scout/export): every thread with the message text, one CSV per inbox (not on the Free plan).`;
 
 const page: Page = {
   jsonLd: [],
