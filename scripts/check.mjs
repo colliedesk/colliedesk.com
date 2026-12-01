@@ -797,6 +797,10 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   const closing = home.match(/<section[^>]*aria-labelledby="closing"[\s\S]*?<\/section>/)?.[0] ?? '';
   if (!closing.includes('Keep the difference')) fail('/: closing block "Keep the difference" missing');
   if (!closing.includes('no card') || !closing.includes(SWITCH_CALL)) fail('/: closing block must offer the trial (no card) and the 30-minute call for 11 to 100 agents');
+  // Owner 2026-12-02: bigger teams buy the time saved, so the call link leads with the move we do for them.
+  for (const [where, html] of [['hero', home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? ''], ['closing', closing]]) {
+    if (!html.includes('We move your Freshdesk for you, free')) fail(`/: ${where} call link for 11 to 100 agents must say we move their Freshdesk for them, free`);
+  }
   for (const [name, needles] of [
     ['index.html', ['Will we lose any tickets or attachments?', 'Do our old help-center links keep working?', 'Do you train AI on our tickets?', 'Who is behind Colliedesk?']],
     ['pricing.html', foundingOpen ? ['Why only 10 Founding places?', 'Limited to 10 workspaces', 'no card'] : ['Why per workspace, not per agent?', 'Every feature on every plan']],

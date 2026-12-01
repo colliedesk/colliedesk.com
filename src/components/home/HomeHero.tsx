@@ -1,7 +1,7 @@
 import { HOME_EYEBROW, HOME_H1_LINES, HOME_LEDE, HOME_PRICE_LEAD, HOME_PRICE_REST, HOME_RISK_LINE } from '../../data/pages/home';
 import { FOUNDING_ACTION } from '../../lib/cloud-price';
 import { foundingState } from '../../lib/founding';
-import { SWITCH_CALL_HREF, TRIAL_HREF } from '../../lib/site';
+import { SWITCH_CALL_HREF, SWITCH_CALL_LINE, TRIAL_HREF } from '../../lib/site';
 
 // Hero copy: the category, the promise and one primary action. The second link leads somewhere else:
 // the Founding plan while it is open, the migration guide once it closes; teams of 11 to 100 agents
@@ -19,7 +19,7 @@ export function HeroCopy() {
         {open
           ? <a className="text-link" href={FOUNDING_ACTION.href}>{FOUNDING_ACTION.label} <span aria-hidden="true">→</span></a>
           : <a className="text-link" href="/migrate/freshdesk">Read the migration guide <span aria-hidden="true">→</span></a>}{' '}
-        <a className="text-link" href={SWITCH_CALL_HREF} rel="noopener">11–100 agents? Book a 30-minute call</a>
+        <a className="text-link" href={SWITCH_CALL_HREF} rel="noopener">{SWITCH_CALL_LINE}</a>
       </div>
       <p className="hero-note"><strong>{HOME_PRICE_LEAD}</strong> {HOME_PRICE_REST}<br />{HOME_RISK_LINE}</p>
     </div>
