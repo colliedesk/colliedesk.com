@@ -35,7 +35,7 @@ const body = `## The short answer
 | Licence | AGPL-3.0 | ${c.source} |
 | Self-host | Free core, unlimited agents; paid modules with lifetime licences per instance | ${c.free} |
 | Official hosting | None; the FreeScout wiki lists third-party hosts | ${c.price} |
-| Stack | PHP 8.2+ (Laravel) with MySQL, MariaDB or PostgreSQL; runs on shared hosting | One container plus PostgreSQL 19+ |
+| Stack | PHP 7.4 or 8.x, but not 8.1 (Laravel), with MySQL, MariaDB or PostgreSQL; runs on shared hosting | One container plus PostgreSQL 19+ |
 | Knowledge base, live chat, tags, workflows | Paid modules | Tags, knowledge base and live chat shipped; automations later, all in the free code |
 | AI | Free AI Integration module | ${c.ai} |
 
@@ -53,13 +53,13 @@ FreeScout has no importer of its own for another helpdesk: for old tickets, its 
 | Tickets from another helpdesk | Help Desk Migration: a free demo, then a paid full run | The latest API & Webhooks module (paid); the Custom Fields and Tags modules (paid) to bring those along |
 | Tickets through your own script | \`POST /api/conversations\` with \`"imported": true\` sends no email, notification or auto reply, and takes the old \`createdAt\` and \`closedAt\` | API & Webhooks module (paid) |
 
-### The migration order in FreeScout's wiki
+### The migration steps from FreeScout's wiki
 
 1. Install the latest API & Webhooks module. FreeScout warns that an older version may break the migration.
 2. Add the Custom Fields and Tags modules if you want those along, and create the custom fields by hand.
-3. Create your agents by hand. Pick a default agent for tickets of inactive or deleted agents.
+3. Create your agents by hand.
 4. In the Help Desk Migration wizard, pick your old helpdesk as the source and FreeScout as the target, with its URL and API key.
-5. Map type Chat to Email, and status Open to Active.
+5. Map type Chat to Email, and status Open to Active. Pick a default agent for tickets of inactive or deleted agents.
 6. Run the free demo on a small set, check it in FreeScout, and fix the mapping.
 7. Pay, then run the full migration. Change nothing in FreeScout while it runs.
 
@@ -108,13 +108,13 @@ const page: Page = {
   path: '/vs/freescout',
   updated: '2026-11-25',
   section: 'Compare',
-  title: 'FreeScout vs Colliedesk: imports, paid Tags, free code',
+  title: 'FreeScout import: LDAP users, CSV customers, paid tickets',
   description:
     `Both AGPL-3.0: FreeScout sells modules, no official cloud; Colliedesk has every feature free and ${OUR_PLAN} hosting at ${OUR_PRICE}, up to 10 agents.`,
   summary: `FreeScout free core plus paid modules, no official cloud or Freshdesk importer vs Colliedesk every feature free, flat-priced Cloud (${OUR_PLAN} ${OUR_PRICE}), importer available now`,
   eyebrow: 'Compare · Open source',
   h1: 'Colliedesk vs FreeScout: tags and a knowledge base as paid modules, or in the free code',
-  lede: 'Both are open source under AGPL-3.0. FreeScout runs even on shared hosting, sells modules such as Tags or Live Chat, and its wiki sends old tickets from most helpdesks through a paid third-party service. Colliedesk keeps every feature in the free code, its Freshdesk importer included.',
+  lede: 'FreeScout imports agents from LDAP with a paid module, customers from a CSV file with another paid module, and old tickets only through Help Desk Migration, a paid third-party service. FreeScout runs even on shared hosting and sells modules such as Tags or Live Chat; Colliedesk keeps every feature in the free code, its Freshdesk importer included.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
