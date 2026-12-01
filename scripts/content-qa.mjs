@@ -58,14 +58,8 @@ const RULE_FINDING = {
   description: 'meta description is', links: 'other page',
 };
 export const KNOWN_DEBT = {
-  cta: [
-    '/open-source', '/vs/chatwoot', '/vs/front', '/vs/gorgias', '/vs/groove',
-    '/vs/happyfox', '/vs/hubspot-service-hub', '/vs/zoho-desk',
-  ],
-  links: [
-    '/open-source', '/vs/chatwoot', '/vs/front', '/vs/gorgias', '/vs/groove', '/vs/happyfox',
-    '/vs/hubspot-service-hub', '/vs/zammad', '/vs/zoho-desk',
-  ],
+  cta: ['/open-source', '/vs/chatwoot'],
+  links: [],
 };
 
 // Lines a reader reads as sentences: no headings, tables, lists, quotes, images, HTML or code.

@@ -29,8 +29,10 @@ export const FACTS: readonly (readonly [fact: string, line: string, link: string
   ['1 restore test a week', 'backups in another EU data centre', 'how we test', GA_BACKUPS],
 ];
 
+// A before-and-after the reader can picture (the empty export, then the matching columns), not a list of
+// record types: the report right under it already lists them.
 export const MIGRATE_LEDE =
-  "Freshdesk's CSV export leaves the conversations out. Our importer brings tickets, replies, notes, attachments, tags, time entries, contacts, companies, saved replies and your help center, then counts both sides.";
+  "Open Freshdesk's CSV export and the conversations are not in it. Run our importer and you open a report like this one: every ticket, reply and attachment, counted in Freshdesk and in Colliedesk, side by side.";
 /** The sample reconcile report: illustrative counts, labelled as an example account. */
 export const REPORT_ROWS: readonly (readonly [record: string, count: string])[] = [
   ['Tickets, archived ones included', '18,422'],
@@ -99,8 +101,6 @@ export const GUARANTEES: readonly (readonly [title: string, text: string])[] = [
 export const STATUS_NOTE = `Live from ${new URL(STATUS_PAGE).host}, checked from several regions. Paid plans: 99.9% uptime a month, with service credits.`;
 /** Roadmap items still to come, with their state on the roadmap and their issue. */
 export const STILL_COMING: readonly { title: string; text: string; state: string; issue: number; soon?: boolean }[] = [
-  { title: 'Live chat widget', text: 'Chats from your site land in the same inbox as email.', state: 'Coming Q1 2027', issue: 124, soon: true },
   { title: 'Zendesk importer', text: 'Move from Zendesk with the same reconcile report.', state: 'Later', issue: 122 },
-  { title: 'Auto-answer where drafts proved right', text: 'Only for topics where drafts were accurate, with a person in the loop.', state: 'Planned', issue: 281 },
 ];
 export const issueHref = (n: number): string => `${REPO}/issues/${n}`;

@@ -1,6 +1,7 @@
 import { AI_EXTRA, AI_RESOLUTION, PRICES_READ } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { AGENT_REPLY_FAQ, AI_INCLUDED_FAQ } from './direct-answers';
 import { collieFacts as c, statusTable } from './collie-status';
 import { FOUNDING_ACTION, OUR_CELL, OUR_PLAN, OUR_PRICE, foundingFirst } from '../../lib/cloud-price';
 
@@ -19,8 +20,10 @@ const faq: Faq[] = [
   },
   {
     q: 'Does Colliedesk import from Zendesk?',
-    a: 'Not yet. Colliedesk imports from Freshdesk and Help Scout today. A Zendesk importer is on the roadmap for later.',
+    a: 'No, not yet: Colliedesk imports from Freshdesk and Help Scout today, and a Zendesk importer is on the [roadmap](/roadmap) for later.',
   },
+  AI_INCLUDED_FAQ,
+  AGENT_REPLY_FAQ,
 ];
 
 const body = `## The short answer
@@ -36,7 +39,7 @@ Zendesk prices below are from the Zendesk pricing page in euros (our request for
 |---|---|---|
 | Plans (annual / monthly billing) | Support Team €19 / €25, Suite Team €55 / €69, Suite Professional €115 / €149; Enterprise on quote | ${c.price} |
 | AI drafting | Copilot €50 per agent per month, billed annually | ${c.ai} |
-| AI agent | Per automated resolution: €1.50 committed, €2.00 pay-as-you-go; some included per agent | Auto-answer with a human in the loop, ${AI_RESOLUTION} per resolution, only when no person is needed afterwards (not built yet) |
+| AI agent | Per automated resolution: €1.50 committed, €2.00 pay-as-you-go; some included per agent | Auto-answer only where drafts proved right, included until billing ships, then ${AI_RESOLUTION} per resolution, only when no person is needed afterwards |
 | Free option | No free plan; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
 
