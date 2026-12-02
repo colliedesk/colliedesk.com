@@ -92,7 +92,7 @@ const page: Page = {
   name: 'Open source, license and self-hosting',
   path: '/open-source',
   section: 'Product',
-  title: 'Colliedesk: open source helpdesk you can self-host or fork',
+  title: 'Open source helpdesk software: AGPL-3.0, free to self-host',
   description:
     'Colliedesk is an AGPL-3.0 open source helpdesk and ticketing system by HC Labs. Self-hosting is free with every feature. What we sell, the license and the CLA.',
   summary: 'AGPL-3.0-only license, CLA, what HC Labs sells, self-host in two commands, fork it, clean-room rule',
