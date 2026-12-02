@@ -17,7 +17,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I migrate from Freshdesk without losing custom fields, SLA policies and automations?',
-    a: 'No. The importer does not carry custom ticket fields, custom contact fields, satisfaction ratings, SLA policies or automations, and the reconcile report lists them as not imported. Write them down in Freshdesk before you close the account.',
+    a: 'No. The importer does not carry custom ticket fields, custom contact fields, satisfaction ratings, SLA policies or automations, and the reconcile report lists them as not imported (simple rules on arrival can be recreated in Settings → Rules). Write them down in Freshdesk before you close the account.',
   },
   {
     q: 'Does the Freshdesk CSV export include the conversation?',
@@ -101,7 +101,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
-3. Rebuild what did not move: custom fields, SLA policies and automations.
+3. Rebuild what did not move: custom fields, SLA policies and automations (rules on arrival in Settings → Rules).
 
 Founding customers get the migration done for them, with the same reconcile report: [free migration with Founding](/migrate/freshdesk/done-for-you).
 

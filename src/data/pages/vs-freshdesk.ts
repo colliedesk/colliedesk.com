@@ -44,7 +44,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Is Colliedesk ready to replace Freshdesk today?',
-    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. AI auto-answer is shipped, off until an admin turns it on, and sends only where drafts proved right. Live chat on your website is shipped too. Customer ratings after resolve are shipped too. Not built yet: automations, macros and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks $99 every 3 months for life and includes the migration.',
+    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. AI auto-answer is shipped, off until an admin turns it on, and sends only where drafts proved right. Live chat on your website is shipped too. Customer ratings after resolve and rules on arrival (assign, tag, priority, status) are shipped too. Not built yet: time-based automations, macros and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks $99 every 3 months for life and includes the migration.',
   },
   {
     q: 'Can I get my tickets out of Freshdesk with the full conversation?',
@@ -82,7 +82,7 @@ Freshdesk has had more than a decade to grow. If you need a row marked "Freshdes
 | Feature | Freshdesk | Colliedesk |
 |---|---|---|
 | Customer ratings after resolve (CSAT) | **Freshdesk**: yes | Shipped: one click by email, per agent in Reports |
-| Automations and macros | **Freshdesk**: yes | Not built yet |
+| Automations and macros | **Freshdesk**: yes | Rules on arrival (assign, tag, priority, status); time-based automations and macros not built yet |
 | Reports and dashboards | **Freshdesk**: custom reports and dashboards | Results only: your last 30 or 7 days next to Freshdesk |
 | SLA and business hours | Yes | Yes: response targets by priority, in business hours |
 | Channels beyond email (chat, phone, social) | **Freshdesk**: yes | Email and live chat on your website today |
