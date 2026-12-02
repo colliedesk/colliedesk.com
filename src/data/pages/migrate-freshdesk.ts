@@ -9,7 +9,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I migrate from Freshdesk without losing help center articles?',
-    a: 'Yes. The Colliedesk importer copies your Freshdesk solutions: categories and folders become collections, and articles keep their original created and updated dates, the images Freshdesk hosts, attached files and translations. An article is published only when it is published in Freshdesk and its category is in a Freshdesk portal; the others arrive as drafts, listed in the report by reason. The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images.',
+    a: 'Yes. The Colliedesk importer copies your Freshdesk solutions: categories and folders become collections, and articles keep their original created and updated dates, the images Freshdesk hosts, attached files and translations. An article is published only when it is published in Freshdesk and its category is in a Freshdesk portal; the others arrive as drafts, listed in the report by reason. The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images, videos and files in the media library, counting the trash and what the import brings in.',
   },
   {
     q: 'Do old Freshdesk help center links keep working after the migration?',
@@ -47,9 +47,9 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 |---|---|
 | Tickets, with subject, status, priority, assignee, tags and timestamps | Yes. Archived tickets too, where your Freshdesk plan lets the API read the archive; the report lists the ticket numbers to check when it does not |
 | Replies, incoming replies, private and public notes, forwards | Yes, with the original author and time |
-| Attachments and images Freshdesk hosts inside messages | Yes, each stored with a SHA-256 checksum |
-| Contacts and companies | Yes. A company becomes the contact's organization |
-| Canned responses | Yes, as shared saved replies. Personal folders only when you ask for them |
+| Attachments and images Freshdesk hosts inside messages | Yes, each stored with a SHA-256 checksum. Message images only as PNG, JPEG, GIF or WebP up to 5 MB, and only from Freshdesk's own hosts |
+| Contacts and companies | Yes, with name and email; phone numbers, other emails, addresses and job titles do not move. A company becomes the contact's organization, by name only |
+| Canned responses | Yes, as shared saved replies, text only (files and images on them stay in Freshdesk), up to 500 per workspace. Personal folders only when you ask for them |
 | Time entries | Yes, except on archived tickets (Freshdesk documents no API for those) |
 | Help center: categories, folders and articles | Yes. Categories and folders become collections; articles keep their dates, the images Freshdesk hosts, attached files and translations |
 | Custom ticket and contact fields | No |
@@ -62,7 +62,7 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 - **Who sees it.** Each folder's visibility carries over, so an internal article never becomes public by mistake. A folder limited to some customers stays visible to agents only.
 - **Several portals.** Each Freshdesk portal becomes a help center of its own, up to 20 per workspace. A new one starts off until you turn it on.
 - **What Markdown cannot hold.** YouTube and Vimeo videos stay. Other embedded video, iframes, forms and scripts are left out of the article and listed; the original HTML stays with the article.
-- **Size limits.** The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images in the media library, or an article over 100,000 characters. A text is never cut. An attached file over 25 MB, of a type Colliedesk does not accept, or past 100 MB per article does not come over; the report names it and the reason.
+- **Size limits.** The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images, videos and files in the media library, counting the trash and what the import brings in, or an article over 100,000 characters. A text is never cut. An attached file over 25 MB, of a type Colliedesk does not accept, or past 100 MB per article does not come over; the report names it and the reason.
 
 ### Old help center links
 
@@ -77,10 +77,11 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 **Before**
 
 1. Count tickets, agents, help center articles and attachment storage, and note your renewal date ([step 1](#1-know-what-you-are-moving)).
-2. Check the help center fits: at most 2,000 articles, 1,000 collections and 10,000 images in the Colliedesk workspace, counting what is already there.
-3. Get an API key from a Freshdesk **admin** profile. The Freshdesk Free plan has no API calls: start a trial of a higher Freshdesk plan first.
-4. Take a Freshdesk account export as a backup ([how to export from Freshdesk](/migrate/freshdesk/export)).
-5. Invite your team to Colliedesk with the same emails as in Freshdesk, so their imported replies link to them.
+2. Check the help center fits: at most 2,000 articles, 1,000 collections and 10,000 images, videos and files in the media library, counting what is already there and the trash.
+3. On a paid Colliedesk Cloud plan, check the attachments and message images fit the plan's storage ([pricing](/pricing)). If they do not, the import is refused before it writes anything.
+4. Get an API key from a Freshdesk **admin** profile. The Freshdesk Free plan has no API calls: start a trial of a higher Freshdesk plan first.
+5. Take a Freshdesk account export as a backup ([how to export from Freshdesk](/migrate/freshdesk/export)).
+6. Invite your team to Colliedesk with the same emails as in Freshdesk, so their imported replies link to them.
 
 **During**
 
@@ -98,7 +99,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 **After**
 
-1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the ones Freshdesk hosts before that.
+1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
 3. Rebuild what did not move: custom fields, SLA policies and automations.
 
@@ -161,10 +162,7 @@ Every import ends with a reconcile report: counts for each kind of record in Fre
 
 ## 6. Switch over
 
-1. Point your support address at Colliedesk (see [Connect email](/docs/email-channel)).
-2. Run a final catch-up import with \`--since\` for tickets that changed after the first import.
-3. Keep Freshdesk read-only for a short overlap.
-4. Close Freshdesk only after the final reconcile report matches.
+Follow the cutover and after steps in the [Freshdesk migration checklist](#freshdesk-migration-checklist).
 
 ## Sources
 
@@ -180,7 +178,7 @@ const page: Page = {
   name: 'Migrate from Freshdesk',
   path: '/migrate/freshdesk',
   section: 'Migrate',
-  title: 'Migrate from Freshdesk: tickets, help center articles, links',
+  title: 'Migrate from Freshdesk: tickets and articles, counted',
   description:
     'Leave Freshdesk with your tickets, replies, attachments and help center articles: what moves, what does not, a checklist and the reconcile count.',
   summary: 'Freshdesk exit: what moves (tickets, help center articles) and what does not, a before/during/cutover/after checklist, CSV vs API vs Colliedesk importer, reconcile report',
@@ -189,6 +187,7 @@ const page: Page = {
   lede: 'The Colliedesk importer copies your tickets with their replies, notes and attachments, and your help center categories, folders and articles. Close Freshdesk only when the reconcile report shows the same count on both sides.',
   cta: true,
   ctaFounding: { href: '/migrate/freshdesk/done-for-you', label: 'Free migration with Founding' },
+  updated: '2026-12-02',
   body,
   faq,
 };
