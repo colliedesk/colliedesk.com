@@ -54,7 +54,7 @@ Colliedesk imports one Help Scout inbox per run with the \`collie import helpsco
 
 ## Moving to Colliedesk
 
-[Start the free trial](${TRIAL_HREF}): 14 days, no card. On Colliedesk Cloud, the first Freshdesk import extends the trial to 30 days. Leaving Freshdesk and would rather not run the import yourself? Read how the [done-for-you Freshdesk migration](/migrate/freshdesk/done-for-you) works. Still choosing a helpdesk? See [all comparisons](/compare).
+[Start the free trial](${TRIAL_HREF}): 14 days, no card. On Colliedesk Cloud, the first Freshdesk import extends the trial to 30 days. Leaving Freshdesk and would rather not run the import yourself? Read how the [done-for-you Freshdesk migration](/migrate/freshdesk/done-for-you) works. Still choosing a helpdesk? See [what 12 helpdesks cost at 5 agents, next to Colliedesk](/compare).
 
 ## Sources
 
@@ -88,7 +88,7 @@ const page: Page = {
   h1: 'Freshdesk, Zendesk and Help Scout CSV exports leave out the replies. Here is the free route out of each.',
   lede: 'None of the three CSV exports has the replies. A free API script gets them out of each, except on the Free plans of Freshdesk and Help Scout.',
   cta: true,
-  ctaCall: { href: '/migrate/freshdesk/done-for-you', label: 'Freshdesk migration, done for you' },
+  ctaCall: { href: '/migrate/freshdesk/done-for-you', label: 'Done for you, with a reconcile report' },
   body,
   faq,
 };
