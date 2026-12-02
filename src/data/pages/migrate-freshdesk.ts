@@ -1,4 +1,4 @@
-import { GA_DOC, PRICES_READ } from '../../lib/site';
+import { FOUNDING_HREF, GA_DOC, PRICES_READ } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 
@@ -9,11 +9,11 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I migrate from Freshdesk without losing help center articles?',
-    a: 'Yes. The Colliedesk importer copies your Freshdesk solutions: categories and folders become collections, and articles keep their original created and updated dates, their images, attached files and translations. An article is published only when it is published in Freshdesk and its category is in a Freshdesk portal; the others arrive as drafts, listed in the report by reason. The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images.',
+    a: 'Yes. The Colliedesk importer copies your Freshdesk solutions: categories and folders become collections, and articles keep their original created and updated dates, the images Freshdesk hosts, attached files and translations. An article is published only when it is published in Freshdesk and its category is in a Freshdesk portal; the others arrive as drafts, listed in the report by reason. The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images.',
   },
   {
     q: 'Do old Freshdesk help center links keep working after the migration?',
-    a: 'Yes, while your Colliedesk help center is on. An old `/support/solutions/articles/<id>` address redirects (301) to the imported article, on the help center address and on your custom domain once it points at Colliedesk. On a plain `*.freshdesk.com` address, Freshdesk cannot answer 301: on Pro and Enterprise you paste a redirect snippet into the portal head and keep the account for at least 4 weeks; on Growth those links cannot be redirected.',
+    a: 'Yes, while your Colliedesk help center is on and the article is published. An old `/support/solutions/articles/12345` address redirects (301) to the imported article, on the help center address and on your custom domain once it points at Colliedesk. An address of a draft article goes to the help center search for its words (302) until you publish it. On a plain `*.freshdesk.com` address, Freshdesk cannot answer 301: you paste a JavaScript redirect snippet into the Freshdesk portal head, where your Freshdesk plan lets you add code there, and keep the account for at least 4 weeks. Without that, those links cannot be redirected.',
   },
   {
     q: 'Can I migrate from Freshdesk without losing custom fields, SLA policies and automations?',
@@ -24,8 +24,16 @@ const faq: Faq[] = [
     a: 'No. The ticket export in the Freshdesk UI exports the ticket fields you choose, as CSV or Excel. It does not include replies or notes, and archived tickets are excluded.',
   },
   {
+    q: 'Is the Colliedesk Freshdesk importer available now?',
+    a: `Yes, it is shipped, and Colliedesk is generally available. Run it in the app or from the command line; the [import guide](/docs/import-freshdesk) has both. Founding customers get their migration done for them, free. See [the founding offer](${FOUNDING_HREF}).`,
+  },
+  {
     q: 'Can we keep Freshdesk running while we try Colliedesk?',
     a: 'Yes, and we recommend it. The import only reads your Freshdesk account, so your team keeps answering in Freshdesk while you import the history, try Colliedesk on real tickets and run the import again to catch up. Forward your support mail to Colliedesk last, when your team is sure. See [switch gradually](#switch-gradually).',
+  },
+  {
+    q: 'When should I close my Freshdesk account?',
+    a: 'Only after the reconcile report shows every ticket, reply, note and attachment arrived. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes, so the importer must copy them first.',
   },
 ];
 
@@ -43,7 +51,7 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 | Contacts and companies | Yes. A company becomes the contact's organization |
 | Canned responses | Yes, as shared saved replies. Personal folders only when you ask for them |
 | Time entries | Yes, except on archived tickets (Freshdesk documents no API for those) |
-| Help center: categories, folders and articles | Yes. Categories and folders become collections; articles keep their dates, images, attached files and translations |
+| Help center: categories, folders and articles | Yes. Categories and folders become collections; articles keep their dates, the images Freshdesk hosts, attached files and translations |
 | Custom ticket and contact fields | No |
 | Satisfaction ratings, SLA policies, automations | No |
 | Tickets in Freshdesk Trash or Spam | No (listed by id in the report) |
@@ -54,13 +62,13 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 - **Who sees it.** Each folder's visibility carries over, so an internal article never becomes public by mistake. A folder limited to some customers stays visible to agents only.
 - **Several portals.** Each Freshdesk portal becomes a help center of its own, up to 20 per workspace. A new one starts off until you turn it on.
 - **What Markdown cannot hold.** YouTube and Vimeo videos stay. Other embedded video, iframes, forms and scripts are left out of the article and listed; the original HTML stays with the article.
-- **Size limits.** The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images in the media library, or an article over 100,000 characters. A text is never cut. An attached file over 25 MB does not come over; the report names it.
+- **Size limits.** The import refuses, before it writes anything, a knowledge base that would take the workspace over 2,000 articles, 1,000 collections or 10,000 images in the media library, or an article over 100,000 characters. A text is never cut. An attached file over 25 MB, of a type Colliedesk does not accept, or past 100 MB per article does not come over; the report names it and the reason.
 
 ### Old help center links
 
-Old addresses such as \`/support/solutions/articles/12345-reset-your-password\` redirect (301) to the imported article while your Colliedesk help center is on. That works on the help center's own address and on your custom domain once it points at Colliedesk.
+Old addresses such as \`/support/solutions/articles/12345-reset-your-password\` redirect (301) to the imported article while your Colliedesk help center is on and the article is published. That works on the help center's own address and on your custom domain once it points at Colliedesk. The address of a draft article goes to the help center search for its words (302), so publishing it later takes over.
 
-A help center that lived only on \`yourcompany.freshdesk.com\` is harder: Freshdesk cannot answer 301 from that address. On Freshdesk Pro and Enterprise, Colliedesk gives you a snippet to paste into the portal head; it works while the Freshdesk account exists, so keep it for at least 4 weeks after the switch. On Growth, those links cannot be redirected. Details: [old help center links](/docs/import-freshdesk#old-help-center-links).
+A help center that lived only on \`yourcompany.freshdesk.com\` is harder: Freshdesk cannot answer 301 from that address. Colliedesk gives you a JavaScript redirect snippet to paste into the Freshdesk portal head, where your Freshdesk plan lets you add code there. It works only while the Freshdesk account exists, so keep the account for at least 4 weeks after the switch. Without the snippet, those links cannot be redirected. Details: [old help center links](/docs/import-freshdesk#old-help-center-links).
 
 ## Freshdesk migration checklist
 
@@ -70,7 +78,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Count tickets, agents, help center articles and attachment storage, and note your renewal date ([step 1](#1-know-what-you-are-moving)).
 2. Check the help center fits: at most 2,000 articles, 1,000 collections and 10,000 images in the Colliedesk workspace, counting what is already there.
-3. Get an API key from a Freshdesk **admin** profile. The Freshdesk Free plan has no API calls: start a 14-day trial of a higher plan first.
+3. Get an API key from a Freshdesk **admin** profile. The Freshdesk Free plan has no API calls: start a trial of a higher Freshdesk plan first.
 4. Take a Freshdesk account export as a backup ([how to export from Freshdesk](/migrate/freshdesk/export)).
 5. Invite your team to Colliedesk with the same emails as in Freshdesk, so their imported replies link to them.
 
@@ -129,7 +137,7 @@ Freshdesk's ticket export in the UI gives you **ticket fields only**, as CSV or 
 | Attachments | Not included | Download URLs | Downloaded and checksummed (SHA-256) |
 | Archived tickets (closed, inactive 120 days) | Excluded | Separate endpoint | Yes, where your plan allows the archive API |
 | Tags and contacts | Tags as a field | Yes | Yes |
-| Help center categories, folders and articles | No | Solutions endpoints | Yes |
+| Help center categories, folders and articles | No (the account export, in XML, holds solutions) | Solutions endpoints | Yes |
 | Proof that nothing was lost | No | No | Reconcile report |
 | Time entries | No | Yes | Yes, except on archived tickets (shown on the timeline; logging new time comes later) |
 
@@ -141,11 +149,11 @@ From Freshdesk's API documentation, read on ${PRICES_READ}:
 - **30,000-ticket cap.** Up to 100 tickets per page and 300 pages per filter. Larger accounts must walk the list in date windows.
 - **Archived tickets.** Closed tickets inactive for 120 days are archived and fetched one by one from a separate endpoint.
 - **Conversations.** \`include=conversations\` embeds at most 10; fetch the rest from \`/api/v2/tickets/{id}/conversations\`.
-- **Rate limits.** 100, 400 or 700 calls per minute on Growth, Pro and Enterprise, shared across your account.
+- **Rate limits.** 100, 400 or 700 calls per minute on Growth, Pro and Enterprise, shared across your account; 50 per minute during a trial. Freshdesk is still moving accounts from per-hour to per-minute limits.
 
 ## 4. Run the import
 
-The importer reads your Freshdesk account through its API with an API key from your Freshdesk profile. It moves tickets (including archived ones), replies, private notes, attachments, tags, contacts, companies, time entries, canned responses and the help center into one Colliedesk workspace. The command and flags are in the [import guide](/docs/import-freshdesk).
+The importer reads your Freshdesk account through its API with an API key from your Freshdesk profile. It moves tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, private notes, attachments, tags, contacts, companies, time entries, canned responses and the help center into one Colliedesk workspace. The command and flags are in the [import guide](/docs/import-freshdesk).
 
 ## 5. Check the reconcile report
 
@@ -164,6 +172,7 @@ Every import ends with a reconcile report: counts for each kind of record in Fre
 - API: [developers.freshdesk.com/api](https://developers.freshdesk.com/api/)
 - Rate limits: [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439-what-are-the-rate-limits-for-the-api-calls-to-freshdesk-)
 - Inline images after account closure (third-party report): [meticulosity.com](https://www.meticulosity.com/freshdesk-to-hubspot-migration)
+- Account export holds tickets, solutions, forums and customers in XML: [support.freshdesk.com article 226393](https://support.freshdesk.com/support/solutions/articles/226393-how-do-i-export-the-data-in-my-account-)
 - What the Colliedesk importer moves, its limits and old links: [import guide](/docs/import-freshdesk)`;
 
 const page: Page = {
@@ -171,7 +180,7 @@ const page: Page = {
   name: 'Migrate from Freshdesk',
   path: '/migrate/freshdesk',
   section: 'Migrate',
-  title: 'Migrate from Freshdesk: tickets and help center articles',
+  title: 'Migrate from Freshdesk: tickets, help center articles, links',
   description:
     'Leave Freshdesk with your tickets, replies, attachments and help center articles: what moves, what does not, a checklist and the reconcile count.',
   summary: 'Freshdesk exit: what moves (tickets, help center articles) and what does not, a before/during/cutover/after checklist, CSV vs API vs Colliedesk importer, reconcile report',
