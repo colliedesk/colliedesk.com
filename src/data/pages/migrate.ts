@@ -88,7 +88,7 @@ const page: Page = {
   h1: 'Freshdesk, Zendesk and Help Scout CSV exports leave out the replies. Here is the free route out of each.',
   lede: 'None of the three CSV exports has the replies. A free API script gets them out of each, except on the Free plans of Freshdesk and Help Scout.',
   cta: true,
-  ctaCall: { href: '/migrate/freshdesk/done-for-you', label: 'Done for you, with a reconcile report' },
+  ctaCall: { href: '/migrate/freshdesk/done-for-you', label: 'We move Freshdesk, with a reconcile report' },
   body,
   faq,
 };
