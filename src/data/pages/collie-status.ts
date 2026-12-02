@@ -25,7 +25,8 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 | Response targets (SLA) by priority, counted in business hours, with due-soon and overdue alerts | **Shipped** |
 | Results: your last 30 or 7 days in Freshdesk next to Colliedesk, every number linked to its conversations | **Shipped** |
 | Customer ratings after resolve (CSAT) | **Shipped** |
-| Automations and macros | **Not built yet** |
+| Rules on arrival (assign, tag, priority, status) | **Shipped** |
+| Time-based automations and macros | **Not built yet** |
 | Live chat widget into the same inbox | **Shipped** |
 | Zendesk importer | **Not built yet** |`;
 

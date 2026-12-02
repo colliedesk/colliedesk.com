@@ -36,7 +36,7 @@ const body = `## The short answer
 | Self-host | Free core, unlimited agents; paid modules with lifetime licences per instance | ${c.free} |
 | Official hosting | None; the FreeScout wiki lists third-party hosts | ${c.price} |
 | Stack | PHP 7.4 or 8.x, but not 8.1 (Laravel), with MySQL, MariaDB or PostgreSQL; runs on shared hosting | One container plus PostgreSQL 19+ |
-| Knowledge base, live chat, tags, workflows | Paid modules | Tags, knowledge base and live chat shipped; automations later, all in the free code |
+| Knowledge base, live chat, tags, workflows | Paid modules | Tags, knowledge base and live chat shipped; rules on arrival shipped, time-based automations later, all in the free code |
 | AI | Free AI Integration module | ${c.ai} |
 
 ## Importing into FreeScout: users, mailboxes and old tickets
