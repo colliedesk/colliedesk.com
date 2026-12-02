@@ -57,7 +57,7 @@ ${foundingOpen ? `[Become a founding customer, $99 every 3 months](${FOUNDING_CH
 - Your renewal date, so the switch lands before it.
 - One person on your team who checks a sample of tickets after the first import.
 
-If you prefer to do it yourself, the step-by-step guide is [migrate from Freshdesk](/migrate/freshdesk).`;
+If you prefer to do it yourself, the step-by-step guide is [migrate from Freshdesk](/migrate/freshdesk). To keep your own backup first, [export your Freshdesk tickets](/migrate/freshdesk/export) with every reply. Leaving Zendesk or Help Scout instead? [Helpdesk migration](/migrate) shows what each export leaves out.`;
 
 const page: Page = {
   jsonLd: [],
