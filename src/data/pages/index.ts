@@ -8,6 +8,7 @@ import zendeskAlternative from './zendesk-alternative';
 import freshdeskPricingHistory from './freshdesk-pricing-history';
 import helpdeskForSmallTeams from './helpdesk-for-small-teams';
 import home from './home';
+import migrate from './migrate';
 import migrateFreshdesk from './migrate-freshdesk';
 import migrateFreshdeskDoneForYou from './migrate-freshdesk-done-for-you';
 import migrateFreshdeskExport from './migrate-freshdesk-export';
@@ -41,7 +42,7 @@ let cache: readonly Page[] | undefined;
 // only a build needs; astro check and the config load must work without it.
 export function allPages(): readonly Page[] {
   cache ??= [
-    home, pricing, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, helpdeskFlatPricing, audit,
+    home, pricing, migrate, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, helpdeskFlatPricing, audit,
     compare, vsFreshdesk, vsZendesk, vsHelpScout, vsFront, vsZammad, vsChatwoot, vsFreescout,
     vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, zendeskAlternative, freshdeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), changelog,
     privacy, terms, ...docsPages(),

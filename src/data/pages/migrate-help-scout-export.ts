@@ -182,7 +182,7 @@ Keep the sheet in a normal Drive folder: Google says Data Studio does not suppor
 
 ## Moving to Colliedesk
 
-Colliedesk's importer reads the same Inbox API 2.0, copies one Help Scout inbox per run and ends with a reconcile report that lists the id of every conversation it could not copy. It runs as a command; the steps in [Import from Help Scout](/docs/import-helpscout) run it on your own Colliedesk server. Its own docs say it has not yet been checked against a live Help Scout account. Comparing the two products first? Read [Colliedesk vs Help Scout](/vs/help-scout), then see [pricing](/pricing) for Cloud and self-host. Leaving Zendesk too? Read [Export your tickets from Zendesk](/migrate/zendesk/export).
+Colliedesk's importer reads the same Inbox API 2.0, copies one Help Scout inbox per run and ends with a reconcile report that lists the id of every conversation it could not copy. It runs as a command; the steps in [Import from Help Scout](/docs/import-helpscout) run it on your own Colliedesk server. Its own docs say it has not yet been checked against a live Help Scout account. Comparing the two products first? Read [Colliedesk vs Help Scout](/vs/help-scout), then see [pricing](/pricing) for Cloud and self-host. Leaving Zendesk too? Read [Export your tickets from Zendesk](/migrate/zendesk/export). Leaving Freshdesk? Read [Export tickets from Freshdesk](/migrate/freshdesk/export). What each of the three exports leaves out is in one table on [helpdesk migration](/migrate).
 
 ## Sources
 

@@ -122,7 +122,7 @@ What 5 agents pay a month, read on each vendor's pricing page on ${READ}. Source
 5. **Compare the counts** in Freshdesk and in the new helpdesk. If one number is off, keep using Freshdesk.
 6. **Catch up the tickets that changed** during the move, then forward your support address and close Freshdesk.
 
-The full steps for Colliedesk are in [migrate from Freshdesk](/migrate/freshdesk).
+The full steps for Colliedesk are in [migrate from Freshdesk](/migrate/freshdesk). Leaving Zendesk or Help Scout too? [Helpdesk migration](/migrate) shows what each export leaves out.
 
 ## Where Colliedesk fits
 
