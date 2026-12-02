@@ -29,7 +29,7 @@ const faq: Faq[] = [
 
 const body = `## Wait, what are you selling me?
 
-Self-hosting Colliedesk is free, forever, with every feature. We sell two things:
+Self-hosting stays free, forever. What you can pay us for:
 
 1. **Colliedesk Cloud**: we run it for you. One flat price per workspace, not per agent.
 2. **Migration**: we move your Freshdesk history (tickets, replies, attachments, tags) and give you a reconcile report that proves nothing was lost.
@@ -92,12 +92,12 @@ const page: Page = {
   name: 'Open source, license and self-hosting',
   path: '/open-source',
   section: 'Product',
-  title: 'Colliedesk: open source helpdesk you can self-host or fork',
+  title: 'Open source helpdesk software: AGPL-3.0, free to self-host',
   description:
     'Colliedesk is an AGPL-3.0 open source helpdesk and ticketing system by HC Labs. Self-hosting is free with every feature. What we sell, the license and the CLA.',
-  summary: 'AGPL-3.0-only license, CLA, what HC Labs sells, self-host in two commands, fork it, clean-room rule',
+  summary: 'AGPL-3.0-only license, CLA, what HC Labs sells, self-host in one command, fork it, clean-room rule',
   eyebrow: 'Open source',
-  h1: 'You were held hostage at renewal once. Not again.',
+  h1: 'Every feature free to self-host. We sell Cloud and migration.',
   lede: 'Colliedesk is an open source helpdesk and ticketing system, licensed AGPL-3.0. Self-hosting is free with every feature. Here is exactly what we sell and how you keep control.',
   cta: true,
   body,
