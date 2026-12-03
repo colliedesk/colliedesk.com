@@ -341,8 +341,8 @@ if (foundingOpen) {
   for (const name of ['migrate/freshdesk/done-for-you.html', 'migrate/freshdesk/done-for-you.md']) {
     for (const finding of doneForYouFindings({ path: `/${name}`, text: read(name) })) fail(finding);
   }
-  // /docs, /changelog and llms-full.txt come from the product repository.
-  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/]docs[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
+  // /docs, /changelog (and each entry under it) and llms-full.txt come from the product repository.
+  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/](docs|changelog)[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
   for (const file of files.filter(ownCopy)) {
     const text = readFileSync(file, 'utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g, (m) => (m.includes('ld+json') ? m : ''));
     for (const finding of retiredClaimFindings({ path: file.slice(outDir.length - 1), text })) fail(finding);
@@ -670,7 +670,7 @@ const TEAM_25_TRIAL_URL = `${TRIAL_URL}&amp;plan=team25`;
 // changelog is history: the 0.0.x notes correctly say Cc was not in that release.
 {
   const notYet = /not there yet|not built yet/i;
-  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog\.(html|md)$/.test(f))) {
+  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog(\.(html|md)$|[\\/])/.test(f))) {
     const text = readFileSync(file, 'utf8').replace(/<\/(tr|p|li)>/g, '\n');
     for (const part of text.split(/[.!?]\s|\n/)) {
       if (/\bCc\b/.test(part) && notYet.test(part)) fail(`${file.slice(outDir.length - 1)}: lists Cc as not shipped: "${part.trim().slice(0, 90)}"`);
@@ -688,7 +688,7 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
 
 // Marketing pages say "generally available", never a version number ("0.0.x", "0.1.0"). Versions belong
 // to the changelog, the roadmap and the docs, which come from the product repo; JSON-LD is not shown.
-for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/]docs[\\/]|[\\/]docs\.html$/.test(f))) {
+for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/](docs|changelog)[\\/]|[\\/]docs\.html$/.test(f))) {
   const shown = readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   const m = shown.match(/\b0\.\d+\.(?:x|\d+)\b/);
   if (m) fail(`${file.slice(outDir.length - 1)}: shows version "${m[0]}"; say generally available instead`);

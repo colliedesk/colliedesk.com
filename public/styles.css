@@ -577,3 +577,63 @@ p.switch-offer-print { padding-left: 0; }
   .page-hero-split:has(.audit-form) .lede { font-size: 1.05rem; margin: 0; }
   .page-hero-split:has(.audit-form) .eyebrow { margin-bottom: var(--space-2); }
 }
+
+/* Changelog, laid out like claude.com/changelog: the title and the area filter in a side column, the entries
+   on a vertical timeline with one dot each and the date beside the first entry of each day. The newest
+   entry's dot is filled ink, the first of every other day grey, the rest hollow. On a phone the side column
+   sits on top and the date moves above its entry. */
+.changelog-page { display: grid; gap: var(--space-10); padding-block: var(--space-12) var(--space-section); }
+.changelog-side h1 { margin: 0 0 var(--space-3); }
+.changelog-lede { margin: 0 0 var(--space-8); color: var(--text-2); max-width: 30rem; }
+.changelog-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.changelog-filter-label { flex-basis: 100%; margin: 0 0 var(--space-1); font: 600 var(--fs-label)/16px var(--font-sans); color: var(--text-3); }
+.changelog-filter a { font: 500 var(--fs-label)/1 var(--font-sans); padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-full); color: var(--text-2); text-decoration: none; }
+.changelog-filter a:hover { color: var(--text-1); background: var(--surface-2); }
+.changelog-filter a[aria-current="page"] { color: var(--text-1); background: var(--surface-3); border-color: var(--line-strong); }
+.changelog-main { min-width: 0; }
+.changelog-timeline { list-style: none; margin: 0; padding: 0; }
+.changelog-entry { position: relative; display: grid; grid-template-columns: 9rem minmax(0, 1fr); column-gap: var(--space-6); padding-bottom: var(--space-10); }
+.changelog-entry::before { content: ""; position: absolute; left: 4px; top: 13px; bottom: -9px; width: 1px; background: var(--line-strong); }
+.changelog-timeline:not(.is-filtered) > .changelog-entry:last-child::before, .changelog-entry.is-last::before { display: none; }
+.changelog-rail { display: flex; align-items: flex-start; gap: var(--space-3); }
+.changelog-dot { position: relative; z-index: 1; flex: none; width: 9px; height: 9px; margin-top: 9px; box-sizing: border-box; border-radius: var(--radius-full); border: 1.5px solid var(--line-strong); background: var(--surface-1); }
+.changelog-entry:where(:has(> .changelog-rail > .changelog-date:not([hidden]))) .changelog-dot { background: var(--text-3); border-color: var(--text-3); }
+.changelog-timeline:not(.is-filtered) > .changelog-entry:first-child .changelog-dot, .changelog-entry.is-newest .changelog-dot { background: var(--text-1); border-color: var(--text-1); }
+.changelog-date { margin: 0; font: 500 13px/27px var(--font-sans); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.changelog-body { min-width: 0; }
+.changelog-title { margin: 0 0 var(--space-2); font-size: 20px; line-height: 28px; letter-spacing: -.01em; text-wrap: balance; }
+.changelog-title a { text-decoration: none; }
+.changelog-title a:hover { text-decoration: underline; }
+.changelog-summary { margin: 0 0 var(--space-3); max-width: 42rem; }
+.changelog-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.changelog-tag { font: 500 var(--fs-label)/1 var(--font-sans); padding: 5px 9px; border-radius: var(--radius-sm); color: var(--text-2); border: 1px solid var(--line); }
+.changelog-stage { color: var(--text-1); background: var(--surface-3); border-color: var(--line-strong); }
+.changelog-empty { color: var(--text-3); }
+.changelog-entry[hidden], .changelog-date[hidden], .changelog-empty[hidden] { display: none; }
+@media (max-width: 699px) {
+  .changelog-entry { grid-template-columns: 9px minmax(0, 1fr); column-gap: var(--space-4); }
+  .changelog-rail { display: contents; }
+  .changelog-dot { grid-column: 1; grid-row: 1 / span 2; }
+  .changelog-date { grid-column: 2; grid-row: 1; line-height: 20px; margin-bottom: var(--space-2); }
+  .changelog-dot { margin-top: 6px; }
+  .changelog-body { grid-column: 2; grid-row: 2; }
+  .changelog-entry::before { top: 10px; }
+}
+@media (min-width: 1000px) {
+  .changelog-page { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-12); padding-top: var(--space-16); }
+  .changelog-side { position: sticky; top: 104px; align-self: start; }
+}
+.changelog-entry-layout { display: grid; gap: var(--space-8); }
+.changelog-meta { margin: 0; display: grid; gap: var(--space-4); align-content: start; font-size: 14px; }
+.changelog-meta dt { font: 600 var(--fs-label)/16px var(--font-sans); color: var(--text-3); margin-bottom: var(--space-1); }
+.changelog-meta dd { margin: 0; }
+.changelog-meta ul { list-style: none; margin: 0; padding: 0; }
+.changelog-earlier { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.changelog-earlier > h2 { margin: 0 0 var(--space-8); font-size: 20px; }
+.changelog-earlier .changelog-title { font-size: 17px; line-height: 24px; }
+.changelog-earlier .changelog-entry { padding-bottom: var(--space-8); }
+.page-body:has(> .changelog-entry-layout) { padding-top: 0; }
+@media (min-width: 900px) {
+  .changelog-entry-layout { grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-8); }
+  .changelog-meta { position: sticky; top: 88px; }
+}

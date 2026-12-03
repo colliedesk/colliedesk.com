@@ -1,7 +1,8 @@
+import type { ChangelogEntry } from './changelog';
 import type { NavLink } from './site';
 
 // The typed model every page module exports. One Page = one HTML file + one Markdown twin.
-export type Section = 'Product' | 'Migrate' | 'Compare' | 'Docs';
+export type Section = 'Product' | 'Migrate' | 'Compare' | 'Docs' | 'Changelog';
 
 export interface Faq {
   q: string;
@@ -87,17 +88,17 @@ export interface Page {
   docsNav?: DocsNavGroup[];
   /** Breadcrumb and previous/next page, for docs pages. */
   docsPlace?: DocsPlace;
+  /** /changelog: every entry, newest first, in place of the prose. */
+  changelog?: readonly ChangelogItem[];
+  /** /changelog/<slug>: the entry, with the entries before it under "Earlier updates". */
+  changelogEntry?: { item: ChangelogItem; earlier: readonly ChangelogItem[] };
   /** Repository file the page is rendered from. */
   sourceUrl?: string;
 }
 
-export interface ChangelogEntry {
-  version: string;
-  /** ISO date of the release. */
-  date: string;
-  title: string;
-  /** Release notes in Markdown. */
-  md: string;
+/** A changelog entry as the site shows it: guides resolved to site links, body links rewritten. */
+export interface ChangelogItem extends Omit<ChangelogEntry, 'docs'> {
+  docs: DocsNavItem[];
 }
 
 /** The fields the HTML document head needs. */

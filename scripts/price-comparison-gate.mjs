@@ -13,7 +13,7 @@
 
 export const OUR_PRICE_PAGES = ['/pricing', '/migrate/freshdesk/switch', '/migrate/freshdesk/done-for-you'];
 export const FACTS_ONLY = ['/freshdesk-pricing-history'];
-const EXEMPT = [/^\/docs(\/|$)/, /^\/llms\//, /^\/changelog$/, /^\/terms$/, /^\/privacy$/, /^\/roadmap$/];
+const EXEMPT = [/^\/docs(\/|$)/, /^\/llms\//, /^\/changelog(\/|$)/, /^\/terms$/, /^\/privacy$/, /^\/roadmap$/];
 
 const COMPETITORS = [
   'Freshdesk', 'Freshworks', 'Freddy', 'Zendesk', 'Help Scout', 'Front', 'Zoho', 'Gorgias', 'HubSpot', 'HappyFox',
