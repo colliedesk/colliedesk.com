@@ -609,8 +609,12 @@ p.switch-offer-print { padding-left: 0; }
 .changelog-earlier { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--line); }
 .changelog-earlier > h2 { margin: 0 0 var(--space-6); font-size: 20px; }
 .changelog-earlier .changelog-title { font-size: 17px; line-height: 24px; }
-.changelog-earlier .changelog-day { padding: var(--space-6) 0; }
+.changelog-earlier .changelog-day { padding: var(--space-6) 0; gap: var(--space-1); }
+.changelog-earlier .changelog-day:first-child { padding-top: 0; }
+.page-body:has(> .changelog-page, > .changelog-entry-layout) { padding-top: 0; }
 @media (min-width: 900px) {
   .changelog-entry-layout { grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-8); }
   .changelog-meta { position: sticky; top: 88px; }
+  .changelog-earlier .changelog-day { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .changelog-earlier .changelog-date { position: static; }
 }
