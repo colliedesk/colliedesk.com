@@ -7,6 +7,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.mjs';
+import { llmsPriceFindings, priceComparisonFindings } from './price-comparison-gate.mjs';
 import {
   businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
 } from './switch-offer-gate.mjs';
@@ -289,6 +290,17 @@ const foundingOpen = existsSync(foundingFile) ? JSON.parse(readFileSync(founding
 for (const file of files.filter((f) => /\.(html|md|txt)$/.test(f) && !/[\\/]docs[\\/]/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt'))) {
   for (const finding of onePlanFindings({ path: file.slice(outDir.length - 1), text: readFileSync(file, 'utf8'), open: foundingOpen })) fail(finding);
 }
+// Colliedesk does not compete on price: no page compares our price with a competitor's, and our
+// price is stated on /pricing only. The rules and their tests are in scripts/price-comparison-gate.mjs.
+for (const file of pages) {
+  for (const f of priceComparisonFindings({ path: urlPathOf(file), text: readFileSync(file, 'utf8'), format: 'html' })) fail(f);
+}
+for (const file of files.filter((f) => f.endsWith('.md') && !/[\\/]docs[\\/]/.test(f.slice(outDir.length - 1)))) {
+  const rel = file.slice(outDir.length - 1).replace(/\.md$/, '');
+  const path = rel === '/index' ? '/' : rel;
+  for (const f of priceComparisonFindings({ path: `${path}`, text: readFileSync(file, 'utf8') })) fail(f.replace(`${path}: `, `${path}.md: `));
+}
+for (const f of llmsPriceFindings(llms)) fail(f);
 // The home page follows /pricing: while Founding is open it quotes Founding and Team 25, never the rest of the ladder.
 // Hand-worked: Founding is 4 x $99 = $396 a year; a year of Freshdesk Pro + Copilot for five agents is
 // 5 x ($55 + $29) x 12 = $5,040, the first state of the bill by team size.
