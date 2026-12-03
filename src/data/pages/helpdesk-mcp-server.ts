@@ -115,7 +115,7 @@ Zendesk lets an admin pick the tools per connection, and Freshdesk has no per-to
 
 ## What the Colliedesk server does
 
-Colliedesk lists ${TOOLS} tools in [its MCP guide](/docs/mcp), each with the permission it needs. They cover the inbox, private notes, replies, saved replies, customers, the help center and workspace settings.
+Colliedesk lists ${TOOLS} tools in [its MCP guide](/docs/mcp), each with the permission it needs. They cover the inbox, private notes, replies, saved replies, customers, the help center and workspace settings. An app gets the daily inbox toolset by default and adds the others in the URL, for example \`?toolsets=kb\`. [Why we split the list, and what it saved](/mcp-server-too-many-tools).
 
 To connect an AI app:
 
