@@ -182,6 +182,9 @@ const URL_RE = /\]\([^)\s]*\)|https?:\/\/[^\s)"'<>]+/g;
 const PRODUCT_DOCS = [/^\/docs(\/|$)/, /^\/roadmap$/];
 const CHANGELOG = /^\/changelog(\/|$)/;
 
+/** llms.txt without its changelog lines: dated entries are history, like the /changelog pages. */
+export const llmsCopy = (text) => text.split('\n').filter((line) => !/\]\(https:\/\/colliedesk\.com\/changelog\//.test(line)).join('\n');
+
 /** One finding per line of text that matches `re` outside a URL, quoting where it appears. */
 const wordFindings = (re, message) => (path, text) =>
   text.split('\n').flatMap((raw) => {
@@ -315,7 +318,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } else if (/llms(-full)?\.txt$/.test(file)) {
       const text = readFileSync(file, 'utf8');
       const name = `/${relative(outDir, file)}`;
-      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, text)]) sitewide.add(f);
+      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, llmsCopy(text)), ...alphaFindings(name, llmsCopy(text))]) sitewide.add(f);
       for (const f of oldAiPriceFindings(name, text)) sitewide.add(f);
       // llms.txt: one line per page; llms-full.txt: one section per page, split by "---".
       const units = file.endsWith('/llms.txt') ? text.split('\n') : text.split(/\n---\n/);
