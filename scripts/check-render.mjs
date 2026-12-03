@@ -23,6 +23,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSizes, CLIPPED_KEYS } from './render-sizes.mjs';
 import { checkStates } from './render-states.mjs';
+import { REDIRECTS } from '../src/lib/redirects.mjs';
 
 const WIDTH = 375;
 // Narrow phones (320: iPhone SE 1st gen, small Android) and the common 390 are checked for sideways scroll too.
@@ -44,6 +45,10 @@ function pages(dir) {
     return e.name.endsWith('.html') ? ['/' + relative(site, p).split(sep).join('/')] : [];
   });
 }
+
+// A redirect source is an empty page that leaves for its target at once, so Chrome loses the page mid-check;
+// the target is checked under its own path.
+const isRedirect = (path) => Object.hasOwn(REDIRECTS, path.replace(/\.html$/, ''));
 
 function waitForLine(proc, re, label) {
   return new Promise((resolve, reject) => {
@@ -147,7 +152,7 @@ try {
   const { sessionId } = await c.send('Target.attachToTarget', { targetId, flatten: true });
   await c.send('Page.enable', {}, sessionId);
   await c.send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: 812, deviceScaleFactor: 1, mobile: true }, sessionId);
-  list = pages(site);
+  list = pages(site).filter((path) => !isRedirect(path));
   const clippedKeys = async (path, width) => {
     const { result } = await c.send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: CLIPPED_KEYS }, sessionId);
     for (const f of result.value) failures.push(`${path}: at ${width}px ${f}`);
