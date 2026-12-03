@@ -49,7 +49,7 @@ export const CODE_LINES_MAX = 12;
 const INTERNAL_LINK_RE = /\]\((?:https:\/\/colliedesk\.com)?(\/[^)\s#]*)(?:#[^)\s]*)?\)/g;
 
 // Docs, legal pages and release notes are not marketing copy.
-const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog$/, /^\/privacy$/, /^\/terms$/];
+const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog(\/|$)/, /^\/privacy$/, /^\/terms$/];
 
 // Pages that miss a rule today, by rule. Fix the page, then delete its line; never add one.
 // The finding text each debt rule waives, so the gate can tell when a listed page passes.
@@ -180,7 +180,7 @@ const BETA_RE = /\bbeta\b/i;
 const ALPHA_RE = /\balpha\b/i;
 const URL_RE = /\]\([^)\s]*\)|https?:\/\/[^\s)"'<>]+/g;
 const PRODUCT_DOCS = [/^\/docs(\/|$)/, /^\/roadmap$/];
-const CHANGELOG = /^\/changelog$/;
+const CHANGELOG = /^\/changelog(\/|$)/;
 
 /** One finding per line of text that matches `re` outside a URL, quoting where it appears. */
 const wordFindings = (re, message) => (path, text) =>
