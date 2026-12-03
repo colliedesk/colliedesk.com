@@ -159,7 +159,7 @@ const page: Page = {
     'Our MCP server listed 315 tools. Toolsets cut the default to 55, and a 25-task Sonnet eval with every tool loaded fell from $2.96 to $1.39. Steps and data.',
   summary: 'How Colliedesk cut its default MCP tool list from 315 to 55 tools with toolsets and merged tools, with the eval cost and pass rate before and after.',
   eyebrow: `Engineering, ${READ}`,
-  h1: 'We cut our MCP tool list from 315 to 55, and agents that load every tool now cost about half as much',
+  h1: 'We cut our MCP tool list from 315 to 55, and agents that load every tool cost about half as much',
   lede: '82% fewer tools in the default list, measured on 25 scripted support tasks.',
   cta: true,
   ctaCall: { href: '/docs/mcp', label: 'Read the MCP guide' },
