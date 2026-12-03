@@ -159,7 +159,7 @@ const foundingFaq: Faq[] = [
   SELF_HOST_FAQ,
   {
     q: 'Does adding an agent raise the price?',
-    a: "No: you pay per workspace, and adding an agent changes the price only when your team passes its plan's agent limit, 10 on Founding ([flat pricing compared](/helpdesk-flat-pricing)).",
+    a: "No: you pay per workspace, and adding an agent changes the price only when your team passes its plan's agent limit, 10 on Founding.",
   },
   MCP_EVERY_PLAN_FAQ,
   EXPORT_FAQ,

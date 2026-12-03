@@ -128,7 +128,7 @@ Each line is stated on, or computed from, the [pricing page](${SRC.pricing}) rea
 
 How we computed it: each cell is the per-agent price times the number of agents. The yearly figure is 12 times the monthly one. Prices come from the [Freshdesk pricing page](${SRC.pricing}) read on ${READ}. Tax, day passes and extra AI Agent sessions are left out.
 
-A per-agent bill grows with every hire. A flat price stays the same as you add agents, up to the plan's limit. Compare seven of them in [helpdesks with flat pricing](/helpdesk-flat-pricing).
+A per-agent bill grows with every hire. A flat price stays the same as you add agents, up to the plan's limit.
 
 ## If the price rise is why you are leaving
 

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.mjs';
 import { llmsPriceFindings, priceComparisonFindings } from './price-comparison-gate.mjs';
+import { REDIRECTS } from '../src/lib/redirects.mjs';
 import {
   businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
 } from './switch-offer-gate.mjs';
@@ -121,7 +122,8 @@ if (!existsSync(outDir)) {
 }
 
 const files = walk(outDir);
-const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith(`${sep}404.html`));
+const isRedirect = (f) => Object.hasOwn(REDIRECTS, urlPathOf(f));
+const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith(`${sep}404.html`) && !isRedirect(f));
 const read = (name) => (existsSync(join(outDir, name)) ? readFileSync(join(outDir, name), 'utf8') : '');
 const llms = read('llms.txt');
 const llmsFull = read('llms-full.txt');
@@ -135,6 +137,20 @@ if (!sitemap.includes('<urlset')) fail('sitemap.xml missing');
 if (!/Sitemap: https:\/\/colliedesk\.com\/sitemap\.xml/.test(robots)) fail('robots.txt has no Sitemap line');
 for (const bot of AI_CRAWLERS) {
   if (!new RegExp(`User-agent: ${bot}\\s*\\nAllow: /`).test(robots)) fail(`robots.txt does not allow ${bot}`);
+}
+
+// A retired page is an instant meta refresh with a canonical to its target, and is listed nowhere.
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  const html = read(`${from.slice(1)}.html`);
+  if (!html) { fail(`${from}: redirect page not built`); continue; }
+  if (!html.includes(`content="0;url=${to}"`)) fail(`${from}: no instant meta refresh to ${to}`);
+  if (!html.includes(`<link rel="canonical" href="${ORIGIN}${to}">`)) fail(`${from}: canonical does not point to ${to}`);
+  if (!existsSync(join(outDir, `${to.slice(1) || 'index'}.html`))) fail(`${from}: target ${to} not built`);
+  if (sitemap.includes(`<loc>${ORIGIN}${from}</loc>`)) fail(`${from}: retired page still in sitemap.xml`);
+  if (llms.includes(`(${ORIGIN}${from}.md)`)) fail(`${from}: retired page still in llms.txt`);
+  for (const f of files.filter((x) => x.endsWith('.html') && !isRedirect(x))) {
+    if (readFileSync(f, 'utf8').includes(`href="${from}"`)) fail(`${urlPathOf(f)}: links to retired page ${from}`);
+  }
 }
 
 const urlPaths = pages.map(urlPathOf);

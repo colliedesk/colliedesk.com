@@ -54,7 +54,7 @@ const faq: Faq[] = [
 
 const body = `## What to check before you switch
 
-1. **The price at your team size.** A per-agent price grows with every hire. A flat price stays the same from 3 to 10 agents. [Helpdesks with flat pricing](/helpdesk-flat-pricing) compares seven of them.
+1. **The price at your team size.** A per-agent price grows with every hire. A flat price stays the same from 3 to 10 agents.
 2. **Where the data lives.** Open-source helpdesks run on your own server. Read [self-hosted helpdesks](/self-hosted-helpdesk) for what that takes.
 3. **What the import keeps.** Freshdesk's CSV export has ticket fields only, without replies or notes ([how to export from Freshdesk](/migrate/freshdesk/export)). So the importer of your next helpdesk decides what you keep.
 4. **Your channels.** Mostly email: a ticket helpdesk. Mostly chat and messaging apps: an inbox such as Chatwoot.

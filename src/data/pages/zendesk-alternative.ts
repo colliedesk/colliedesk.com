@@ -59,7 +59,7 @@ const body = `Prices below are list prices for 5 agents a month, read on each ve
 
 ## What to check before you pick
 
-1. **The bill at 5 agents.** A per-agent price is multiplied by 5. A flat price stays the same up to the plan's agent limit. [Helpdesks with flat pricing](/helpdesk-flat-pricing) compares seven of them.
+1. **The bill at 5 agents.** A per-agent price is multiplied by 5. A flat price stays the same up to the plan's agent limit.
 2. **Hosted or your own server.** Open-source helpdesks cost no licence fee on your own server. Read [self-hosted helpdesks](/self-hosted-helpdesk) for the work that takes.
 3. **The AI bill.** Some vendors charge AI per agent, others per answer or per conversation. Read the AI line, not only the plan price.
 4. **How your tickets get out of Zendesk.** It decides what you keep. Read [the export checklist](#before-you-switch-the-zendesk-export) below first.
