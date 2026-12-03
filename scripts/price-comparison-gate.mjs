@@ -25,12 +25,14 @@ const AMOUNT = /[$€£]\s?\d/;
 // plan names, so they do not count on their own.
 const OURS = /\bColliedesk\b|\bFounding\b|\bTeam 25\b|\bper workspace\b|\bour (?:price|plan)s?\b/i;
 // Amounts only Colliedesk charges, so they mark our price even without our name next to them.
-const OUR_AMOUNTS = ['$99 every 3 months', '$396', '$0.75 per', '$1,490', '$4,990', '$57.50', '$7.60'];
+const OUR_AMOUNTS = ['$99 every 3 months', '$396', '$1,490', '$4,990', '$57.50', '$7.60'];
 // Only our product has Offer prices in this site's JSON-LD.
 const JSON_LD_PRICE = /"price"\s*:\s*"[1-9]/;
+// A competitor's price: a per-agent, per-seat or per-user amount, or a competitor name followed by its
+// capitalised plan or product words and an amount ("Freshdesk Pro is $66", "Help Scout AI Answers
+// costs $0.75"). "Teams leaving Freshdesk: $99 every 3 months" names where our buyers come from.
 const COMPETITOR_PRICE = new RegExp(
-  `\\b${COMPETITOR}\\b[^.!?|]{0,60}[$€£]\\s?\\d|[$€£]\\s?\\d[\\d,.]*\\s*(?:\\/|per|an?|each)\\s*(?:agent|seat|user)s?\\b`,
-  'i',
+  `[$€£]\\s?\\d[\\d,.]*\\s*(?:\\/|per|an?|each)\\s*(?:agent|seat|user)s?\\b|\\b${COMPETITOR}(?:\\s+[A-Z][\\w+-]*){0,4}\\s+(?:(?:is|are|costs?|lists?(?: at)?|starts? at|from|at)\\s+)?[$€£]\\s?\\d`,
 );
 const SAVING = new RegExp([
   '\\bcheaper\\b', '\\bcheapest\\b', '\\bcosts? (?:you )?less\\b', '\\bpays? less\\b', '\\blowest (?:price|cost|bill|plan)\\b',
@@ -43,6 +45,20 @@ const decode = (s) => s
   .replace(/&#x27;|&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, ' ')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+// JSON-LD: every string is its own block, and an Offer with a price above zero becomes a block that
+// states our price. A script that does not parse is one block, as written.
+function jsonLdBlocks(json) {
+  let data;
+  try { data = JSON.parse(json); } catch { return [json]; }
+  const out = [];
+  const walk = (v, key) => {
+    if (typeof v === 'string') out.push(key === 'price' && /^[1-9]/.test(v) ? `"price":"${v}"` : v);
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k);
+  };
+  walk(data);
+  return out;
+}
+
 /** The units a reader takes in one go: HTML title, meta descriptions, JSON-LD, then each paragraph, list item, table row and heading; Markdown lines. */
 export function blocksOf(text, format) {
   if (format !== 'html') return text.split('\n').filter((line) => line.trim());
@@ -50,7 +66,7 @@ export function blocksOf(text, format) {
     ...[...text.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => m[1]),
     ...[...text.matchAll(/<meta\s[^>]*(?:name|property)="(?:description|og:description|twitter:description|og:title|twitter:title)"[^>]*>/g)]
       .map((m) => m[0].match(/content="([^"]*)"/)?.[1] ?? ''),
-    ...[...text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]),
+    ...[...text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => jsonLdBlocks(m[1])),
   ];
   const body = text
     .replace(/<head>[\s\S]*?<\/head>/, '')
@@ -60,8 +76,12 @@ export function blocksOf(text, format) {
   return [...head, ...body.split('\n')].map((b) => decode(b).replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
-const statesOurPrice = (block) =>
-  (AMOUNT.test(block) && OURS.test(block)) || OUR_AMOUNTS.some((a) => block.includes(a)) || JSON_LD_PRICE.test(block);
+// Link targets and addresses are not words a reader reads: "colliedesk.com" in a URL is not our name.
+const words = (block) => block.replace(/\]\([^)]*\)/g, ']').replace(/\bhttps?:\/\/\S+/g, '');
+const statesOurPrice = (block) => {
+  const text = words(block);
+  return (AMOUNT.test(text) && OURS.test(text)) || OUR_AMOUNTS.some((a) => text.includes(a)) || JSON_LD_PRICE.test(block);
+};
 const quote = (block, at = 0) => block.slice(Math.max(0, at - 30), at + 70).trim();
 
 /** Findings for one built page: `path` is its URL path, `text` its HTML or Markdown. */
@@ -80,7 +100,7 @@ export function priceComparisonFindings({ path, text, format = 'md' }) {
   }
   for (const b of blocks) {
     if (!SAVING.test(b)) continue;
-    if (FACTS_ONLY.includes(path) && !OURS.test(b)) continue;
+    if (FACTS_ONLY.includes(path) && !OURS.test(words(b))) continue;
     findings.push(`${path}: competes on price ("cheaper", "save", "costs less"); say what the team gets instead: "${quote(b, b.search(SAVING))}"`);
   }
   return [...new Set(findings)];

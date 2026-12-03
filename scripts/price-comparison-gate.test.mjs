@@ -23,6 +23,20 @@ test('the Freshdesk price history may report Freshdesk prices and their rises', 
 
 test('a competitor price alone, with no price of ours on the page, is not a comparison', () => {
   assert.deepEqual(check('/vs/zoho-desk', 'Zoho Desk Express is $7 per user per month, billed annually.'), []);
+  // Help Scout's AI Answers price equals our auto-answer price; without our name it is Help Scout's.
+  assert.deepEqual(check('/zendesk-alternative', '- **Help Scout**: Standard $25 per user per month; AI answers cost $0.75 per resolution.'), []);
+});
+
+test('a link to colliedesk.com or our name in JSON-LD metadata does not make a competitor price ours', () => {
+  assert.deepEqual(check('/vs/freshdesk', 'Freshdesk Pro is $66 per agent per month: [Freshdesk pricing history](https://colliedesk.com/freshdesk-pricing-history).'), []);
+  const ld = '<script type="application/ld+json">{"@type":"TechArticle","headline":"Freshdesk pricing: $19 to $89 per agent","url":"https://colliedesk.com/freshdesk-pricing-history","about":{"@type":"SoftwareApplication","name":"Colliedesk"}}</script>';
+  assert.deepEqual(check('/freshdesk-pricing-history', ld, 'html'), []);
+});
+
+test('/pricing may say where Founding teams come from right before our price', () => {
+  assert.deepEqual(check('/pricing', 'Founding is for teams of 3 to 10 agents leaving Freshdesk: $99 every 3 months, locked for life.'), []);
+  assert.deepEqual(check('/pricing', 'We migrate your Freshdesk data, and you pay your first $99 when your team answers its first real ticket.'), []);
+  one(check('/pricing', 'Founding is $99 every 3 months.\nFor comparison, Help Scout AI Answers costs $0.75 per resolution.'), /quotes a competitor price.*Help Scout AI Answers/);
 });
 
 test('the home page links to pricing instead of stating a price', () => {
