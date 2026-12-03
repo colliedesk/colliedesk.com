@@ -18,7 +18,8 @@ export const AREAS = {
 } as const;
 export type Area = keyof typeof AREAS;
 
-export const STAGES = { beta: 'Beta', ga: 'Generally available', deprecated: 'Deprecated', breaking: 'Breaking change' } as const;
+// No "beta": Colliedesk is generally available, so a change is shipped or not built yet.
+export const STAGES = { ga: 'Generally available', deprecated: 'Deprecated', breaking: 'Breaking change' } as const;
 export type Stage = keyof typeof STAGES;
 
 export interface ChangelogEntry {

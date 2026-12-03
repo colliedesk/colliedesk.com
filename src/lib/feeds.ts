@@ -78,7 +78,7 @@ export const robotsTxt = (): string =>
 // what it was (docs/changelog front matter), so readers do not get it twice.
 export const changelogRss = (entries: readonly ChangelogItem[]): string => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>${NAME} changelog</title><link>${ORIGIN}/changelog</link><description>New features and fixes in ${NAME}, change by change.</description>
+<title>${NAME} changelog</title><link>${ORIGIN}/changelog</link><description>What is new in ${NAME}, change by change.</description>
 ${entries.map((e) => `<item><title>${escapeHtml(e.title)}</title><link>${ORIGIN}/changelog/${e.slug}</link><guid isPermaLink="false">${escapeHtml(e.guid)}</guid><pubDate>${new Date(`${e.date}T00:00:00Z`).toUTCString()}</pubDate><description>${escapeHtml(e.summary)}</description></item>`).join('\n')}
 </channel></rss>
 `;

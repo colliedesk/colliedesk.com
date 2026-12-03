@@ -39,6 +39,8 @@ test('a broken entry fails the build and names its file', () => {
   bad(valid.replace('summary: One sentence.\n', ''), /summary/);
   bad(valid.replace('[inbox]', '[billing]'), /area "billing"/);
   bad(valid.replace('areas: [inbox]\n', 'areas: [inbox]\nstage: alpha\n'), /stage "alpha"/);
+  // Colliedesk is generally available: a change is shipped or not built yet, never "beta".
+  bad(valid.replace('areas: [inbox]\n', 'areas: [inbox]\nstage: beta\n'), /stage "beta"/);
   bad(valid.replace('areas: [inbox]\n', 'areas: [inbox]\ncolour: red\n'), /unknown field "colour"/);
   bad(valid.replace('One sentence.', 'No period'), /summary.*period/);
   bad(valid, /file name/, 'rules.md');
