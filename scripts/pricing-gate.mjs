@@ -1,8 +1,8 @@
 // The plan rule for /pricing and the home page, applied by scripts/check.mjs to the built site (HTML
-// and Markdown twins alike). While Founding is open these pages sell two plans: Founding ($99 every
-// 3 months) and Team 25 ($149 a month) for teams of 11 to 25 agents. Solo, Small, Team and Unlimited
-// stay hidden until Founding closes, when /pricing lists the whole Cloud ladder. Each function
-// returns findings; an empty array passes.
+// and Markdown twins alike). While Founding is open /pricing sells two plans: Founding ($99 every
+// 3 months) and Team 25 ($149 a month) for teams of 11 to 25 agents; the home page names both without
+// a price and links /pricing. Solo, Small, Team and Unlimited stay hidden until Founding closes, when
+// /pricing lists the whole Cloud ladder. Each function returns findings; an empty array passes.
 
 const FOUNDING_PRICE = '$99 every 3 months';
 const TEAM_25 = 'Team 25';
@@ -33,12 +33,17 @@ export function pricingFindings({ path, text, open }) {
   return findings;
 }
 
+// The home page states no price: our price is on /pricing only (scripts/price-comparison-gate.mjs).
+// While Founding is open it names Team 25 for teams of 11 to 25 agents and links to /pricing.
+const LINKS_PRICING = /href="(?:https:\/\/colliedesk\.com)?\/pricing"|\]\((?:https:\/\/colliedesk\.com)?\/pricing\)/;
+
 /** Findings for the home page (index.html or index.md). */
 export function homeFindings({ path, text, open }) {
   if (!open) return [];
   const findings = [];
   if (HIDDEN_LISTING.test(text)) findings.push(`${path}: founding is open but the home page quotes the Cloud ladder`);
-  if (!showsTeam25(text)) findings.push(`${path}: founding is open but the home page does not show Team 25 at ${TEAM_25_PRICE} a month`);
+  if (!text.includes(TEAM_25)) findings.push(`${path}: founding is open but the home page does not name Team 25 for teams of 11 to 25 agents`);
+  if (!LINKS_PRICING.test(text)) findings.push(`${path}: the home page does not link /pricing, where our price is stated`);
   return findings;
 }
 

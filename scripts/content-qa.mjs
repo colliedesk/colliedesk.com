@@ -58,7 +58,7 @@ const RULE_FINDING = {
   description: 'meta description is', links: 'other page',
 };
 export const KNOWN_DEBT = {
-  cta: ['/open-source', '/vs/chatwoot'],
+  cta: ['/open-source'],
   links: [],
 };
 
@@ -220,7 +220,8 @@ export function oldAiPriceFindings(path, text) {
 // While Founding is open it is the only Colliedesk Cloud plan on sale (src/lib/founding.ts); the monthly
 // plans are the prices after its ten places are taken. A page that names a monthly plan with a dollar
 // price must name Founding before it, so a visitor from search meets the offer they can buy first.
-const PLAN_PRICE_RE = /\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
+// Zendesk's "Suite Team" and "Support Team" are not ours.
+const PLAN_PRICE_RE = /(?<!\b(?:Suite|Support) )\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
 const FOUNDING_RE = /\bfounding\b/i;
 
 /** One finding when, with Founding open, the text names a Cloud plan price before it names Founding. */

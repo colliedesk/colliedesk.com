@@ -2,7 +2,8 @@ const PRICES_READ = '25 November 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { FOUNDING_ACTION, OUR_PLAN, OUR_PRICE } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
@@ -19,14 +20,18 @@ const faq: Faq[] = [
   },
   {
     q: 'Should I pick FreeScout or Colliedesk?',
-    a: 'FreeScout if you want a proven, lightweight PHP helpdesk that runs even on shared hosting, and you are happy to buy modules. Colliedesk if you want every feature in the free code, a hosted option at a flat price, and a Freshdesk importer with a reconcile report (available now).',
+    a: 'FreeScout if you want a proven, lightweight PHP helpdesk that runs even on shared hosting, and you are happy to buy modules. Colliedesk if you want every feature in the free code, an official hosted option, and a Freshdesk importer with a reconcile report (available now).',
   },
 ];
 
 const body = `## The short answer
 
 - **Choose FreeScout** if you want a mature, self-hosted helpdesk in the style of Help Scout, you already run PHP, and you are fine buying modules for the knowledge base, live chat, tags or workflows.
-- **Choose Colliedesk** if you want every feature in the open-source code, an official hosted option at one flat price, and a Freshdesk importer that proves nothing was lost. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if you want every feature in the open-source code, an official hosted option, and a Freshdesk importer that proves nothing was lost. Colliedesk is generally available; read the status table for what is not built yet.
+
+## What you get with Colliedesk
+
+${valuesMarkdown()}
 
 ## Side by side
 
@@ -34,7 +39,7 @@ const body = `## The short answer
 |---|---|---|
 | Licence | AGPL-3.0 | ${c.source} |
 | Self-host | Free core, unlimited agents; paid modules with lifetime licences per instance | ${c.free} |
-| Official hosting | None; the FreeScout wiki lists third-party hosts | ${c.price} |
+| Official hosting | None; the FreeScout wiki lists third-party hosts | Colliedesk Cloud, run by us, with a 14-day free trial, no card. [See pricing](/pricing) |
 | Stack | PHP 7.4 or 8.x, but not 8.1 (Laravel), with MySQL, MariaDB or PostgreSQL; runs on shared hosting | One container plus PostgreSQL 19+ |
 | Knowledge base, live chat, tags, workflows | Paid modules | Tags, knowledge base and live chat shipped; rules on arrival shipped, time-based automations later, all in the free code |
 | AI | Free AI Integration module | ${c.ai} |
@@ -110,8 +115,8 @@ const page: Page = {
   section: 'Compare',
   title: 'FreeScout import: LDAP users, CSV customers, paid tickets',
   description:
-    `Both AGPL-3.0: FreeScout sells modules, no official cloud; Colliedesk has every feature free and ${OUR_PLAN} hosting at ${OUR_PRICE}, up to 10 agents.`,
-  summary: `FreeScout free core plus paid modules, no official cloud or Freshdesk importer vs Colliedesk every feature free, flat-priced Cloud (${OUR_PLAN} ${OUR_PRICE}), importer available now`,
+    'Both AGPL-3.0: FreeScout sells modules and has no official cloud; Colliedesk has every feature in the free code, official hosting and a Freshdesk importer.',
+  summary: 'FreeScout free core plus paid modules, no official cloud or Freshdesk importer vs Colliedesk every feature free, official Cloud hosting, Freshdesk importer with a reconcile report (available now)',
   eyebrow: 'Compare · Open source',
   h1: 'Colliedesk vs FreeScout: tags and a knowledge base as paid modules, or in the free code',
   lede: 'FreeScout imports agents from LDAP with a paid module, customers from a CSV file with another paid module, and old tickets through Help Desk Migration, a paid third-party service, or its paid API module. FreeScout runs even on shared hosting and sells modules such as Tags or Live Chat; Colliedesk keeps every feature in the free code, its Freshdesk importer included.',

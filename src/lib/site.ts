@@ -18,8 +18,9 @@ export const UPDATED = '2026-10-20';
 export const PRICES_READ = '14 October 2026';
 
 export const TAGLINE = 'The open-source alternative to Freshdesk, Zendesk and Help Scout.';
+// Value, not price: Colliedesk does not compete on price (scripts/price-comparison-gate.mjs).
 export const POSITIONING =
-  'Leave Freshdesk with every ticket, counted on both sides. One flat price for up to 10 agents, AI reply drafts included. Open source, AGPL-3.0.';
+  'Leave Freshdesk with every ticket, counted on both sides. Keep your help center right, so AI answers right. Your AI agent works through MCP, within its permissions. Open source, AGPL-3.0.';
 
 // Shown at the end of every page in the Compare section, HTML and Markdown twin.
 export const TRADEMARK_NOTE =
@@ -113,9 +114,6 @@ export const PRICE = {
   founding: '$99 every 3 months ($396 a year), locked for life, with free Freshdesk migration',
   ai: `reply drafts and triage included with a monthly allowance; auto-answer included until billing ships, then ${AI_RESOLUTION} per resolution; your own key adds no fee`,
 } as const;
-// "+ AI ..." after a Colliedesk price in comparisons. Drafts and triage are included, so the only AI
-// that can add to the bill is auto-answer, included until billing ships.
-export const AI_EXTRA = `${AI_RESOLUTION} per AI resolution once billing ships`;
 // One line naming every plan, for page copy and the Markdown twins.
 export const LADDER_LINE = `Solo ${dollars(SOLO.monthly)} a month for 1 agent, Small ${dollars(SMALL.monthly)} for up to 3, Team ${dollars(TEAM.monthly)} for up to 10, Team 25 ${dollars(TEAM_25.monthly)} for up to 25; Business ${dollars(BUSINESS.monthly)} a month for ${BUSINESS_AGENTS} agents, through a call with the founder`;
 

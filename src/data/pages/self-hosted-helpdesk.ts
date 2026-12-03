@@ -3,7 +3,7 @@ import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { MCP_EVERY_PLAN_FAQ } from './direct-answers';
 import { statusTable } from './collie-status';
-import { FOUNDING_ACTION, FOUNDING_OPEN } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
 
 const faq: Faq[] = [
   {
@@ -24,7 +24,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Does a self-hosted Colliedesk have an agent limit?',
-    a: 'No: a self-hosted server has no agent limit and no licence fee under AGPL-3.0, so a 50-agent team pays Colliedesk $0 ([install guide](/docs/self-host)).',
+    a: 'No: a self-hosted server has no agent limit and no licence fee under AGPL-3.0, so a 50-agent team pays Colliedesk nothing ([install guide](/docs/self-host)).',
   },
   {
     q: 'Can a self-hosted Colliedesk import from Freshdesk?',
@@ -39,7 +39,7 @@ const body = `## When self-hosting is the right call
 - You already run Docker services and have someone who keeps them patched and backed up.
 - You want to read the code that handles your customer data, or change it.
 
-If none of these apply, [Colliedesk Cloud](/pricing) runs the same code${FOUNDING_OPEN ? '. Today it sells Founding: $99 every 3 months per workspace for up to 10 agents, locked for life, for the first 10 workspaces. You' : ' from $19 per workspace per month (Team: $69 for up to 10 agents), and you'} can still export everything.
+If none of these apply, [Colliedesk Cloud](/pricing) runs the same code, and you can still export everything.
 
 ## What you run
 

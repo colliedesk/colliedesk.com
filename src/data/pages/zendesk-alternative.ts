@@ -3,8 +3,9 @@
 const READ = '25 November 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
-import { TEAM, TRIAL_HREF, dollars } from '../../lib/site';
-import { FOUNDING_ACTION, FOUNDING_OPEN, foundingFirst } from '../../lib/cloud-price';
+import { TRIAL_HREF } from '../../lib/site';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const SRC = {
   zendesk: 'https://www.zendesk.com/pricing/',
@@ -35,30 +36,14 @@ const SRC = {
   gorgiasImported: 'https://docs.gorgias.com/en-US/zendesk-migration-101-214413',
 } as const;
 
-// What 5 agents pay on Colliedesk Cloud today: Founding while its places last, then Team.
-const OURS_5 = FOUNDING_OPEN
-  ? '$33 a month on Colliedesk Founding ($99 every 3 months, for up to 10 agents, 10 places only)'
-  : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents)`;
-const OUR_CELL = FOUNDING_OPEN
-  ? `$33 (Founding, $99 every 3 months for up to 10 agents); after the 10 places, ${dollars(TEAM.monthly)} (Team, billed monthly, up to 10 agents); free self-hosted`
-  : `${dollars(TEAM.monthly)} (Team, billed monthly, up to 10 agents); free self-hosted`;
-const HOSTED_LINE = FOUNDING_OPEN
-  ? `${OURS_5}, $35 on Zoho Desk Express (max 5 users) and €35 on Zammad Starter (max 5 agents), both billed yearly`
-  : `$35 on Zoho Desk Express (max 5 users) and €35 on Zammad Starter (max 5 agents), both billed yearly, or ${OURS_5}`;
-
-// The short form for the lede; the conditions are in the table.
-const LEDE_HOSTED = FOUNDING_OPEN
-  ? '$33 a month on Colliedesk Founding ($99 every 3 months, up to 10 agents, 10 places), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two billed yearly'
-  : `${dollars(TEAM.monthly)} a month on Colliedesk Team (up to 10 agents), $35 on Zoho Desk Express (max 5 users) or €35 plus VAT on Zammad Starter (max 5 agents), the last two billed yearly`;
-
 const faq: Faq[] = [
   {
-    q: 'What is the cheapest Zendesk alternative for a 5-person team?',
-    a: `With no licence fee, an open-source helpdesk on your own server: Colliedesk, FreeScout, Zammad or the Chatwoot Community Edition. You pay for the server and the time to run it. Help Scout Free is $0 for 5 users with 1 inbox and 25 contacts a month ([pricing](${SRC.helpScout})). On a paid hosted plan, 5 agents pay ${HOSTED_LINE} (Zammad before VAT). Zendesk Suite Team is $55 per agent paid yearly, $275 for 5 ([Zendesk pricing](${SRC.zendesk}), read ${READ}).`,
+    q: 'Which Zendesk alternative fits a 5-person team?',
+    a: 'It depends on where it runs and what you must bring over. With no licence fee, run an open-source helpdesk on your own server: Colliedesk, FreeScout, Zammad or the Chatwoot Community Edition. You pay for the server and the time to run it. Hosted plans are listed below with their prices and a source for each. If you need your Zendesk history inside the new helpdesk on day one, pick one with a Zendesk import.',
   },
   {
     q: 'Is there a free open-source Zendesk alternative?',
-    a: `Yes. FreeScout and Zammad are AGPL-3.0, and so is Colliedesk, which you can self-host for free. Chatwoot is MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})), and its self-hosted Community Edition is $0 ([self-hosted plans](${SRC.chatwootSelf})). Three hosted plans are free with limits: [Help Scout Free](${SRC.helpScout}) (5 users, 1 inbox, 25 contacts a month), [Zoho Desk](${SRC.zoho}) Free (3 users) and [Chatwoot](${SRC.chatwoot}) Hacker (2 agents, 500 conversations a month, live chat only).`,
+    a: `Yes. FreeScout and Zammad are AGPL-3.0, and so is Colliedesk, which you can self-host for free. Chatwoot is MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})), and its self-hosted Community Edition is free ([self-hosted plans](${SRC.chatwootSelf})). Three hosted plans are free with limits: [Help Scout Free](${SRC.helpScout}) (5 users, 1 inbox, 25 contacts a month), [Zoho Desk](${SRC.zoho}) Free (3 users) and [Chatwoot](${SRC.chatwoot}) Hacker (2 agents, 500 conversations a month, live chat only).`,
   },
   {
     q: 'Can I keep my Zendesk ticket history when I switch?',
@@ -80,22 +65,21 @@ const body = `Prices below are list prices for 5 agents a month, read on each ve
 4. **How your tickets get out of Zendesk.** It decides what you keep. Read [the export checklist](#before-you-switch-the-zendesk-export) below first.
 5. **Your Zendesk API token.** The Zammad, Front and Gorgias importers ask for one, and Zendesk no longer issues new ones.
 
-## The bill for 5 agents, side by side
+## Side by side
 
-| Helpdesk | 5 agents a month | Hosting | Import from Zendesk |
-|---|---|---|---|
-| **Colliedesk** | ${OUR_CELL} | Cloud or your server | **No Zendesk importer yet.** [Export your data](/migrate/zendesk/export) and start fresh |
-| [FreeScout](${SRC.freescout}) | $0, plus your server | Your server | Through a paid migration service; [ticket numbers not kept](${SRC.freescoutImport}) |
-| [Zammad](${SRC.zammad}) | €35 (Starter, €7 per agent billed yearly, max 5 agents, before VAT); free self-hosted | Cloud or your server | [Built-in migrator](${SRC.zammadImport}), one run, asks for a Zendesk API key |
-| [Chatwoot](${SRC.chatwoot}) | $95 (Startups, $19 per agent); [free self-hosted](${SRC.chatwootSelf}) (Community Edition) | Cloud or your server | [Contacts by CSV, conversations through its API](${SRC.chatwootImport}) |
-| [Zoho Desk](${SRC.zohoExpress}) | $35 (Express, $7 per user billed yearly, max 5 users) | Cloud | [Free migration guided by Zoho](${SRC.zoho}) |
-| [Freshdesk](${SRC.freshdesk}) | $95 (Growth, $19 per agent billed yearly) | Cloud | [Through a migration service](${SRC.freshdeskImport}) such as Help Desk Migration |
-| [Gorgias](${SRC.gorgias}) | $90 (Basic, billed monthly, 300 tickets a month) | Cloud | [Built in](${SRC.gorgiasImport}), up to 2 years of tickets; needs an active Zendesk API token |
-| [Help Scout](${SRC.helpScout}) | $125 (Standard, $25 per user billed yearly) | Cloud | [Import2](${SRC.helpScoutImport}): tickets, customers, tags |
-| [Front](${SRC.front}) | $125 (Starter, $25 per seat billed yearly) | Cloud | [Free importer, not actively maintained](${SRC.frontImport}), asks for a Zendesk API token; no tags |
-| Zendesk, for reference | $95 (Support Team, $19 per agent) or $275 (Suite Team, $55 per agent), both paid yearly | Cloud | Not needed |
+| Helpdesk | Hosting | Import from Zendesk |
+|---|---|---|
+| **Colliedesk** | Cloud or your server | **No Zendesk importer yet.** [Export your data](/migrate/zendesk/export) and start fresh |
+| [FreeScout](${SRC.freescout}) | Your server | Through a paid migration service; [ticket numbers not kept](${SRC.freescoutImport}) |
+| [Zammad](${SRC.zammad}) | Cloud or your server | [Built-in migrator](${SRC.zammadImport}), one run, asks for a Zendesk API key |
+| [Chatwoot](${SRC.chatwoot}) | Cloud or your server | [Contacts by CSV, conversations through its API](${SRC.chatwootImport}) |
+| [Zoho Desk](${SRC.zohoExpress}) | Cloud | [Free migration guided by Zoho](${SRC.zoho}) |
+| [Freshdesk](${SRC.freshdesk}) | Cloud | [Through a migration service](${SRC.freshdeskImport}) such as Help Desk Migration |
+| [Gorgias](${SRC.gorgias}) | Cloud | [Built in](${SRC.gorgiasImport}), up to 2 years of tickets; needs an active Zendesk API token |
+| [Help Scout](${SRC.helpScout}) | Cloud | [Import2](${SRC.helpScoutImport}): tickets, customers, tags |
+| [Front](${SRC.front}) | Cloud | [Free importer, not actively maintained](${SRC.frontImport}), asks for a Zendesk API token; no tags |
 
-See what one Colliedesk price covers for your team on [Colliedesk pricing](/pricing).
+Each one's prices are in the sections below. Colliedesk's plans are on [Colliedesk pricing](/pricing).
 
 ## Free and open source
 
@@ -106,9 +90,9 @@ These cost no licence fee on your own server. See [Colliedesk open source](/open
 - **Zammad.** AGPL-3.0 ([GitHub](${SRC.zammadLicence})). Hosted Starter is €7 per agent a month billed yearly or €9 monthly, for up to 5 agents, before VAT ([pricing](${SRC.zammad})). Its Zendesk migrator runs once, with no catch-up run, and needs a Zendesk plan with API support ([migrator](${SRC.zammadImport})).
 - **Chatwoot.** MIT outside its enterprise folder ([licence](${SRC.chatwootLicence})). The self-hosted Community Edition is $0, without Captain AI or roles and permissions ([self-hosted plans](${SRC.chatwootSelf})). The free Hacker cloud plan has up to 2 agents, 500 conversations a month, live chat only and 30 days of data. Startups is $19 per agent a month, with 300 Captain AI credits ([pricing](${SRC.chatwoot})). From Zendesk you upload contacts as a CSV and bring conversations through its API yourself ([Zendesk guide](${SRC.chatwootImport})).
 
-## Hosted, on a budget
+## Hosted, for small teams
 
-- **Colliedesk Cloud.** ${foundingFirst(`Team is ${dollars(TEAM.monthly)} a month for up to 10 agents.`)} AI reply drafts are in every plan, with a monthly allowance. It has email, a live chat widget into the same inbox, and customer ratings after resolve (CSAT) today. Rules on arrival assign, tag and set priority or status; time-based automations and macros are not built yet.
+- **Colliedesk Cloud.** One price per workspace for up to 10 agents; the plans are on [pricing](/pricing). AI reply drafts are in every plan, with a monthly allowance. It has email, a live chat widget into the same inbox, and customer ratings after resolve (CSAT) today. Rules on arrival assign, tag and set priority or status; time-based automations and macros are not built yet.
 - **Zoho Desk.** Express is $7 per user a month billed yearly, or $9 monthly, for up to 5 users ([Express](${SRC.zohoExpress})). The Free edition has 3 users. Zoho offers to guide your move from another helpdesk for free ([pricing](${SRC.zoho})).
 - **Freshdesk.** Growth is $19 per agent a month billed yearly, with 500 free AI agent sessions once per account, then $49 per 100 ([pricing](${SRC.freshdesk})). Its migration guide points to automated services such as Help Desk Migration ([migration guide](${SRC.freshdeskImport})). Leaving Freshdesk instead? Read [Freshdesk alternatives](/freshdesk-alternative).
 
@@ -132,7 +116,11 @@ These cost no licence fee on your own server. See [Colliedesk open source](/open
 
 ## Where Colliedesk fits
 
-Colliedesk is for **support teams of 3 to 10 agents, mostly on email**, who want one price for the team and their data in an open database. It does not import from Zendesk yet. If you need your Zendesk history inside the new helpdesk on day one, pick one with a Zendesk import above. If a fresh start works for you, first [export every Zendesk comment with the 41-line script](/migrate/zendesk/export), then [open a Colliedesk workspace for 14 days](${TRIAL_HREF}) and forward your support address to it. Prices for your team size are on [Colliedesk pricing](/pricing). Comparing the two products feature by feature? Read [Colliedesk vs Zendesk](/vs/zendesk).
+Colliedesk is for **support teams of 3 to 10 agents, mostly on email**, who want one price for the team and their data in an open database. It does not import from Zendesk yet. If you need your Zendesk history inside the new helpdesk on day one, pick one with a Zendesk import above. If a fresh start works for you, first [export every Zendesk comment with the 41-line script](/migrate/zendesk/export), then [open a Colliedesk workspace for 14 days](${TRIAL_HREF}) and forward your support address to it. Our plans are on [Colliedesk pricing](/pricing). Comparing the two products feature by feature? Read [Colliedesk vs Zendesk](/vs/zendesk).
+
+## Why teams pick Colliedesk
+
+${valuesMarkdown()}
 
 ## Sources
 
@@ -152,16 +140,16 @@ const page: Page = {
   jsonLd: [],
   name: 'Zendesk alternatives',
   path: '/zendesk-alternative',
-  updated: '2026-11-25',
+  updated: '2026-12-03',
   section: 'Compare',
-  title: "Zendesk alternatives for 5 agents (Colliedesk can't import)",
+  title: 'Zendesk alternatives for small teams, and their imports',
   description:
-    'What 5 agents pay a month on 9 Zendesk alternatives, free and open source first, each price sourced, and what each Zendesk import brings over.',
+    '9 Zendesk alternatives for small teams, free and open source first: their published prices, each with a source, and what each Zendesk import brings over.',
   summary:
-    '9 Zendesk alternatives for small teams: what 5 agents pay a month with a source per price, a free and open-source group, what each Zendesk import brings, and the export checklist',
+    '9 Zendesk alternatives for small teams: published prices with a source each, a free and open-source group, what each Zendesk import brings, and the export checklist',
   eyebrow: `Compare · Prices read ${READ}`,
-  h1: 'What 5 agents pay on 9 Zendesk alternatives, and which import Zendesk (Colliedesk can’t yet)',
-  lede: `Free for 5 agents: Help Scout Free (1 inbox, 25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Paid: ${LEDE_HOSTED}.`,
+  h1: '9 Zendesk alternatives for small teams, and which import Zendesk (Colliedesk can’t yet)',
+  lede: `Free for 5 agents: Help Scout Free (1 inbox, 25 contacts a month), and Colliedesk, FreeScout, Zammad or Chatwoot self-hosted. Hosted plans and their prices are below, each with a source.`,
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   ctaCall: { href: '/migrate/zendesk/export', label: 'Export Zendesk first: 41-line script' },

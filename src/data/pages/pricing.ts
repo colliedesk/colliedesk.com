@@ -1,11 +1,20 @@
 import {
-  AI_EXTRA, AI_RESOLUTION, agentsLabel, BUSINESS, BUSINESS_AGENTS, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, GA_DOC, LADDER_LINE, PRICE, REPO,
+  AI_RESOLUTION, agentsLabel, BUSINESS, BUSINESS_AGENTS, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, GA_DOC, LADDER_LINE, PRICE, REPO,
   SMALL, SOLO, SWITCH_CALL_HREF, SWITCH_OFFER_BLOCK_MD, TEAM, TEAM_25, TEAM_25_AGENTS, TEAM_25_IMPORT, TEAM_25_WHO, TRIAL_HREF, STATUS_LINE,
 } from '../../lib/site';
 import { FOUNDING_SLOTS, foundingState } from '../../lib/founding';
 import { faqPage, softwareApplication } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { valuesMarkdown } from '../../lib/values';
 import { EXPORT_FAQ, MCP_EVERY_PLAN_FAQ } from './direct-answers';
+
+// The page ends with what a team gets, never with a competitor's price: Colliedesk does not compete on
+// price (scripts/price-comparison-gate.mjs). Compare pages: /compare.
+const WHAT_YOU_GET = `## What you get on every plan
+
+${valuesMarkdown()}
+
+How Colliedesk differs from each helpdesk, feature by feature: [compare](/compare).`;
 
 // Shared with the home FAQ.
 export const PER_WORKSPACE_FAQ: Faq = {
@@ -32,7 +41,7 @@ const ladderFaq: Faq[] = [
   },
   {
     q: 'Is there a free plan?',
-    a: `No, not on Cloud: every Cloud workspace starts with a 14-day free trial, no card, the cheapest plan is Solo at ${dollars(SOLO.monthly)} a month, and self-hosting is free forever with every feature.`,
+    a: `No, not on Cloud: every Cloud workspace starts with a 14-day free trial, no card, the smallest plan is Solo at ${dollars(SOLO.monthly)} a month, and self-hosting is free forever with every feature.`,
   },
   {
     q: 'How much storage is included?',
@@ -41,7 +50,7 @@ const ladderFaq: Faq[] = [
   ABOVE_25_FAQ,
   {
     q: 'How is AI priced?',
-    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is off until an admin turns it on, and AI sends a reply by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong. It is included until billing ships; then it costs ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. For comparison, Help Scout AI Answers costs $0.75 per resolution ([vs Help Scout](/vs/help-scout)). If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
+    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is off until an admin turns it on, and AI sends a reply by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong. It is included until billing ships; then it costs ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
   },
   {
     q: 'Is there a free trial?',
@@ -116,9 +125,7 @@ ${STATUS_LINE}
 
 ${aiSection}
 
-## How this compares
-
-Most helpdesks charge per agent, then charge again for AI. For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually, or $505 a month billed monthly. Colliedesk Cloud Team is ${PRICE.yearly} a year or ${PRICE.monthly} a month for the workspace, plus ${AI_EXTRA}. Seven helpdesks without per-agent prices: [flat pricing compared](/helpdesk-flat-pricing). Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 // While Founding is open it leads, and Team 25 sits beside it for teams of 11 to 25 agents. The rest of
 // the ladder is what new workspaces choose once the places are taken; the site rebuilds when that happens.
@@ -197,9 +204,7 @@ A support team that matches all five:
 
 ${aiSection}
 
-## How this compares
-
-For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually. Founding is $396 a year ($99 every 3 months) for the workspace, plus ${AI_EXTRA}. Seven helpdesks without per-agent prices: [flat pricing compared](/helpdesk-flat-pricing). Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 const foundingPage = {
   title: 'Colliedesk pricing: $396 a year for your team, not per agent',

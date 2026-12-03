@@ -1,19 +1,13 @@
-// Front's pricing and export pages were read a day after the other comparison pages.
-const PRICES_READ = '15 October 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { AI_EXTRA } from '../../lib/site';
-import { FOUNDING_ACTION, OUR_CELL, OUR_PLAN, OUR_PRICE, foundingFirst } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
-    q: 'What is a good Front alternative that is not priced per seat?',
-    a: `${foundingFirst('Colliedesk Cloud is one flat price per workspace: Team is $69 a month for up to 10 agents, Small $39 for up to 3.')} Self-hosting is free. Colliedesk is an open-source (AGPL-3.0) shared inbox and helpdesk. It is generally available, and the email channel works today.`,
-  },
-  {
-    q: 'How does Front charge for AI?',
-    a: `On the Front pricing page read on ${PRICES_READ}: Copilot is $20 per seat per month as an add-on on Starter and Professional, and included on Enterprise. Autopilot starts at $0.05 per conversation.`,
+    q: 'What is a good open-source Front alternative?',
+    a: 'Colliedesk is an open-source (AGPL-3.0) shared inbox and helpdesk. You can export the whole workspace as a ZIP at any time, self-host it for free, and let your AI agent work in it through MCP with the permissions you give it. It is generally available, and the email channel works today. [See pricing](/pricing).',
   },
   {
     q: 'Can I export my conversations from Front?',
@@ -28,25 +22,19 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Choose Front** if your team lives in email across many shared and personal inboxes, wants a Gmail-like workspace with comments on every thread, and needs many channels today. It is a mature product.
-- **Choose Colliedesk** if you want a shared inbox whose price does not grow with every seat, and data you can export or self-host without asking anyone. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if you want a shared inbox whose data you can export or self-host without asking anyone. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-Front prices below are from the Front pricing page, per seat per month billed annually, read on ${PRICES_READ}. The page does not list monthly-billing prices.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | Front | Colliedesk |
 |---|---|---|
-| Plans | Starter $25 (up to 10 seats), Professional $65 (up to 50 seats), Enterprise $105 | ${c.price} |
-| AI drafting | Copilot $20 per seat per month on Starter and Professional; included on Enterprise | ${c.ai} |
-| AI agent | Autopilot from $0.05 per conversation | Auto-answer only where drafts proved right, off until an admin turns it on, included until billing ships |
+| AI drafting | Copilot, an add-on on Starter and Professional; included on Enterprise | ${c.ai} |
 | Free option | No free plan; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
-
-### What five agents pay
-
-| Team | Front Professional + Copilot (annual) | Colliedesk Cloud |
-|---|---|---|
-| 5 agents | 5 × ($65 + $20) = **$425 per month** | ${OUR_CELL} + ${AI_EXTRA} |
 
 ## Leaving: what Front gives you
 
@@ -70,9 +58,7 @@ ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
-
-- Front pricing: [front.com/pricing](https://front.com/pricing)
+- Front plans and Copilot: [front.com/pricing](https://front.com/pricing)
 - Account data export: [help.front.com](https://help.front.com/t/182vg7)`;
 
 const page: Page = {
@@ -80,13 +66,13 @@ const page: Page = {
   path: '/vs/front',
   updated: '2026-10-15',
   section: 'Compare',
-  title: 'Colliedesk vs Front: open-source alternative, flat price',
+  title: 'Colliedesk vs Front: open-source alternative',
   description:
-    'Colliedesk vs Front for small support teams: per-seat plans and a $20 Copilot add-on vs one flat workspace price. Sourced prices and export limits.',
-  summary: `Front $25–105 per seat plus $20 Copilot vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} per workspace; export only through Front Support`,
+    'Colliedesk vs Front for small support teams: export only through Front Support vs a ZIP of your whole workspace at any time, open source and MCP for AI agents.',
+  summary: 'Front exports conversations only through Front Support and leaves out contacts, templates and tags; Colliedesk exports the whole workspace as a ZIP at any time, is open source (AGPL-3.0) and gives your AI agent MCP tools',
   eyebrow: 'Compare · Front alternative',
   h1: 'Colliedesk vs Front',
-  lede: 'Front is a polished shared inbox. For a team of five, the seat count and the AI add-on decide the bill. Here are the numbers, with sources.',
+  lede: 'Front is a polished shared inbox. Getting your data out of it takes a request to Front Support. Here is where each one fits, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

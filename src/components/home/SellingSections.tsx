@@ -1,46 +1,21 @@
-import { BILL_LEDE, DAILY, FOUNDING_OPEN } from '../../data/pages/home-sections';
-import { BILL_SIZES, barWidth, billAt, DEFAULT_BILL_SIZE } from '../../lib/team-bill';
-import { SWITCH_CALL_HREF } from '../../lib/site';
+import { DAILY, HELP_CENTER_HEADING, HELP_CENTER_LEDE, HELP_CENTER_POINTS } from '../../data/pages/home-sections';
 import { SectionIntro } from './SectionIntro';
 
-const usd = (n: number): string => `$${n.toLocaleString('en-US')}`;
-
-// The bill by team size. The picker is four radios and every size's bars are in the page, so it works
-// without JavaScript: styles.css shows the bars of the checked size with :has(). Browsers without
-// :has() see the 10-agent bars and no picker.
-function Bill() {
+// A help center that is right, so AI answers right: what Colliedesk flags in your articles, and the
+// free audit of the help center a team has today. After the migration, before the AI agent section.
+export function HelpCenterSection() {
   return (
-    <section className="bill" aria-labelledby="bill">
-      <SectionIntro id="bill" title="Freshdesk charges per agent, then again for AI." lede={BILL_LEDE}>
-        <fieldset className="bill-picker">
-          <legend>Agents</legend>
-          <div className="segmented">
-            {BILL_SIZES.map((n) => (
-              <label key={n}><input type="radio" name="bill-size" value={n} defaultChecked={n === DEFAULT_BILL_SIZE} />{n}</label>
-            ))}
-          </div>
-        </fieldset>
-      </SectionIntro>
-      <div className="sheet-row bill-states">
-        {BILL_SIZES.map((n) => {
-          const bars = billAt(n, FOUNDING_OPEN);
-          const max = Math.max(...bars.map((b) => b.usd));
-          return (
-            <ol key={n} className="bill-bars" data-size={n} aria-label={`Yearly cost for ${n} agents`}>
-              {bars.map((b) => (
-                <li key={b.name} className={b.ours ? 'bill-bar bill-ours' : 'bill-bar'}>
-                  <p className="bill-label"><b>{b.name}</b><span>{b.math}</span></p>
-                  <p className="bill-track">
-                    <span className="bill-fill" style={{ width: barWidth(b.usd, max) }} />
-                    <b>{usd(b.usd)}<span>/yr</span></b>
-                    {b.call && <a className="btn btn-sm" href={SWITCH_CALL_HREF} rel="noopener">Book a 30-minute call</a>}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          );
-        })}
-      </div>
+    <section aria-labelledby="help-center">
+      <SectionIntro id="help-center" title={HELP_CENTER_HEADING} lede={HELP_CENTER_LEDE} />
+      <ul className="sheet-row cells help-center-points">
+        {HELP_CENTER_POINTS.map(([title, text, link, href]) => (
+          <li key={title} className="cell">
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <a className="text-link" href={href}>{link} <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -68,12 +43,7 @@ function Daily() {
   );
 }
 
-// The bill by team size, then the everyday basics, after the AI agent section.
+// The everyday basics, after the AI agent section.
 export function SellingSections() {
-  return (
-    <>
-      <Bill />
-      <Daily />
-    </>
-  );
+  return <Daily />;
 }

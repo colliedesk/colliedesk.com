@@ -1,50 +1,40 @@
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
-import { FOUNDING_ACTION, FOUNDING_LEAD, FOUNDING_OPEN, OUR_PLAN, OUR_PRICE } from '../../lib/cloud-price';
-import { AI_RESOLUTION, BUSINESS, BUSINESS_AGENTS, dollars, PRICE, SMALL, SWITCH_OFFER_BLOCK_MD, TEAM_25 } from '../../lib/site';
-import { readOnLabel, rowsAt, usd, vsMarkdown, type VsPricing } from '../../lib/vs-pricing';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { BUSINESS_AGENTS, CONTACT_EMAIL, SWITCH_OFFER_BLOCK_MD, TEAM_25 } from '../../lib/site';
+import { valuesMarkdown } from '../../lib/values';
 import { collieFacts as c, statusTable } from './collie-status';
-import { FRESHDESK_RANGE, OURS_YEAR } from './home-sections';
 
-const pricing: VsPricing = {
-  competitor: 'Freshdesk',
-  readOn: '2026-10-17',
-  // Monthly-billing prices, so they compare like for like with Colliedesk billed monthly. The
-  // annual-billing prices (Growth $19, Pro $55, Copilot $29) only limit where we claim to cost less.
-  billing: 'per agent, billed monthly',
-  plans: [
-    { name: 'Freshdesk Growth', perAgent: 23, annualPerAgent: 19 },
-    { name: 'Freshdesk Pro', perAgent: 66, annualPerAgent: 55 },
-    { name: 'Freshdesk Pro + Freddy AI Copilot', perAgent: 66, aiPerAgent: 35, annualPerAgent: 55 + 29 },
-  ],
-  forYou: [
-    'You pay Freshdesk per agent, then again per agent for AI, and the bill grows with every hire.',
-    'Most of your support is email. The email channel (inbound and outbound, threading) is available now.',
-    'You want your tickets in a PostgreSQL database you control, or to self-host for free.',
-    'Your Freshdesk renewal is months away, so you can plan the move around our [roadmap](/roadmap).',
-  ],
-  notForYou: [
-    'You need phone, WhatsApp or a marketplace of apps today.',
-    'You need AI that answers most tickets on its own from day one: Colliedesk sends by itself only from articles whose drafts were sent as written 10 times, so it starts small.',
-    'You want the founding price and have more than 20 GiB of Freshdesk attachments: founding includes 20 GiB, imported files included.',
-  ],
-};
-const fiveAgents = rowsAt(pricing, 5).at(-1);
-// One read date for the chart, the body, the FAQ and the meta description.
-const PRICES_READ = readOnLabel(pricing.readOn);
+// Freshdesk list prices, read on this date, appear only where they explain why teams leave (per-agent
+// seats, AI per agent on top). Colliedesk's price is on /pricing only (scripts/price-comparison-gate.mjs).
+const PRICES_READ = '17 October 2026';
+
+const forYou = [
+  'You pay Freshdesk per agent, then again per agent for AI, and the bill grows with every hire.',
+  'Most of your support is email. The email channel (inbound and outbound, threading) is available now.',
+  'You want your tickets in a PostgreSQL database you control, or to self-host for free.',
+  'Your Freshdesk renewal is months away, so you can plan the move around our [roadmap](/roadmap).',
+];
+const notForYou = [
+  `Your team has more than 25 agents and wants to buy without a call: Business, for ${BUSINESS_AGENTS} agents, is sold on a call with the founder, and above 100 agents email ${CONTACT_EMAIL}. Or self-host with no agent limit.`,
+  'You need phone, WhatsApp or a marketplace of apps today.',
+  'You need AI that answers most tickets on its own from day one: Colliedesk sends by itself only from articles whose drafts were sent as written 10 times, so it starts small.',
+  'You want Founding and have more than 20 GiB of Freshdesk attachments: Founding includes 20 GiB, imported files included.',
+];
+const list = (items: readonly string[]): string => items.map((i) => `- ${i}`).join('\n');
 
 const faq: Faq[] = [
   {
     q: 'What is the best open-source alternative to Freshdesk?',
-    a: `Colliedesk is an open-source (AGPL-3.0) helpdesk built for small teams leaving Freshdesk: one flat price per workspace (${OUR_PLAN} is ${OUR_PRICE} for up to 10 agents), AI reply drafts included, and a Freshdesk importer (available now). It is generally available; check the status table for what is not built yet before you switch.`,
+    a: 'Colliedesk is an open-source (AGPL-3.0) helpdesk built for small teams leaving Freshdesk. Its Freshdesk importer brings every ticket, reply and attachment and counts each record on both sides. AI reply drafts are included, and your AI agent can work through MCP within its permissions. It is generally available; check the status table for what is not built yet before you switch.',
   },
   {
-    q: 'How much does Freshdesk cost for 5 agents with AI?',
-    a: `At list prices read on ${PRICES_READ}, billed monthly: Freshdesk Pro is $66 per agent per month and Freddy AI Copilot is $35, so five agents pay 5 × ($66 + $35) = $505 a month. Billed annually it is 5 × ($55 + $29) × 12 = $5,040 a year. ${FOUNDING_LEAD ? 'Colliedesk Founding is $99 every 3 months, $396 a year, locked for life. After the 10 Founding places are taken, ' : ''}Colliedesk Cloud Team is ${PRICE.monthly} a month or ${PRICE.yearly} a year.`,
+    q: 'How does Freshdesk charge for agents and AI?',
+    a: `Per agent. At list prices read on ${PRICES_READ}, billed monthly, Freshdesk Pro is $66 per agent per month, and Freddy AI Copilot adds $35 per agent per month. So the bill grows with every hire, and again when you add AI. Freshdesk has raised these prices before: [Freshdesk pricing history](/freshdesk-pricing-history).`,
   },
   {
     q: 'Is Colliedesk ready to replace Freshdesk today?',
-    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. AI auto-answer is shipped, off until an admin turns it on, and sends only where drafts proved right. Live chat on your website is shipped too. Customer ratings after resolve and rules on arrival (assign, tag, priority, status) are shipped too. Not built yet: time-based automations, macros and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks $99 every 3 months for life and includes the migration.',
+    a: 'For a small team that mostly answers email, yes. Colliedesk is generally available on Colliedesk Cloud, with the email channel, Cc on replies, saved replies, attachments, a new conversation from the inbox, contact history, AI reply drafts and the Freshdesk importer. Response targets in business hours and a Results page that compares your last 30 days with Freshdesk are shipped too. AI auto-answer is shipped, off until an admin turns it on, and sends only where drafts proved right. Live chat on your website is shipped too. Customer ratings after resolve and rules on arrival (assign, tag, priority, status) are shipped too. Not built yet: time-based automations, macros and phone. If you rely on those, stay on Freshdesk for now. If your renewal is months away, the founding offer locks your price for life and includes the migration.',
   },
   {
     q: 'Can I get my tickets out of Freshdesk with the full conversation?',
@@ -52,19 +42,19 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `## Price, side by side
+const body = `## What you get with Colliedesk
 
-Freshdesk prices are per agent per month, as published on ${PRICES_READ}. The first figure is billed monthly, the second billed annually.
+${valuesMarkdown()}
 
-| Topic | Freshdesk | Colliedesk |
-|---|---|---|
-| Plans | Growth $23 / $19, Pro $66 / $55, Enterprise $107 / $89 per agent per month | ${c.price} |
-| AI drafting | Freddy AI Copilot $35 / $29 per agent per month, add-on for Pro and Enterprise only | ${c.ai} |
-| AI agent | 500 sessions free once per account, then $49 per 100 sessions | Auto-answer only where drafts proved right, off until an admin turns it on, included until billing ships |
-| Free option | No free plan on the pricing page; 14-day trial | ${c.free} |
-| Source code | Proprietary | ${c.source} |
+## Who Colliedesk fits
 
-List prices before tax. On Colliedesk, AI reply drafts and triage are included with a monthly allowance; with your own key your provider bills you. Auto-answer is included until billing ships, then ${AI_RESOLUTION} per resolution.
+**Colliedesk is for you if**
+
+${list(forYou)}
+
+**Not for you yet if**
+
+${list(notForYou)}
 
 ## Leaving: what Freshdesk gives you
 
@@ -89,24 +79,23 @@ Freshdesk has had more than a decade to grow. If you need a row marked "Freshdes
 | App marketplace | **Freshdesk**: yes | No |
 | Shared inbox, Cc, private notes, saved replies | Yes | Yes, shipped |
 | Knowledge base and help center | Yes | Yes, shipped |
-| Price as the team grows | Per agent, AI per agent on top | **Colliedesk**: one price per workspace |
+| AI drafting | Freddy AI Copilot, an add-on for Pro and Enterprise | ${c.ai} |
 | Full export with conversations | Account export or API; the ticket export has fields only | **Colliedesk**: whole workspace as a ZIP, any time |
 | Source code and self-hosting | Proprietary, cloud only | **Colliedesk**: AGPL-3.0, self-host free |
 
 ## Switching with 11 to 100 agents
 
-${TEAM_25.name} (${dollars(TEAM_25.monthly)} a month for up to ${TEAM_25.agents} agents) and ${BUSINESS.name} (${dollars(BUSINESS.monthly)} a month for ${BUSINESS_AGENTS} agents) come with two offers for teams leaving Freshdesk.
+${TEAM_25.name} (up to ${TEAM_25.agents} agents) and Business (${BUSINESS_AGENTS} agents) come with two offers for teams leaving Freshdesk.
 
 ${SWITCH_OFFER_BLOCK_MD}
 
 ## What Colliedesk does today
 
-
 ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Freshdesk prices read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
 
 - Freshdesk pricing: [freshworks.com/freshdesk/pricing](https://www.freshworks.com/freshdesk/pricing/)
 - Ticket export (fields only, archived excluded): [support.freshdesk.com article 225158](https://support.freshdesk.com/support/solutions/articles/225158)
@@ -117,17 +106,15 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/freshdesk',
   section: 'Compare',
-  title: `Colliedesk vs Freshdesk: 5 agents, ${usd(FRESHDESK_RANGE.high)} a year vs $${OURS_YEAR}`,
+  title: 'Colliedesk vs Freshdesk: leave with every ticket counted',
   description:
-    "Freshdesk's CSV export leaves conversations out; Colliedesk imports every ticket and counts both sides. Published prices, AI add-on costs, export limits.",
-  summary: `Freshdesk $19–107 per agent plus $29–35 Copilot vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} per workspace for up to 10 agents; export limits; honest status`,
+    "Freshdesk's CSV export leaves conversations out; Colliedesk imports every ticket and counts both sides. Export limits, AI agents and what is not built yet.",
+  summary: 'Freshdesk vs Colliedesk: what the Freshdesk export leaves out, the import counted on both sides, AI agents through MCP, where Freshdesk does more, who Colliedesk fits; honest status',
   eyebrow: 'Compare · Freshdesk alternative',
   h1: 'Colliedesk vs Freshdesk',
-  lede: `Five agents on ${fiveAgents?.name ?? 'Freshdesk'} pay ${usd(fiveAgents?.usd ?? 0)} a month. ${FOUNDING_OPEN ? `Colliedesk Founding costs $396 a year for up to 10 agents, and we move your Freshdesk history with a count for every record. The chart shows the Cloud plans after the 10 Founding places.` : `Colliedesk Cloud Team is ${PRICE.monthly} for the whole workspace, up to 10 agents (Small ${dollars(SMALL.monthly)} for up to 3, Team 25 ${PRICE.team25Monthly} for up to 25).`} Pick your team size to see where Colliedesk fits, and where it does not.`,
+  lede: "Freshdesk's CSV export leaves your conversations behind. Colliedesk brings every ticket, counts each record on both sides, and lets you run both helpdesks until your team is sure. Here is where Freshdesk does more, and where Colliedesk does.",
   cta: true,
   ctaFounding: FOUNDING_ACTION,
-  vs: pricing,
-  preMd: vsMarkdown(pricing),
   body,
   faq,
 };

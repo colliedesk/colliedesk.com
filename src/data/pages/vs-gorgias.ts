@@ -2,48 +2,37 @@ const PRICES_READ = '16 October 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { AI_EXTRA } from '../../lib/site';
-import { FOUNDING_ACTION, FOUNDING_OPEN, OUR_CELL, OUR_PLAN, OUR_PRICE, foundingFirst } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
     q: 'How does Gorgias charge?',
-    a: `By ticket volume, not by agent. On the Gorgias pricing page read on ${PRICES_READ}, the helpdesk is $50 per month for 300 tickets, $300 for 2,000 and $750 for 5,000, billed annually ($60, $360 and $900 billed monthly). Adding AI Agent raises those plans to $77, $471 and $1,227 per month billed annually.`,
+    a: 'By ticket volume, not by agent: each plan includes a number of tickets a month. AI Agent is an add-on with a set number of automated interactions. The current plans are on the [Gorgias pricing page](https://www.gorgias.com/pricing).',
   },
   {
     q: 'Is Gorgias or Colliedesk better for an online store?',
-    a: 'Gorgias, if your support lives inside Shopify, BigCommerce or WooCommerce and you want order actions in the inbox today. Colliedesk has no store integrations yet; it is a general helpdesk with a flat price.',
-  },
-  {
-    q: 'What does Colliedesk cost at 2,000 tickets a month?',
-    a: `The same flat price at any ticket volume. ${foundingFirst('Team is $69 per workspace per month for up to 10 agents (Small $39 for up to 3).')} Every Colliedesk Cloud plan has unlimited conversations; AI reply drafts and triage are included with a monthly allowance, or use your own key.`,
+    a: 'Gorgias, if your support lives inside Shopify, BigCommerce or WooCommerce and you want order actions in the inbox today. Colliedesk has no store integrations yet; it is a general helpdesk for teams whose support is mostly email.',
   },
 ];
 
 const body = `## The short answer
 
 - **Choose Gorgias** if you run an e-commerce store and want store and order data next to every ticket, with order management automation. That is what it is built for.
-- **Choose Colliedesk** if your ticket volume is growing and you do not want the bill to grow with it, or you are not an e-commerce team. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if you are not an e-commerce team, you want your data in an open database, and you want an AI agent that works in your helpdesk within the permissions you give it. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-Gorgias prices are per month for the whole account, by tickets included, read on ${PRICES_READ}.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | Gorgias | Colliedesk |
 |---|---|---|
-| Plans (billed annually) | Basic $50 (300 tickets), Pro $300 (2,000), Advanced $750 (5,000); Starter $10 (50 tickets, monthly only) | ${c.price} |
-| Billed monthly | Basic $60, Pro $360, Advanced $900 | ${FOUNDING_OPEN ? 'Founding $99 every 3 months for up to 10 agents; after the 10 Founding places, ' : ''}Team $69 per month for up to 10 agents, or $690 per year |
-| AI | AI Agent adds $27, $171 or $477 per month on Basic, Pro and Advanced (billed annually), with 30, 190 or 530 automated interactions | ${c.ai} |
+| Ticket volume | Each plan includes a number of tickets a month | Unlimited conversations on every Colliedesk Cloud plan |
 | Free option | 7-day trial | ${c.free} |
+| AI | AI Agent, an add-on with a set number of automated interactions | ${c.ai} |
 | Source code | Proprietary | ${c.source} |
-
-### What a growing store pays
-
-| Tickets per month | Gorgias with AI Agent (annual) | Colliedesk Cloud |
-|---|---|---|
-| 300 | Basic: **$77 per month** | ${OUR_CELL} + ${AI_EXTRA} |
-| 2,000 | Pro: **$471 per month** | ${OUR_CELL} + ${AI_EXTRA} |
-| 5,000 | Advanced: **$1,227 per month** | ${OUR_CELL} + ${AI_EXTRA} |
 
 ## What Colliedesk does today
 
@@ -58,22 +47,22 @@ ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${PRICES_READ}.
 
-- Gorgias pricing: [gorgias.com/pricing](https://www.gorgias.com/pricing)`;
+- Gorgias plans and AI Agent: [gorgias.com/pricing](https://www.gorgias.com/pricing)`;
 
 const page: Page = {
   jsonLd: [],
   path: '/vs/gorgias',
   updated: '2026-10-16',
   section: 'Compare',
-  title: 'Colliedesk vs Gorgias: flat price vs price by ticket volume',
+  title: 'Colliedesk vs Gorgias: store helpdesk or email helpdesk',
   description:
-    `Gorgias prices by ticket volume, plus an AI Agent add-on. Colliedesk ${OUR_PLAN} is a flat ${OUR_PRICE} for up to 10 agents, unlimited conversations.`,
-  summary: `Gorgias $50–750 per month by ticket volume, $77–1,227 with AI Agent vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} with unlimited conversations`,
+    'Gorgias is a helpdesk for online stores with order actions in the inbox. Colliedesk is an open-source helpdesk for email support teams leaving Freshdesk.',
+  summary: 'Gorgias store helpdesk sized by ticket volume with an AI Agent add-on vs Colliedesk open-source email helpdesk with unlimited conversations, a Freshdesk importer and MCP tools for your AI agent',
   eyebrow: 'Compare · Gorgias alternative',
   h1: 'Colliedesk vs Gorgias',
-  lede: 'Gorgias is a helpdesk for online stores, priced by how many tickets you get. Colliedesk is a general helpdesk with one flat price. Here are the numbers, with sources.',
+  lede: 'Gorgias is a helpdesk for online stores. Colliedesk is a general helpdesk for teams whose support is mostly email. Here is where each one fits, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

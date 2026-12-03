@@ -27,8 +27,7 @@ function keysOf(path, width) {
   const keys = [{ name: 'header "Start free trial"', face: '.header-cta', size: 'sm', primary: true }];
   if (width <= 1100) keys.push({ name: 'header "Menu"', face: '.nav-mobile summary', size: 'sm' });
   keys.push({ name: 'footer "Dark theme"', face: '.theme-toggle', size: 'sm' });
-  if (path === HOME) keys.push({ name: 'hero "Start free trial"', face: '.hero-actions .btn-primary', size: 'default', primary: true },
-    { name: 'bill option', face: '.segmented label:not(:has(input:checked))', size: 'sm' });
+  if (path === HOME) keys.push({ name: 'hero "Start free trial"', face: '.hero-actions .btn-primary', size: 'default', primary: true });
   if (path === PRICING) keys.push({ name: 'Founding card "Join"', face: '.plan .btn-primary', size: 'default', primary: true });
   if (path === DOCS) keys.push({ name: '"Copy page"', face: '.docs-copy', key: '.docs-ai-group', press: '.docs-copy', size: 'sm' },
     { name: 'docs pager tile', face: '.docs-pager a', size: 'tile' });
@@ -70,7 +69,7 @@ const typeMeasure = (sel) => `(() => { const e = document.querySelector(${JSON.s
 // the whole footprint, and no other element may sit inside it (the next line starts at or after the base).
 // Keys are actions and choices; disclosures that only open more of the page are rows and the search opener
 // is a slot, so neither is listed here.
-export const KEY_SELECTOR = ':is(.btn:not(.is-placeholder), .nav-mobile summary, .docs-ai-group, .docs-search-close, .theme-toggle, .segmented label, .vs-sizes label, .docs-pager a):not(:disabled)';
+export const KEY_SELECTOR = ':is(.btn:not(.is-placeholder), .nav-mobile summary, .docs-ai-group, .docs-search-close, .theme-toggle, .docs-pager a):not(:disabled)';
 export const CLIPPED_KEYS = `document.fonts.ready.then(() => {
   const out = [];
   const keys = [...document.querySelectorAll(${JSON.stringify(KEY_SELECTOR)})]

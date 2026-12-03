@@ -310,6 +310,7 @@ test('ignores competitor plans and prices that are not Colliedesk Cloud plans', 
     'Support Team €19 / €25, Suite Team €55 / €69, Suite Professional €115 / €149',
     'Freshdesk Growth $23 / $19, Pro $66 / $55 per agent per month',
     'Five agents pay $1,140–5,040 on Freshdesk; a small team of three pays $303.',
+    '- **Zendesk.** Suite Team is $55 per agent a month paid yearly, Suite Professional $115.',
   ].join('\n');
   assert.deepEqual(foundingLeadFindings('/vs/x', competitors, true), []);
 });

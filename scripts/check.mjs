@@ -301,14 +301,12 @@ for (const file of files.filter((f) => f.endsWith('.md') && !/[\\/]docs[\\/]/.te
   for (const f of priceComparisonFindings({ path: `${path}`, text: readFileSync(file, 'utf8') })) fail(f.replace(`${path}: `, `${path}.md: `));
 }
 for (const f of llmsPriceFindings(llms)) fail(f);
-// The home page follows /pricing: while Founding is open it quotes Founding and Team 25, never the rest of the ladder.
-// Hand-worked: Founding is 4 x $99 = $396 a year; a year of Freshdesk Pro + Copilot for five agents is
-// 5 x ($55 + $29) x 12 = $5,040, the first state of the bill by team size.
+// The home page states no price (scripts/price-comparison-gate.mjs): while Founding is open it names
+// Founding and Team 25, never the rest of the ladder, and links /pricing (scripts/pricing-gate.mjs).
 if (foundingOpen) {
   for (const name of ['index.html', 'index.md']) {
     const text = read(name);
     for (const finding of homeFindings({ path: `/${name}`, text, open: true })) fail(finding);
-    if (!text.includes('$396 a year') || !text.includes('$5,040')) fail(`/${name}: founding is open but the home page does not price Founding at $396 a year against Freshdesk's $5,040 for five agents`);
   }
 }
 
@@ -543,80 +541,10 @@ for (const file of pages) {
   if (!readFileSync(file, 'utf8').includes('src="/attribution.js"')) fail(`${file.slice(outDir.length - 1)}: does not load /attribution.js`);
 }
 
-// The Freshdesk page leads with price, so its chart must let a visitor pick a team size, say where
-// Colliedesk stops being the cheaper choice, and carry a price read date that is kept fresh.
-// Expected figures are worked by hand from Freshdesk's monthly-billing list prices (Growth $23,
-// Pro $66, Copilot $35 per agent) against the Colliedesk plan that covers the team, also billed
-// monthly: Solo $19 (1 agent), Small $39 (3), Team $69 (10), Team 25 $149 (25). The "costs less"
-// line is held to Freshdesk's annual prices too (Growth $19): at 1 agent Solo $19 only matches it,
-// and at 2 agents 2 x $19 = $38 is under Small $39, so the claim starts at 3 agents (3 x $19 = $57).
-const PRICE_MAX_AGE_DAYS = 90;
+// /vs/freshdesk says who Colliedesk fits and who it does not, so the wrong buyer leaves before paying.
 {
-  const vsHtml = read('vs/freshdesk.html');
   const vsMd = read('vs/freshdesk.md');
-  const chart = vsHtml.match(/<figure class="vs-chart"[\s\S]*?<\/figure>/)?.[0] ?? '';
-  if (!chart) fail('/vs/freshdesk: price chart (figure.vs-chart) missing');
-  for (const n of [1, 3, 5, 10, 25]) {
-    if (!new RegExp(`<input[^>]*name="agents"[^>]*value="${n}"`).test(chart)) fail(`/vs/freshdesk: no ${n}-agent option in the price chart`);
-    if (!chart.includes(`data-agents="${n}"`)) fail(`/vs/freshdesk: no price list for ${n} agents`);
-  }
-  if ((chart.match(/name="agents"[^>]*checked/g) ?? []).length !== 1) fail('/vs/freshdesk: price chart needs exactly one team size checked by default');
-  const list = (n) => chart.match(new RegExp(`<ol[^>]*data-agents="${n}"[\\s\\S]*?</ol>`))?.[0] ?? '';
-  // A bar total renders as "$19<small>", so this cannot match $190 or $490.
-  const total = (html, amount) => html.includes(`>${amount}<small>`);
-  const block = (n) => chart.match(new RegExp(`data-size="${n}"[\\s\\S]*?(?=data-size=|<p class="vs-fit-line")`))?.[0] ?? '';
-  if (!total(list(3), '$69') || !total(list(3), '$39')) fail('/vs/freshdesk: 3 agents must show Freshdesk Growth $69 and Colliedesk Small $39');
-  // 5 agents: Pro + Copilot 5 x ($66 + $35) = $505 against Team $69: $436 a month, $5,232 a year.
-  if (!total(list(5), '$505') || !total(list(5), '$69') || !block(5).includes('$5,232 a year')) fail('/vs/freshdesk: 5 agents must show Freshdesk Pro + Copilot $505, Colliedesk Team $69 and a $5,232 yearly saving');
-  if (!total(list(1), '$23') || !total(list(1), '$19')) fail('/vs/freshdesk: 1 agent must show Freshdesk Growth $23 and Colliedesk Solo $19');
-  if (!/billed monthly/.test(chart)) fail('/vs/freshdesk: chart must say Freshdesk prices are billed monthly, like the Colliedesk prices');
-  if (!/from 3 to 25 agents/.test(chart)) fail('/vs/freshdesk: chart must say Colliedesk costs less from 3 to 25 agents');
-  if (/from [12] to 25 agents|every team size from 1/.test(vsHtml + vsMd)) fail('/vs/freshdesk: must not claim Colliedesk costs less at 1 or 2 agents; Solo $19 matches Freshdesk Growth billed annually');
-  // 25 agents: Growth 25 x $23 = $575, Colliedesk Team 25 is $149 flat.
-  if (!total(list(25), '$575') || !total(list(25), '$149')) fail('/vs/freshdesk: 25 agents must show Freshdesk Growth $575 and Colliedesk Team 25 $149');
-  if (!/more than 25 agents/.test(vsHtml)) fail('/vs/freshdesk: "not for you yet" must stop at 25 agents');
-  const readOn = chart.match(/data-read-on="(\d{4}-\d{2}-\d{2})"/)?.[1];
-  if (!readOn) fail('/vs/freshdesk: price chart has no data-read-on date');
-  else if ((Date.now() - Date.parse(readOn)) / 86_400_000 > PRICE_MAX_AGE_DAYS) {
-    fail(`/vs/freshdesk: competitor prices read ${readOn}, older than ${PRICE_MAX_AGE_DAYS} days; read them again`);
-  }
-  if (!/id="fit"/.test(vsHtml) || !/Not for you yet/.test(vsHtml)) fail('/vs/freshdesk: "who it fits" section missing');
-  if (!vsMd.includes('## Who Colliedesk fits') || !vsMd.includes('| 3 agents |')) fail('/vs/freshdesk.md: twin lacks the price-by-team-size table or the fit section');
-}
-
-// Price comparisons outside /vs/freshdesk must also put both sides on one billing period. Expected
-// figures are worked by hand: five agents on Freshdesk Pro + Copilot billed annually are
-// 5 x ($55 + $29) x 12 = $5,040 a year against Colliedesk Team $690 a year (five agents need Team:
-// Small stops at 3); billed monthly they are 5 x ($66 + $35) = $505 a month against $69.
-{
-  const homeMd = read('index.md');
-  const ours = foundingOpen ? '$396' : '$690';
-  if (!homeMd.includes('$5,040') || !homeMd.includes(ours) || !/per year, billed annually/.test(homeMd)) fail('/: five-agent bill must compare yearly totals billed annually ($5,040 vs $690)');
-  const pricingMd = read('pricing.md');
-  if (foundingOpen) {
-    if (!pricingMd.includes('$5,040 a year') || !pricingMd.includes('$396 a year')) fail('/pricing: while founding is open, the five-agent comparison must be $5,040 a year against Founding $396 a year');
-  } else if (!pricingMd.includes('$5,040 a year') || !pricingMd.includes('$690 a year') || pricingMd.includes('$420 per month')) fail('/pricing: five-agent comparison must be $5,040 a year billed annually or $505 a month billed monthly, against Team $690 a year');
-  // Monthly billing on both sides: 2 agents $46 / $202 vs Small $39; 5 agents $115 / $505 vs Team $69.
-  const small = read('helpdesk-for-small-teams.md');
-  if (!small.includes('| 2 | $46 | $202 | $39 (Small) |') || !small.includes('| 5 | $115 | $505 | $69 (Team) |')) fail('/helpdesk-for-small-teams: table must use Freshdesk monthly-billing prices (2 agents: $46, $202; 5 agents: $115, $505) against Small $39 and Team $69 a month');
-  // $690 / 12 = $57.50.
-  if (!read('freshdesk-alternative.md').includes('$57.50')) fail('/freshdesk-alternative: annual-billed table must show Colliedesk at $57.50 a month ($690 a year)');
-}
-
-// Colliedesk is never "the lowest" or "the cheapest": with up to five agents, plans capped at five
-// cost less (Zammad Starter, max 5 agents, 5 x €7 = €35, and Zoho Desk Express, max 5 users,
-// 5 x $7 = $35, both billed annually, against Team $57.50 a month billed annually). The Freshdesk alternatives page must
-// show those plans next to ours.
-{
-  const superlative = /Colliedesk(?:[^.|]|\.\d){0,160}\bis the (lowest|cheapest)\b|\bthe (lowest|cheapest)(?:[^.|]|\.\d){0,60}\bis Colliedesk\b/i;
-  for (const urlPath of urlPaths) {
-    const name = urlPath === '/' ? 'index' : urlPath.slice(1);
-    if (name.startsWith('docs')) continue;
-    const m = read(`${name}.md`).match(superlative);
-    if (m) fail(`${urlPath}: claims Colliedesk is the lowest price ("${m[0].slice(0, 90)}"); Zammad Starter and Zoho Desk Express cost less up to five agents`);
-  }
-  const alt = read('freshdesk-alternative.md');
-  if (!/€35 \(Starter, max 5 agents/.test(alt) || !/\$35 \(Express, max 5 users; \$7 per user billed annually\)/.test(alt)) fail('/freshdesk-alternative: 5-agent table must list Zammad Starter at €35 and Zoho Desk Express at $35');
+  if (!vsMd.includes('## Who Colliedesk fits') || !vsMd.includes('Not for you yet if')) fail('/vs/freshdesk: "who Colliedesk fits" section missing');
 }
 
 // The old prices (Team $49 / $490, Team 25 $99 / $990) must not survive anywhere on the site. Other
@@ -785,10 +713,8 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
 }
 
 // Home hero: the h1 promises our buyer leaves Freshdesk with every ticket and that we count them; the
-// lede names the category (a helpdesk) and the proof (a reconcile report); the price
-// line under the actions gives the yearly price for 3 to 10 agents and where teams of 11 to 100 go,
-// with the risk reversal. No "% cheaper" claim: Freshdesk's dearest plan includes AI that Colliedesk
-// prices separately.
+// lede names the category (a helpdesk) and the proof (a reconcile report); the note under the actions
+// links /pricing, with the risk reversal. The home page states no price (scripts/price-comparison-gate.mjs).
 {
   const home = read('index.html');
   const h1 = home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
@@ -800,14 +726,13 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   if (!/\bhelpdesk\b/.test(lede)) fail('/: hero lede must name the category: a helpdesk');
   if (!lede.includes('proves nothing was lost')) fail('/: hero lede must promise the reconcile report');
   const note = home.match(/<p class="hero-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
-  for (const claim of [`3–10 agents: ${foundingOpen ? '$396' : '$690'} a year`, 'Team 25, $149 a month', 'Business, through a call', '14-day free trial, no card', 'money-back guarantee']) {
-    if (!note.includes(claim)) fail(`/: hero price line lacks "${claim}"`);
+  for (const claim of ['href="/pricing"', '14-day free trial, no card', 'money-back guarantee']) {
+    if (!note.includes(claim)) fail(`/: hero note lacks "${claim}"`);
   }
-  if (/% cheaper/.test(h1) || /% cheaper/.test(lede) || /% cheaper/.test(read('index.md'))) fail('/: hero must state prices, not a "% cheaper" claim');
   if (foundingOpen && !/locked for life/i.test(home.match(/<section[^>]*id="founding"[\s\S]*?<\/section>/)?.[0] ?? '')) fail('/: the founding offer must say its price is locked for life');
   // Closing row: the hero's promise again, the trial with its risk reversal, and the call for 11 to 100 agents.
   const closing = home.match(/<section[^>]*aria-labelledby="closing"[\s\S]*?<\/section>/)?.[0] ?? '';
-  if (!closing.includes('Keep the difference')) fail('/: closing block "Keep the difference" missing');
+  if (!closing.includes('We count every one')) fail('/: closing block must repeat the promise: "We count every one"');
   if (!closing.includes('no card') || !closing.includes(SWITCH_CALL)) fail('/: closing block must offer the trial (no card) and the 30-minute call for 11 to 100 agents');
   // Owner 2026-12-02: bigger teams buy the time saved, so the call link leads with the move we do for them.
   for (const [where, html] of [['hero', home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? ''], ['closing', closing]]) {
