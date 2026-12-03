@@ -25,7 +25,10 @@ const AMOUNT = /[$€£]\s?\d/;
 // plan names, so they do not count on their own.
 const OURS = /\bColliedesk\b|\bFounding\b|\bTeam 25\b|\bper workspace\b|\bour (?:price|plan)s?\b/i;
 // Amounts only Colliedesk charges, so they mark our price even without our name next to them.
-const OUR_AMOUNTS = ['$99 every 3 months', '$396', '$1,490', '$4,990', '$57.50', '$7.60'];
+const OUR_AMOUNTS = ['$99 every 3 months', '$396', '$499 a month', '$1,490', '$4,990', '$57.50', '$7.60'];
+// One of our plan names with an amount: "Cloud Team at $690", "$69 (Team)". Zendesk's "Suite Team" and
+// "Support Team" are not ours, nor are "small teams".
+const OUR_PLAN_PRICE = /(?<!\b(?:Suite|Support) )\b(?:Solo|Small(?! teams?\b)|Team)\b[^.;|\n$€£]{0,40}[$€£]\s?\d|[$€£]\s?\d[\d,.]*\**\s*\((?:Solo|Small|Team|Business)\b/;
 // Only our product has Offer prices in this site's JSON-LD.
 const JSON_LD_PRICE = /"price"\s*:\s*"[1-9]/;
 // A competitor's price: a per-agent, per-seat or per-user amount, or a competitor name followed by its
@@ -38,12 +41,31 @@ const SAVING = new RegExp([
   '\\bcheaper\\b', '\\bcheapest\\b', '\\bcosts? (?:you )?less\\b', '\\bpays? less\\b', '\\blowest (?:price|cost|bill|plan)\\b',
   '\\bsav(?:e|es|ing)\\b[^.!?]{0,20}[$€£]\\s?\\d', '\\bsavings?\\b', '\\b\\d+\\s?% (?:less|cheaper|lower)\\b',
   '\\ba (?:month|year) less\\b', '\\bfraction of the (?:price|cost)\\b', '\\bkeep the difference\\b',
-  '\\bless than (?:half|a third|a quarter)\\b',
+  '\\bless than (?:half|a third|a quarter)\\b', '\\b(?:is|are) the lowest\\b', '\\bleast expensive\\b',
 ].join('|'), 'i');
 
 const decode = (s) => s
   .replace(/&#x27;|&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, ' ')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// A table row is read with its header row, so a column named "Colliedesk" prices us in every row.
+function withHeaderInRows(table) {
+  const rows = [...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((m) => m[0]);
+  const head = (rows[0] ?? '').replace(/<\/?tr\b[^>]*>/g, ' ');
+  return rows.map((row, i) => (i === 0 ? row : row.replace(/<\/tr>$/, ` ${head}</tr>`))).join('');
+}
+
+function markdownBlocks(text) {
+  const lines = text.split('\n');
+  let head = '';
+  return lines.flatMap((line, i) => {
+    if (!line.trim()) return [];
+    if (!line.trimStart().startsWith('|')) { head = ''; return [line]; }
+    if (/^\s*\|[\s|:-]+\|\s*$/.test(line)) return [];
+    if (!head && /^\s*\|[\s|:-]+\|\s*$/.test(lines[i + 1] ?? '')) { head = line; return [line]; }
+    return [head ? `${line} ${head}` : line];
+  });
+}
 
 // JSON-LD: every string is its own block, and an Offer with a price above zero becomes a block that
 // states our price. A script that does not parse is one block, as written.
@@ -61,7 +83,7 @@ function jsonLdBlocks(json) {
 
 /** The units a reader takes in one go: HTML title, meta descriptions, JSON-LD, then each paragraph, list item, table row and heading; Markdown lines. */
 export function blocksOf(text, format) {
-  if (format !== 'html') return text.split('\n').filter((line) => line.trim());
+  if (format !== 'html') return markdownBlocks(text);
   const head = [
     ...[...text.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => m[1]),
     ...[...text.matchAll(/<meta\s[^>]*(?:name|property)="(?:description|og:description|twitter:description|og:title|twitter:title)"[^>]*>/g)]
@@ -70,6 +92,7 @@ export function blocksOf(text, format) {
   ];
   const body = text
     .replace(/<head>[\s\S]*?<\/head>/, '')
+    .replace(/<table\b[\s\S]*?<\/table>/g, withHeaderInRows)
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
     .replace(/<\/(?:p|li|tr|h[1-6]|dt|dd|figcaption|summary|blockquote)>|<br\s*\/?>/g, '\n')
     .replace(/<[^>]+>/g, ' ');
@@ -80,7 +103,7 @@ export function blocksOf(text, format) {
 const words = (block) => block.replace(/\]\([^)]*\)/g, ']').replace(/\bhttps?:\/\/\S+/g, '');
 const statesOurPrice = (block) => {
   const text = words(block);
-  return (AMOUNT.test(text) && OURS.test(text)) || OUR_AMOUNTS.some((a) => text.includes(a)) || JSON_LD_PRICE.test(block);
+  return (AMOUNT.test(text) && OURS.test(text)) || OUR_PLAN_PRICE.test(text) || OUR_AMOUNTS.some((a) => text.includes(a)) || JSON_LD_PRICE.test(block);
 };
 const quote = (block, at = 0) => block.slice(Math.max(0, at - 30), at + 70).trim();
 

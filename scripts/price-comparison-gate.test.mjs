@@ -54,6 +54,22 @@ test('our price on any page other than /pricing fails, with or without our name 
   one(check('/freshdesk-pricing-history', 'Colliedesk Team is $69 a month for the whole team.'), /^\/freshdesk-pricing-history: states a Colliedesk price/);
 });
 
+test('a table row prices us when its header names us, in Markdown and in HTML', () => {
+  const md = '| Agents | Freshdesk Growth | Freshdesk Pro + Copilot | Colliedesk |\n|---|---|---|---|\n| 5 | $115 | $505 | $69 a month |';
+  one(check('/helpdesk-for-small-teams', md), /states a Colliedesk price.*\$69 a month/);
+  const html = '<table><thead><tr><th>Agents</th><th>Freshdesk Pro</th><th>Colliedesk</th></tr></thead><tbody><tr><td>5</td><td>$330</td><td>$69 a month</td></tr></tbody></table>';
+  one(check('/helpdesk-for-small-teams', html, 'html'), /states a Colliedesk price.*\$69 a month/);
+  assert.deepEqual(check('/zendesk-alternative', '| Helpdesk | Price |\n|---|---|\n| Zammad Starter | €7 per agent a month |'), []);
+});
+
+test('one of our plans named next to an amount prices us, without our name', () => {
+  one(check('/helpdesk-for-small-teams', '| 5 | $115 | $505 | $69 (Team) |'), /states a Colliedesk price/);
+  one(check('/', 'After the 10 places: Cloud Team at $690 a year.'), /states a Colliedesk price/);
+  one(check('/vs/chatwoot', 'Business is $499 a month for 26 to 100 agents, through a call.'), /states a Colliedesk price/);
+  assert.deepEqual(check('/vs/zendesk', 'Zendesk Suite Team is €55 per agent a month.'), []);
+  assert.deepEqual(check('/vs/chatwoot', 'Chatwoot Business is $39 per agent per month.'), []);
+});
+
 test('our price in a title, a meta description or JSON-LD fails too', () => {
   one(check('/compare', '<head><meta name="description" content="Colliedesk Founding is $396 a year, not per agent."></head>', 'html'), /states a Colliedesk price/);
   one(check('/', '<script type="application/ld+json">{"@type":"Offer","name":"Founding customer","price":"99"}</script>', 'html'), /states a Colliedesk price/);
@@ -73,6 +89,8 @@ test('saying Colliedesk is cheaper, costs less or saves money fails anywhere', (
   one(check('/helpdesk-for-small-teams', 'Switch and save $5,232 a year.'), /competes on price/);
   one(check('/', '<h2 id="closing">Bring your tickets. Keep the difference.</h2>', 'html'), /competes on price/);
   one(check('/freshdesk-pricing-history', 'Colliedesk is cheaper.'), /competes on price/);
+  one(check('/zendesk-alternative', 'For five agents Colliedesk is the lowest of the nine.'), /competes on price/);
+  one(check('/zendesk-alternative', 'Colliedesk is the least expensive option.'), /competes on price/);
 });
 
 test('llms.txt lines follow the page they link; other lines follow the home page', () => {
