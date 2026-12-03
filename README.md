@@ -54,14 +54,19 @@ only; `src/integrations/pagefind-index.ts`).
 - `/docs` and `/roadmap` render `docs/user/*.md` and `ROADMAP.md` from [colliedesk/colliedesk](https://github.com/colliedesk/colliedesk). Edit those files there, not here. Every 15 minutes CI compares those docs on `main` with `/product-docs-version.txt` on the live site (`scripts/product-docs-version.sh`) and rebuilds when they differ. GitHub runs scheduled workflows late and sometimes skips them, so a docs change can take hours to appear; to publish one at once, run `gh workflow run Site -R colliedesk/colliedesk.com` (no `product_ref`), which builds from `main` and deploys. Any merge to this repo's `main` also rebuilds the docs from the app's `main`. To preview unmerged docs, run the Site workflow with `product_ref` set to a branch of colliedesk/colliedesk: it builds, checks and uploads the site as an artifact without deploying. Pull requests there that touch the docs build this site too, so a broken link fails before merge.
 - `/audit` is the lead page for ads: a free help center audit. `AuditForm.tsx` (hero aside) is posted by `public/audit.js` as JSON to `UPDATES_FORM_URL` with `source: 'site:audit'`, so each request lands as a conversation in our own workspace. Only after a 202 it calls `fbq('track', 'Lead')` and `posthog.capture('audit_requested')`, when `public/consent.js` has loaded them (`scripts/audit-form.test.mjs`).
 - SEO: an agent researches, writes and audits pages as described in [docs/seo](docs/seo/README.md); `pnpm check:content` checks the copy and every SEO PR needs a fully verified claim check (required check `content-approval`).
-- Shared facts (prices, positioning, repo URL) are in `src/lib/site.ts`. Competitor prices carry their source and read date on each `/vs` page.
-- While Founding is open it leads, and Team 25 is on sale beside it, on /pricing and the home page, for teams of 11 to 25
+- Shared facts (prices, positioning, repo URL) are in `src/lib/site.ts`. What a team gets from Colliedesk, the list that
+  comparison pages, `/compare` and `/pricing` show, is in `src/lib/values.ts`.
+- Colliedesk does not compete on price. Our price is stated on `/pricing` (and the plan cards of the switch offer pages)
+  only; no page compares it with a competitor's or says Colliedesk is cheaper, costs less or saves money. A competitor's
+  price may appear where it explains why teams leave, with its source. `scripts/price-comparison-gate.mjs` enforces
+  this on every built page, Markdown twin and llms.txt line when `pnpm check` runs.
+- While Founding is open it leads, and Team 25 is on sale beside it, on /pricing (the home page names both and links /pricing), for teams of 11 to 25
   agents (`TEAM_25_*` in `src/lib/site.ts`). Business (26 to 100 agents, $499 a month) is sold through a call with the founder in
   both states, never a checkout, with the switch and invoice offers for Team 25 and Business (`SWITCH_*` in `src/lib/site.ts`);
   `/migrate/freshdesk/switch` is the page ads and emails link to, and `scripts/switch-offer-gate.mjs` holds its rules. Solo, Small and Team stay hidden until Founding closes;
-  `scripts/pricing-gate.mjs` enforces this, and fails any page that says Cloud sells one plan, when `pnpm check` runs it. A page that states a Cloud price leads with Founding and gives
-  the monthly plans as the prices after the 10 places, through `src/lib/cloud-price.ts` (`FOUNDING_LEAD`,
-  `foundingFirst`, `OUR_PLAN`/`OUR_PRICE`, the hero action `FOUNDING_ACTION`). `pnpm check:content` fails a page,
+  `scripts/pricing-gate.mjs` enforces this, and fails any page that says Cloud sells one plan, when `pnpm check` runs it. /pricing leads with Founding and gives
+  the monthly plans as the prices after the 10 places; the hero action of other pages is `FOUNDING_ACTION` in
+  `src/lib/cloud-price.ts`, with no price. `pnpm check:content` fails a page,
   Markdown twin or llms file that names a monthly plan price before Founding. Build and check with
   `FOUNDING_STATE_FILE=<file>` to see the closed state.
 - AI prices are in `src/lib/site.ts` too (`AI_RESOLUTION`, `AI_EXTRA`, `PRICE.ai`). `pnpm check:content` fails on the retired "model cost +30%" wording anywhere on the site, llms.txt and JSON-LD included.
@@ -102,7 +107,7 @@ action is not the orange).
   under the hero. Text sits in plain columns under a hairline; code and tables sit on a 1px shadow ring
   (`--ring`). The home page follows the Paper design "L1-b Landing" (page 50 Landing of the app design
   file): one 1200px sheet, rows split by hairlines, product pictures on grey stage rows, headlines in Plex
-  Sans 600 with no label above them (a small sans label only where it adds a fact the headline lacks), the bill by team size as CSS-only radios (`src/lib/team-bill.ts`).
+  Sans 600 with no label above them (a small sans label only where it adds a fact the headline lacks).
 - Scrollbars are styled site-wide (thin, palette grey: `--line-control`, `--line-strong` on hover); never the OS
   default. `pnpm check` fails if `scrollbar-width`/`scrollbar-color` appear outside the Firefox `@supports` block.
 - Type: self-hosted IBM Plex Sans and Mono; IBM Plex Serif 500 for h1 and h2. Sentence case everywhere,
@@ -156,7 +161,7 @@ action is not the orange).
     (`scripts/render-sizes.mjs`, `scripts/render-states.mjs`).
 - Type sizes: marketing pages (home, pricing, compare, migrate) use hero h1 60/60 (30/31.5 on phones, 44/46
   in between), section h2 28/35 (36/42 on the home sheet from 961 px, where 28 px sat too close to the 16 px card titles), h3 16/24, body 16/24, small text 14/20. Docs and other prose pages
-  (`body.page-prose`: no CTA, plans or price chart) use h1 36/45, h2 21.4/30, h3 20/28, h4 18/28,
+  (`body.page-prose`: no CTA or plans) use h1 36/45, h2 21.4/30, h3 20/28, h4 18/28,
   body 15/22.5, code 13. `pnpm check:render` measures buttons, their states and these sizes in Chrome.
 
 ## Retaking the product screenshot

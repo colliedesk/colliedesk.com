@@ -8,7 +8,6 @@ import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.m
 const FOUNDING = 'Founding is $99 every 3 months per workspace for up to 10 agents.';
 const TEAM_25_CARD = '<article class="plan"><h2 class="plan-name">Team 25</h2><p class="plan-price"><strong>$149</strong> <span>a month</span></p></article>';
 const TEAM_25_ROW = '| Team 25 | $149 a month, or $1,490 a year per workspace | Up to 25 agents. |';
-const TEAM_25_HOME = 'Teams of 11 to 25 agents can buy [Team 25 for $149 a month](/pricing).';
 const LADDER = 'Solo $19 a month, Small $39, Team $69, Team 25 $149.';
 
 const pricing = (text, open = true, path = '/pricing') => pricingFindings({ path, text, open });
@@ -78,19 +77,34 @@ test('pricing, founding closed: Team 25 and the hidden plans are all allowed', (
   assert.deepEqual(pricing(`${LADDER}\n| Small | $39 |\n<h2 class="plan-name">Unlimited</h2>`, false), []);
 });
 
-test('home, founding open: Founding with the Team 25 line passes', () => {
-  assert.deepEqual(home(`${FOUNDING} ${TEAM_25_HOME}`), []);
-  assert.deepEqual(home(`${FOUNDING} Teams of 11 to 25 agents can buy <a href="/pricing">Team 25 for $149 a month</a>.`), []);
+// The home page states no price (owner decision 03/12/2026: our price is on /pricing only). While
+// Founding is open it still names Founding and, for teams of 11 to 25 agents, Team 25, and links to /pricing.
+const HOME_FOUNDING = 'Founding: 10 places for teams of 3 to 10 agents, price locked for life.';
+const HOME_TEAM_25 = 'Teams of 11 to 25 agents: Team 25.';
+const HOME_PRICING_LINK = '<a href="/pricing">See pricing</a>';
+const HOME_OK = `${HOME_FOUNDING} ${HOME_TEAM_25} ${HOME_PRICING_LINK}`;
+
+test('home, founding open: Founding, Team 25 and a link to /pricing pass, in HTML and in Markdown', () => {
+  assert.deepEqual(home(HOME_OK), []);
+  assert.deepEqual(home(`${HOME_FOUNDING} ${HOME_TEAM_25} [See pricing](/pricing).`), []);
+  // The Markdown twin writes links to this site with the full origin.
+  assert.deepEqual(home(`${HOME_FOUNDING} ${HOME_TEAM_25} [See pricing](https://colliedesk.com/pricing).`), []);
+});
+
+test('home, founding open: no link to /pricing fails', () => {
+  const findings = home(`${HOME_FOUNDING} ${HOME_TEAM_25}`);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0], /does not link \/pricing/);
 });
 
 test('home, founding open: no Team 25 line fails', () => {
-  const findings = home(FOUNDING);
+  const findings = home(`${HOME_FOUNDING} ${HOME_PRICING_LINK}`);
   assert.equal(findings.length, 1);
-  assert.match(findings[0], /does not show Team 25 at \$149/);
+  assert.match(findings[0], /does not name Team 25/);
 });
 
 test('home, founding open: the rest of the ladder fails', () => {
-  const base = `${FOUNDING} ${TEAM_25_HOME}`;
+  const base = HOME_OK;
   for (const extra of ['Plans from $19 a month', 'Solo is $19', '{"name":"Colliedesk Cloud Team","price":"69"}', '| Small | $39 |']) {
     const findings = home(`${base}\n${extra}`);
     assert.equal(findings.length, 1, extra);

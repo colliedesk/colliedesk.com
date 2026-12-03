@@ -6,7 +6,7 @@ import { ClosingCta, ClosingSections } from './ClosingSections';
 import { Facts, MigrationSection } from './FeatureSections';
 import { HeroCopy } from './HomeHero';
 import { ReconcileProof } from './ReconcileProof';
-import { SellingSections } from './SellingSections';
+import { HelpCenterSection, SellingSections } from './SellingSections';
 import { StatusSection } from './StatusSection';
 
 // One sheet under a hairline, one idea per row (Paper "L1-b Landing"). The hero picture is the inbox
@@ -26,6 +26,7 @@ import { StatusSection } from './StatusSection';
 <p class="sheet-row hero-caption"><span>The Colliedesk inbox: a ticket with its owner, a private note, and a reply your AI agent drafted for a person to send.</span></p>
 <Fragment set:html={html(Facts, {})} />
 <Fragment set:html={html(MigrationSection, {})} />
+<Fragment set:html={html(HelpCenterSection, {})} />
 <Fragment set:html={html(AgentSection, {})} />
 <Fragment set:html={html(SellingSections, {})} />
 <Fragment set:html={html(StatusSection, {})} />

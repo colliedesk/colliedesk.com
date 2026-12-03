@@ -2,8 +2,7 @@
 // new comparison appears here once it is added below (pnpm check fails if one is missing).
 import { techArticle } from '../../lib/schema';
 import type { Page } from '../../lib/page';
-import { BUSINESS, BUSINESS_AGENTS, dollars, SWITCH_HREF } from '../../lib/site';
-import { MAX_AGENTS, oursFor, TEAM_SIZES, teamLabel } from '../../lib/vs-pricing';
+import { valuesMarkdown } from '../../lib/values';
 import freshdeskAlternative from './freshdesk-alternative';
 import freshdeskPricingHistory from './freshdesk-pricing-history';
 import vsChatwoot from './vs-chatwoot';
@@ -18,7 +17,7 @@ import vsHubspotServiceHub from './vs-hubspot-service-hub';
 import vsZammad from './vs-zammad';
 import vsZendesk from './vs-zendesk';
 import vsZohoDesk from './vs-zoho-desk';
-import { AFTER_FOUNDING, FOUNDING_ACTION, FOUNDING_OPEN } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
 
 // Order: the tools most of our buyers leave first, then the open-source helpdesks, then the rest.
 export const COMPARISONS: readonly Page[] = [
@@ -27,21 +26,16 @@ export const COMPARISONS: readonly Page[] = [
 ];
 
 const competitorOf = (p: Page): string => p.h1.replace(/^Colliedesk vs /, '');
-const oursAt = (agents: number): string => `${dollars(oursFor(agents).monthly)} a month (${oursFor(agents).name})`;
 
-const body = `## Colliedesk Cloud by team size${FOUNDING_OPEN ? ', after Founding' : ''}
+// Colliedesk does not compete on price (scripts/price-comparison-gate.mjs): the hub leads with what a
+// team gets, and each comparison says what the other tool does better.
+const body = `## What you get with Colliedesk
 
-${AFTER_FOUNDING}Colliedesk Cloud is one price per workspace, billed monthly. Every feature on every plan; the plans differ only in agents and storage.
-
-| Team | Colliedesk Cloud${FOUNDING_OPEN ? ' after Founding' : ''} |
-|---|---|
-${TEAM_SIZES.map((n) => `| ${teamLabel(n)} | ${oursAt(n)} |`).join('\n')}
-
-Above ${MAX_AGENTS} agents, Business covers ${BUSINESS_AGENTS} agents at ${dollars(BUSINESS.monthly)} a month, sold on a call with the founder, with the [Freshdesk migration done for you](${SWITCH_HREF}). Self-hosting is free with every feature and has no agent limit.
+${valuesMarkdown()}
 
 ## Pick the tool you use today
 
-Each page lists published prices with the date we read them, what the other tool does better, and what Colliedesk cannot do yet.
+Each page says what the other tool does better, what leaving it takes, and what Colliedesk cannot do yet.
 
 | Compare | In short |
 |---|---|
@@ -63,14 +57,15 @@ const page: Page = {
   jsonLd: [],
   path: '/compare',
   section: 'Compare',
+  updated: '2026-12-03',
   name: 'Compare Colliedesk',
   title: 'Compare Colliedesk with Freshdesk, Zendesk and 10 more',
   description:
-    'Every Colliedesk comparison in one place: Freshdesk, Zendesk, Help Scout, Zoho Desk, Front, Zammad and more. Published prices with the date we read them.',
-  summary: 'Hub of every comparison page, with the Colliedesk Cloud price at 1 to 25 agents',
+    'Every Colliedesk comparison in one place: Freshdesk, Zendesk, Help Scout, Zoho Desk, Front, Zammad and more. What each does better, and what leaving it takes.',
+  summary: 'Hub of every comparison page: what Colliedesk gives a team, and one page per helpdesk on what it does better and what leaving it takes',
   eyebrow: 'Compare',
-  h1: 'What your helpdesk costs at 5 agents, next to ours',
-  lede: 'Most helpdesks charge per agent. Colliedesk charges one price for the workspace. Each comparison shows the published prices, with sources, and says where the other tool is the better choice.',
+  h1: 'Colliedesk next to the helpdesk you use today',
+  lede: 'Each comparison says where the other tool is the better choice, what its export leaves behind, and what Colliedesk does for a team that leaves it.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

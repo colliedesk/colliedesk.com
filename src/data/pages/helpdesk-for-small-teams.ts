@@ -1,25 +1,23 @@
-import { AI_RESOLUTION, FOUNDING_HREF, TRIAL_HREF } from '../../lib/site';
+import { FOUNDING_HREF, TRIAL_HREF } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { AGENT_REPLY_FAQ, AI_INCLUDED_FAQ } from './direct-answers';
 import { statusTable } from './collie-status';
-import { FOUNDING_ACTION, FOUNDING_LEAD, FOUNDING_OPEN, foundingFirst } from '../../lib/cloud-price';
-
-// Date the Freshdesk monthly-billing prices on this page were read from freshworks.com.
-const FRESHDESK_READ = '17 October 2026';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
-    q: 'What is the cheapest helpdesk for a team of 3 to 10 agents?',
-    a: `${FOUNDING_LEAD ? `${FOUNDING_LEAD} After the 10 Founding places are taken, it depends` : 'It depends'} on the size. With 3 to 5 agents, plans capped at five cost less: [Zammad Starter](/vs/zammad) and [Zoho Desk Express](/vs/zoho-desk) are €7 per agent per month, €21–35, and Zoho's free plan covers 3 users. Colliedesk Cloud is one flat price per workspace: Small is $39 a month for up to 3 agents and Team $69 for up to 10, so the price does not grow with every hire. Freshdesk Growth is $23 per agent per month billed monthly (read on ${FRESHDESK_READ}): $69 at 3 agents, $230 at 10. Self-hosting Colliedesk is free.`,
+    q: 'What does a helpdesk for 3 to 10 agents need?',
+    a: 'One shared inbox with an owner per conversation, email on your own support address, saved replies, private notes and a help center. Before you move, it also needs your history: every ticket, reply and attachment, counted so you know nothing was lost. Colliedesk does all of these today; read the status table for what is not built yet.',
   },
   {
-    q: 'Is a flat price worse for a one- or two-person team?',
-    a: `Not much. ${foundingFirst('Colliedesk Solo is $19 a month, the same as one agent on Freshdesk Growth billed annually. Colliedesk Small is $39 for up to three, against $38 for two Growth agents billed annually.')} The flat price pays off from three agents ($57 on Growth billed annually against $39), or when you want AI without a per-seat add-on.`,
+    q: 'How is Colliedesk priced?',
+    a: 'One price per workspace, never per agent, with AI reply drafts and triage included. The plans and prices are on [pricing](/pricing). Self-hosting is free.',
   },
   {
-    q: 'What if my team outgrows Cloud Team?',
-    a: `${FOUNDING_OPEN ? 'Founding covers up to 10 agents; a bigger team moves to a Cloud plan. ' : ''}Cloud Team 25 covers up to 25 agents for a flat $149 per workspace per month ($1,490 per year). Above 25 agents, Business covers 26 to 100 agents at $499 a month, sold on a call with the founder. Self-hosting has no agent limit.`,
+    q: 'What if my team grows past 10 agents?',
+    a: 'Team 25 covers up to 25 agents. Business covers 26 to 100 agents and is sold on a call with the founder. Self-hosting has no agent limit. See [pricing](/pricing).',
   },
   {
     q: 'Does Colliedesk import from Freshdesk and Help Scout?',
@@ -33,24 +31,17 @@ const body = `## What a small support team needs
 
 - **One shared inbox** where everyone sees who owns a ticket: assignee, status, priority, tags, private notes.
 - **Email in and out** on your own support address.
-- **A price you can predict** when you hire the next person. Seven helpdesks that do not charge per agent are in [flat pricing compared](/helpdesk-flat-pricing).
+- **A help center that is right**, because AI drafts answer from it.
 - **Your history**, moved in from the old tool without losing replies or attachments.
-- **AI drafts** that do not cost another seat licence.
+- **AI drafts** from your own articles and solved tickets, with their sources shown.
 
-## What it costs as you grow
+Freshdesk charges per agent, and Freddy AI Copilot per agent on top, so the bill grows with every hire. Freshdesk has also raised its prices more than once: see the [Freshdesk pricing history](/freshdesk-pricing-history).
 
-${FOUNDING_LEAD ? `${FOUNDING_LEAD} The table shows the Cloud plans after that.
+## Why small teams pick Colliedesk
 
-` : ''}Prices per month, billed monthly on both sides, read on ${FRESHDESK_READ}.
+${valuesMarkdown()}
 
-| Agents | Freshdesk Growth ($23) | Freshdesk Pro + Freddy AI Copilot ($66 + $35) | Colliedesk Cloud${FOUNDING_OPEN ? ' after Founding' : ''} |
-|---|---|---|---|
-| 2 | $46 | $202 | $39 (Small) |
-| 3 | $69 | $303 | $39 (Small) |
-| 5 | $115 | $505 | $69 (Team) |
-| 10 | $230 | $1,010 | $69 (Team) |
-
-AI reply drafts and triage are included in every plan with a monthly allowance; on your own key your provider bills you and Colliedesk adds no fee. Auto-answer is off until an admin turns it on and sends only where drafts proved right; it is included until billing ships, then ${AI_RESOLUTION} per resolution. Full sources: [Colliedesk vs Freshdesk](/vs/freshdesk).
+Colliedesk is one price per workspace for your whole team. The plans are on [pricing](/pricing).
 
 ## What Colliedesk does today
 
@@ -61,7 +52,7 @@ ${statusTable}
 ## How small teams start
 
 1. **Try it:** [start the 14-day Cloud trial](${TRIAL_HREF}), or self-host free.
-2. **Plan the move before your renewal:** the [founding offer](${FOUNDING_HREF}) is $99 every 3 months per workspace, locked for life, and we [migrate your Freshdesk data for you](/migrate/freshdesk/done-for-you).
+2. **Plan the move before your renewal:** the [founding offer](${FOUNDING_HREF}) locks your price for life, and we [migrate your Freshdesk data for you](/migrate/freshdesk/done-for-you).
 3. **Switch only when the reconcile report matches.**`;
 
 const page: Page = {
@@ -69,13 +60,14 @@ const page: Page = {
   name: 'Helpdesk for small teams',
   path: '/helpdesk-for-small-teams',
   section: 'Product',
-  title: 'Helpdesk for small teams: one flat price for 2 to 10 agents',
+  updated: '2026-12-03',
+  title: 'Helpdesk for small teams of 3 to 10 agents',
   description:
-    `Ten agents cost the same as four: one flat price per workspace (${FOUNDING_OPEN ? 'Founding: $99 every 3 months for up to 10 agents' : '$39 for up to 3 agents, $69 for up to 10'}), AI drafts included.`,
-  summary: 'Small-team helpdesk: price by team size (2, 3, 5, 10 agents) vs Freshdesk, what small teams need, honest status',
+    'A helpdesk for 3 to 10 agents: one shared inbox, a help center your AI can trust, and a Freshdesk move that counts every ticket on both sides.',
+  summary: 'Small-team helpdesk: what a team of 3 to 10 agents needs, why small teams pick Colliedesk, honest status',
   eyebrow: 'For small teams',
-  h1: 'Ten agents cost the same as four.',
-  lede: 'Freshdesk Pro with Freddy AI Copilot costs $303 a month for 3 agents and $1,010 for 10. Colliedesk is one price for up to 10.',
+  h1: 'A helpdesk for teams of 3 to 10 agents.',
+  lede: 'One shared inbox, a help center your AI answers from, and a move from Freshdesk that counts every ticket on both sides.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

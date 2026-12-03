@@ -13,7 +13,9 @@ export const organization = (): JsonLd => ({
 });
 
 // plans: the Cloud plans on sale. While Founding is open that is Team 25 alone (see src/data/pages/pricing.ts).
-export const softwareApplication = ({ plans = CLOUD_PLANS }: { plans?: readonly CloudPlan[] } = {}): JsonLd => ({
+// Only /pricing states our prices (scripts/price-comparison-gate.mjs), so other pages pass no plans and
+// founding: false, which leaves the free self-hosted offer.
+export const softwareApplication = ({ plans = CLOUD_PLANS, founding = true }: { plans?: readonly CloudPlan[]; founding?: boolean } = {}): JsonLd => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: NAME,
@@ -36,11 +38,11 @@ export const softwareApplication = ({ plans = CLOUD_PLANS }: { plans?: readonly 
       description: `${p.name} plan, per workspace per month (${dollars(p.yearly)} per year). ${agentsLabel(p)} and ${p.storage} of attachments, no per-agent fees.`,
       priceSpecification: { '@type': 'UnitPriceSpecification', price: String(p.monthly), priceCurrency: 'USD', unitText: 'workspace per month' },
     })),
-    {
+    ...(founding ? [{
       '@type': 'Offer', name: 'Founding customer', price: '99', priceCurrency: 'USD',
       description: 'Per workspace every 3 months, locked for life, with free Freshdesk migration. Up to 10 agents and 20 GiB of attachments.',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: '99', priceCurrency: 'USD', unitText: 'workspace per 3 months' },
-    },
+    }] : []),
   ],
 });
 

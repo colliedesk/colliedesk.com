@@ -2,30 +2,19 @@
 // The layout and words follow the Paper design "L1-b Landing" (page 50 Landing); facts come from
 // src/lib/site.ts and the product docs, and win where the design disagrees.
 import { foundingState } from '../../lib/founding';
-import { GA_BACKUPS, PRICES_READ, REPO, STATUS_PAGE, SWITCH_HREF, TEAM } from '../../lib/site';
-import { billAt } from '../../lib/team-bill';
+import { GA_BACKUPS, REPO, STATUS_PAGE, SWITCH_HREF } from '../../lib/site';
 import { mcpToolCount } from './repo-docs';
 
-// While Founding is open it leads the plans we sell, so the home page prices Founding; once the
-// places are taken (the site rebuilds on that change) it prices Cloud Team.
+// While Founding is open the home page names it; once the places are taken the site rebuilds. The home
+// page states no price: our price is on /pricing only (scripts/price-comparison-gate.mjs).
 export const FOUNDING_OPEN = foundingState().open;
-export const OURS_NAME = FOUNDING_OPEN ? 'Colliedesk Founding' : 'Colliedesk Cloud Team';
-
-// The hero, the title and the description name what five agents pay Freshdesk in a year, from the
-// cheapest plan (Growth, no AI) to the dearest (Pro + Copilot), against our yearly price.
-const [FIVE_PRO, FIVE_GROWTH, FIVE_OURS] = billAt(5, FOUNDING_OPEN);
-export interface HeroRange { name: string; currency: '$' | '€'; low: number; high: number }
-export const FRESHDESK_RANGE: HeroRange = { name: 'Freshdesk', currency: '$', low: FIVE_GROWTH?.usd ?? 0, high: FIVE_PRO?.usd ?? 0 };
-export const rangeLabel = (r: HeroRange): string =>
-  `${r.currency}${r.low.toLocaleString('en-US')}–${r.high.toLocaleString('en-US')}`;
-export const OURS_YEAR = FIVE_OURS?.usd ?? TEAM.yearly;
 
 export const MIGRATE_REPORT_HREF = '/migrate/freshdesk#5-check-the-reconcile-report';
 
-/** Three facts under the hero: cost, data safety, reliability; each links to its proof. */
+/** Three facts under the hero: data safety, help-center quality, reliability; each links to its proof. */
 export const FACTS: readonly (readonly [fact: string, line: string, link: string, href: string])[] = [
-  [`$${OURS_YEAR} a year`, 'for 3 to 10 agents, not per agent', 'see pricing', '/pricing'],
   ['0 missing', 'records, counted on both sides', 'what it checks', MIGRATE_REPORT_HREF],
+  ['24 hours', 'for a free audit of your help center', 'get yours', '/audit'],
   ['1 restore test a week', 'backups in another EU data centre', 'how we test', GA_BACKUPS],
 ];
 
@@ -80,7 +69,15 @@ export const AGENT_POINTS: readonly (readonly [title: string, text: string])[] =
   ['Some things stay with you', 'Only a person creates tokens. A reply it may not send waits as a draft. Your workspace content never trains AI models.'],
 ];
 
-export const BILL_LEDE = `Pick your team size. Freshdesk list prices per year, billed annually, read on ${PRICES_READ}. Colliedesk is one flat price for the workspace${FOUNDING_OPEN ? ', and Founding is locked for life' : ''}.`;
+// A help center that is right, so AI answers right: shipped in colliedesk (docs/user/knowledge-base.md,
+// Gaps and Out of date articles), and the free audit on /audit.
+export const HELP_CENTER_HEADING = 'A help center that is right, so AI answers right.';
+export const HELP_CENTER_LEDE = 'AI drafts and the help chat answer from your articles. A wrong article becomes a wrong answer, so Colliedesk shows you what to fix.';
+export const HELP_CENTER_POINTS: readonly (readonly [title: string, text: string, link: string, href: string])[] = [
+  ['Gaps', 'Searches that found nothing, "No" votes and chats handed to a person, grouped by the words readers used.', 'How gaps work', '/docs/knowledge-base#gaps'],
+  ['May be out of date', 'When a sent reply contradicts an article, the article is marked so someone checks it.', 'Out of date articles', '/docs/knowledge-base#out-of-date-articles'],
+  ['A free audit before you switch', 'We read your Freshdesk help center and email you its dead links, outdated answers and prices that disagree with your pricing page, within 24 hours.', 'Get the free audit', '/audit'],
+];
 
 /** What a team uses every day, each with a crop of the product (public/daily-*.webp). */
 export const DAILY: readonly (readonly [title: string, text: string, image: string, alt: string])[] = [

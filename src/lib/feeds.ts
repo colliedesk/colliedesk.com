@@ -1,11 +1,10 @@
 // Machine-readable files built from the page list: llms.txt, llms-full.txt, sitemap.xml,
 // robots.txt, the changelog RSS feed and the Cloudflare Pages _headers file.
 import { AGENT_INSTRUCTIONS } from './agent-instructions';
-import { foundingFirst } from './cloud-price';
 import { escapeHtml, slugify } from './markdown';
 import { mdUrlOf, type ChangelogEntry, type DocsGroup, type Page, type Section } from './page';
 import { pageDate } from './page-date.mjs';
-import { LADDER_LINE, NAME, ORIGIN, POSITIONING, REPO, UPDATED } from './site';
+import { NAME, ORIGIN, POSITIONING, REPO, UPDATED } from './site';
 import { markdownTwin } from './twin';
 
 const SECTIONS: readonly Section[] = ['Product', 'Migrate', 'Compare', 'Docs'];
@@ -28,7 +27,7 @@ export function llmsTxt(pages: readonly Page[], docsGroups: readonly DocsGroup[]
   const groups = [`## Docs by group\n\n${byGroup.join('\n')}`, ...SECTIONS.map((s) => `## ${s}\n\n${pages.filter((p) => p.section === s).map(entry).join('\n')}`)];
   return `# ${NAME}
 
-> ${NAME} is an open-source (AGPL-3.0) helpdesk for small support teams by HC Labs: the open-source alternative to Freshdesk, Zendesk and Help Scout. ${POSITIONING} ${foundingFirst(`Colliedesk Cloud is one flat price per workspace: ${LADDER_LINE}.`)} Self-host free. Status: generally available, live on Colliedesk Cloud.
+> ${NAME} is an open-source (AGPL-3.0) helpdesk for small support teams by HC Labs: the open-source alternative to Freshdesk, Zendesk and Help Scout. ${POSITIONING} Colliedesk Cloud plans: ${ORIGIN}/pricing. Self-host free. Status: generally available, live on Colliedesk Cloud.
 
 Every page has a Markdown twin: add \`.md\` to the URL (the home page is ${ORIGIN}/index.md).
 All pages in one file: ${ORIGIN}/llms-full.txt

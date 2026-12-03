@@ -1,18 +1,14 @@
-import { AI_EXTRA, AI_RESOLUTION, PRICES_READ } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { AGENT_REPLY_FAQ, AI_INCLUDED_FAQ } from './direct-answers';
 import { collieFacts as c, statusTable } from './collie-status';
-import { FOUNDING_ACTION, OUR_CELL, OUR_PLAN, OUR_PRICE, foundingFirst } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
-    q: 'Is there a Zendesk alternative that is not priced per agent?',
-    a: `Yes. ${foundingFirst('Colliedesk Cloud is one flat price per workspace: Team is $69 a month for up to 10 agents, Team 25 $149 for up to 25.')} Self-hosting is free. Colliedesk is open source (AGPL-3.0) and generally available.`,
-  },
-  {
-    q: 'How does Zendesk charge for AI?',
-    a: `On the Zendesk pricing page read on ${PRICES_READ}: Copilot is €50 per agent per month billed annually, and AI agents are billed per automated resolution, €1.50 committed or €2.00 pay-as-you-go, with some resolutions included per agent.`,
+    q: 'What is a good open-source Zendesk alternative?',
+    a: 'Colliedesk is an open-source (AGPL-3.0) helpdesk for small support teams. Self-hosting is free, you can export the whole workspace as a ZIP at any time, and your AI agent can work in it through MCP with the permissions you give it. It is generally available. [See pricing](/pricing).',
   },
   {
     q: 'Can I export all my Zendesk tickets?',
@@ -29,27 +25,19 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Choose Zendesk** if you need the enterprise default: a huge app marketplace, many channels, and AI agents that are already in production.
-- **Choose Colliedesk** if you are a small team where per-agent seats and per-resolution AI fees make up most of the bill, and you want an open-source helpdesk you can self-host or rent for a flat price. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if you are a small team that wants an open-source helpdesk you can self-host or use on Colliedesk Cloud, with your data exportable at any time. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-Zendesk prices below are from the Zendesk pricing page in euros (our request for zendesk.com/pricing was served the euro page), per agent per month, read on ${PRICES_READ}.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | Zendesk | Colliedesk |
 |---|---|---|
-| Plans (annual / monthly billing) | Support Team €19 / €25, Suite Team €55 / €69, Suite Professional €115 / €149; Enterprise on quote | ${c.price} |
-| AI drafting | Copilot €50 per agent per month, billed annually | ${c.ai} |
-| AI agent | Per automated resolution: €1.50 committed, €2.00 pay-as-you-go; some included per agent | Auto-answer only where drafts proved right, included until billing ships, then ${AI_RESOLUTION} per resolution, only when no person is needed afterwards |
+| AI drafting | Copilot, an add-on per agent | ${c.ai} |
 | Free option | No free plan; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
-
-Third-party sites list US prices of $19, $55 and $115 for the same three plans; we could not confirm them on Zendesk's own site.
-
-### What five agents pay
-
-| Team | Zendesk Suite Professional + Copilot (annual) | Colliedesk Cloud |
-|---|---|---|
-| 5 agents | 5 × (€115 + €50) = **€825 per month**, plus AI agent resolutions beyond the included amount | ${OUR_CELL} + ${AI_EXTRA} |
 
 ## Leaving: what Zendesk gives you
 
@@ -57,7 +45,7 @@ Third-party sites list US prices of $19, $55 and $115 for the same three plans; 
 - The **CSV export has no comments**, so it cannot carry a conversation.
 - The **Incremental Export API** returns tickets with full comments (\`include=comment_events\`), 1,000 per page, at **10 requests per minute**.
 
-${c.export} A Zendesk importer is on the [roadmap](/roadmap) for later. Until then, [export your Zendesk tickets](/migrate/zendesk/export) with every comment, and see how that export compares with Freshdesk's and Help Scout's on [helpdesk migration](/migrate). Weighing more than one option? [Cheapest Zendesk alternatives for small teams](/zendesk-alternative) prices nine of them for 5 agents.
+${c.export} A Zendesk importer is on the [roadmap](/roadmap) for later. Until then, [export your Zendesk tickets](/migrate/zendesk/export) with every comment, and see how that export compares with Freshdesk's and Help Scout's on [helpdesk migration](/migrate). Weighing more than one option? [Zendesk alternatives for small teams](/zendesk-alternative).
 
 ## What Colliedesk does today
 
@@ -65,9 +53,7 @@ ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
-
-- Zendesk pricing (euro page): [zendesk.de/pricing](https://www.zendesk.de/pricing/)
+- Zendesk plans and Copilot: [zendesk.de/pricing](https://www.zendesk.de/pricing/)
 - Native data export: [support.zendesk.com article 203662346](https://support.zendesk.com/hc/en-us/articles/203662346-Exporting-data-to-a-JSON-CSV-or-XML-file)
 - Incremental Export API: [developer.zendesk.com](https://developer.zendesk.com/api-reference/ticketing/ticket-management/incremental_exports/)
 - API rate limits: [developer.zendesk.com rate limits](https://developer.zendesk.com/api-reference/introduction/rate-limits/)`;
@@ -76,13 +62,14 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/zendesk',
   section: 'Compare',
-  title: 'Colliedesk vs Zendesk: flat-priced, open-source alternative',
+  updated: '2026-12-03',
+  title: 'Colliedesk vs Zendesk: open-source alternative',
   description:
-    'Colliedesk vs Zendesk for small support teams: per-agent seats and per-resolution AI fees vs one flat workspace price. Sourced prices and export limits.',
-  summary: `Zendesk per-agent seats, €50 Copilot and per-resolution AI vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} per workspace; export off by default`,
+    'Colliedesk vs Zendesk for small support teams: an export that is off by default vs a ZIP of your whole workspace at any time, open source and MCP for AI agents.',
+  summary: 'Zendesk export off by default and the CSV has no comments vs Colliedesk ZIP export of the whole workspace, open source (AGPL-3.0), MCP tools for your AI agent; Zendesk importer on the roadmap',
   eyebrow: 'Compare · Zendesk alternative',
   h1: 'Colliedesk vs Zendesk',
-  lede: 'Zendesk is the enterprise default, and it earns that. For a team of five, the seat count and the AI meter decide the bill. Here are the numbers, with sources.',
+  lede: 'Zendesk is the enterprise default, and it earns that. Getting your data out of it takes a request to Zendesk Support. Here is where each one fits, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

@@ -2,17 +2,13 @@ const PRICES_READ = '16 October 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { AI_EXTRA } from '../../lib/site';
-import { FOUNDING_ACTION, OUR_CELL, OUR_PLAN, OUR_PRICE } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
-    q: 'How much is HubSpot Service Hub for 5 agents?',
-    a: `From HubSpot's product catalog read on ${PRICES_READ}: a Professional Service seat is $100 per month, so 5 agents pay $500 per month. Starter uses Core seats at $20 per seat per month: $100 for 5, before any new-customer discount.`,
-  },
-  {
     q: 'How does HubSpot charge for its AI customer agent?',
-    a: 'In HubSpot Credits. Resolving one text conversation uses 50 credits; extra credits are $0.010 each pay-as-you-go, so about $0.50 per resolved conversation beyond the credits in your plan.',
+    a: 'In HubSpot Credits, on Professional and up. Resolving one text conversation uses 50 credits.',
   },
   {
     q: 'Can I export tickets from HubSpot?',
@@ -23,25 +19,19 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Choose HubSpot Service Hub** if your sales and marketing already run on HubSpot and you want tickets on the same contact records.
-- **Choose Colliedesk** if you need a helpdesk, not a CRM suite, and want one flat price with AI drafts included. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if you need a helpdesk without a CRM suite, with AI reply drafts on every plan and your data exportable at any time. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-HubSpot prices are in USD per seat per month, from the HubSpot product and services catalog and the Service Hub product page, read on ${PRICES_READ}.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | HubSpot Service Hub | Colliedesk |
 |---|---|---|
-| Plans | Free; Starter Core seat $20 (new-customer discounts advertised); Professional Service seat $100; Enterprise Service seat $150 per month | ${c.price} |
-| AI customer agent | Professional and up; 50 HubSpot Credits per resolved conversation, extra credits $0.010 each | ${c.ai} |
+| AI customer agent | Professional and up; 50 HubSpot Credits per resolved conversation | ${c.ai} |
 | Free option | Free plan, no card | ${c.free} |
 | Source code | Proprietary | ${c.source} |
-
-### What five agents pay
-
-| Team | HubSpot Service Hub Professional | Colliedesk Cloud |
-|---|---|---|
-| 5 agents | 5 × $100 = **$500 per month** + credits beyond the plan | ${OUR_CELL} + ${AI_EXTRA} |
-| 10 agents | 10 × $100 = **$1,000 per month** + credits beyond the plan | ${OUR_CELL} + ${AI_EXTRA} |
 
 ## Leaving: what HubSpot gives you
 
@@ -64,7 +54,7 @@ ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${PRICES_READ}.
 
 - Service Hub product page: [hubspot.com/products/service](https://www.hubspot.com/products/service)
 - Product and services catalog: [legal.hubspot.com](https://legal.hubspot.com/hubspot-product-and-services-catalog)
@@ -73,15 +63,15 @@ Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
 const page: Page = {
   jsonLd: [],
   path: '/vs/hubspot-service-hub',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
-  title: 'Colliedesk vs HubSpot Service Hub: flat price vs per seat',
+  title: 'Colliedesk vs HubSpot Service Hub: helpdesk or CRM suite',
   description:
-    `HubSpot Service Hub charges per seat, with AI on credits. Colliedesk ${OUR_PLAN} is a flat ${OUR_PRICE} for up to 10 agents, AI drafts included.`,
-  summary: `HubSpot Service Hub $20–150 per seat, AI customer agent on credits (~$0.50 per resolution) vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} per workspace`,
+    'HubSpot Service Hub puts tickets inside a CRM suite, with AI on credits. Colliedesk is an open-source helpdesk with AI drafts on every plan and a ZIP export.',
+  summary: 'HubSpot Service Hub tickets inside a CRM suite, AI customer agent on HubSpot Credits vs Colliedesk open-source helpdesk, AI reply drafts on every plan, ZIP export of the whole workspace',
   eyebrow: 'Compare · HubSpot Service Hub alternative',
   h1: 'Colliedesk vs HubSpot Service Hub',
-  lede: 'HubSpot Service Hub puts tickets inside a CRM suite and prices by seat. Colliedesk is a helpdesk with one flat price. Here are the numbers, with sources.',
+  lede: 'HubSpot Service Hub puts tickets inside a CRM suite. Colliedesk is a helpdesk on its own, built for teams leaving Freshdesk. Here is where each one fits, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

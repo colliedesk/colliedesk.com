@@ -2,46 +2,32 @@ const PRICES_READ = '16 October 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { AI_EXTRA } from '../../lib/site';
-import { FOUNDING_ACTION, FOUNDING_OPEN, OUR_CELL, OUR_PLAN, OUR_PRICE } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
-    q: 'How much is HappyFox for 5 agents?',
-    a: `On the HappyFox pricing page read on ${PRICES_READ}: Basic is $24 per agent per month billed annually ($29 monthly) and caps at 5 agents, so 5 agents pay $120 per month. Team is $49 ($69 monthly): $245 per month for 5 agents.`,
-  },
-  {
     q: 'Is AI included in HappyFox?',
-    a: 'No. HappyFox sells its AI as separate products with their own pricing. Its Autopilot page says "as low as 2¢ per successful action".',
+    a: 'No. HappyFox sells its AI as separate products with their own pricing, Autopilot among them.',
   },
 ];
 
 const body = `## The short answer
 
-- **Choose HappyFox** if you need a mature, established helpdesk today and the per-agent price fits your budget.
-- **Choose Colliedesk** if you have 3 to 10 agents and want one flat price with AI drafts included. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose HappyFox** if you need a mature, established helpdesk today.
+- **Choose Colliedesk** if you have 3 to 10 agents and want AI reply drafts on every plan, an import that proves nothing was lost, and your data in an open database. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-HappyFox prices are per agent per month, read on ${PRICES_READ}. Colliedesk prices the whole workspace${FOUNDING_OPEN ? ', and Founding costs $396 a year for up to 10 agents' : ''}.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | HappyFox | Colliedesk |
 |---|---|---|
-| Plans (billed annually) | Basic $24 (max 5 agents), Team $49, Pro $99 per agent per month; Enterprise Pro on request | ${c.price} |
-| Billed monthly | Basic $29, Team $69, Pro $119 | ${FOUNDING_OPEN ? 'Colliedesk Founding $99 every 3 months for up to 10 agents; after the 10 Founding places, ' : ''}Colliedesk Team $69 per month for up to 10 agents, or $690 per year |
-| AI | Separate products with their own pricing; Autopilot from 2¢ per successful action | ${c.ai} |
+| AI | Separate products with their own pricing, Autopilot among them | ${c.ai} |
 | Free option | 14-day trial, no card | ${c.free} |
 | Source code | Proprietary | ${c.source} |
-
-### What a team pays
-
-| Team | HappyFox (annual) | Colliedesk Cloud |
-|---|---|---|
-| 5 agents | Basic: 5 × $24 = **$120 per month** | ${OUR_CELL} + ${AI_EXTRA} |
-| 6 agents | Team (Basic caps at 5): 6 × $49 = **$294 per month** | ${OUR_CELL} + ${AI_EXTRA} |
-| 10 agents | Team: 10 × $49 = **$490 per month** | ${OUR_CELL} + ${AI_EXTRA} |
-
-AI is extra on HappyFox.
 
 ## What Colliedesk does today
 
@@ -56,23 +42,23 @@ ${statusTable}
 
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${PRICES_READ}.
 
-- HappyFox pricing: [happyfox.com/help-desk-price](https://www.happyfox.com/help-desk-price/)
+- HappyFox plans: [happyfox.com/help-desk-price](https://www.happyfox.com/help-desk-price/)
 - HappyFox Autopilot: [happyfox.com/autopilot](https://www.happyfox.com/autopilot/)`;
 
 const page: Page = {
   jsonLd: [],
   path: '/vs/happyfox',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
-  title: 'Colliedesk vs HappyFox: flat price vs $24–99 per agent',
+  title: 'Colliedesk vs HappyFox: open-source alternative',
   description:
-    `HappyFox costs $24–99 per agent, with AI sold separately. Colliedesk ${OUR_PLAN} is a flat ${OUR_PRICE} for up to 10 agents, AI drafts included.`,
-  summary: `HappyFox $24–99 per agent (Basic capped at 5), AI sold separately vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE} per workspace`,
+    'HappyFox is a mature helpdesk with AI sold as separate products. Colliedesk is open source, with AI reply drafts on every plan and a Freshdesk importer.',
+  summary: 'HappyFox mature helpdesk, AI sold as separate products vs Colliedesk open source (AGPL-3.0), AI reply drafts on every plan, Freshdesk importer with a reconcile report',
   eyebrow: 'Compare · HappyFox alternative',
   h1: 'Colliedesk vs HappyFox',
-  lede: 'HappyFox is a mature helpdesk priced per agent, with AI sold on top. Past five agents its cheapest plan stops. Here are the numbers, with sources.',
+  lede: 'HappyFox is a mature helpdesk, with AI sold as separate products. Colliedesk is younger and open source. Here is where each one fits, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

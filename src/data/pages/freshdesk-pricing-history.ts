@@ -3,7 +3,7 @@
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { TRIAL_HREF } from '../../lib/site';
-import { FOUNDING_ACTION, FOUNDING_LEAD, OUR_PLAN, OUR_PRICE } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
 
 const READ = '23 November 2026';
 
@@ -128,13 +128,13 @@ Each line is stated on, or computed from, the [pricing page](${SRC.pricing}) rea
 
 How we computed it: each cell is the per-agent price times the number of agents. The yearly figure is 12 times the monthly one. Prices come from the [Freshdesk pricing page](${SRC.pricing}) read on ${READ}. Tax, day passes and extra AI Agent sessions are left out.
 
-A per-agent bill grows with every hire. A flat price stays the same as you add agents, up to the plan's limit. Compare seven of them in [helpdesks with flat pricing](/helpdesk-flat-pricing).
+A per-agent bill grows with every hire. A flat price stays the same as you add agents, up to the plan's limit.
 
-## One price for the team instead
+## If the price rise is why you are leaving
 
-Five agents on Freshdesk Pro with Copilot pay $5,040 a year billed annually ([pricing page](${SRC.pricing}), read on ${READ}). ${FOUNDING_LEAD || `Colliedesk ${OUR_PLAN} is ${OUR_PRICE} for up to 10 agents.`} AI reply drafts are included up to a monthly allowance. [Start the 14-day trial, no card](${TRIAL_HREF}).
+Leaving is the hard part, so check what your data needs first. The [Freshdesk import](/migrate/freshdesk) moves tickets, replies, private notes and attachments, and counts each record in Freshdesk and in Colliedesk. Run both helpdesks until your team is sure. [Start the 14-day trial, no card](${TRIAL_HREF}).
 
-Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). The [Freshdesk import](/migrate/freshdesk) moves tickets, replies, private notes and attachments. See what your workspace would pay on [Colliedesk pricing](/pricing). Want a copy of your tickets before the renewal? [Export your tickets from Freshdesk](/migrate/freshdesk/export) compares the CSV export, the account export and the API.
+Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). Want a copy of your tickets before the renewal? [Export your tickets from Freshdesk](/migrate/freshdesk/export) compares the CSV export, the account export and the API.
 
 ## Method
 
@@ -151,7 +151,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Freshdesk pricing',
   path: '/freshdesk-pricing-history',
-  updated: '2026-11-23',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Freshdesk pricing history: $19–$89/agent/mo, billed yearly',
   description:
