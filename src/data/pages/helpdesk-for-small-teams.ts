@@ -33,7 +33,7 @@ const body = `## What a small support team needs
 - **Email in and out** on your own support address.
 - **A help center that is right**, because AI drafts answer from it.
 - **Your history**, moved in from the old tool without losing replies or attachments.
-- **AI drafts** included, not sold as another seat licence.
+- **AI drafts** from your own articles and solved tickets, with their sources shown.
 
 Freshdesk charges per agent, and Freddy AI Copilot per agent on top, so the bill grows with every hire. Freshdesk has also raised its prices more than once: see the [Freshdesk pricing history](/freshdesk-pricing-history).
 
@@ -60,6 +60,7 @@ const page: Page = {
   name: 'Helpdesk for small teams',
   path: '/helpdesk-for-small-teams',
   section: 'Product',
+  updated: '2026-12-03',
   title: 'Helpdesk for small teams of 3 to 10 agents',
   description:
     'A helpdesk for 3 to 10 agents: one shared inbox, a help center your AI can trust, and a Freshdesk move that counts every ticket on both sides.',

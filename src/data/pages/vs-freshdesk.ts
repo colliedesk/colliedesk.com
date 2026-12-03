@@ -5,9 +5,9 @@ import { BUSINESS_AGENTS, CONTACT_EMAIL, SWITCH_OFFER_BLOCK_MD, TEAM_25 } from '
 import { valuesMarkdown } from '../../lib/values';
 import { collieFacts as c, statusTable } from './collie-status';
 
-// Freshdesk list prices, read on this date, appear only where they explain why teams leave (per-agent
-// seats, AI per agent on top). Colliedesk's price is on /pricing only (scripts/price-comparison-gate.mjs).
-const PRICES_READ = '17 October 2026';
+// Freshdesk's per-agent pricing is why teams leave; its amounts and changes, with sources, are on
+// /freshdesk-pricing-history. Colliedesk's price is on /pricing only (scripts/price-comparison-gate.mjs).
+const READ = '17 October 2026';
 
 const forYou = [
   'You pay Freshdesk per agent, then again per agent for AI, and the bill grows with every hire.',
@@ -30,7 +30,7 @@ const faq: Faq[] = [
   },
   {
     q: 'How does Freshdesk charge for agents and AI?',
-    a: `Per agent. At list prices read on ${PRICES_READ}, billed monthly, Freshdesk Pro is $66 per agent per month, and Freddy AI Copilot adds $35 per agent per month. So the bill grows with every hire, and again when you add AI. Freshdesk has raised these prices before: [Freshdesk pricing history](/freshdesk-pricing-history).`,
+    a: 'Per agent, and Freddy AI Copilot per agent on top, on Pro and Enterprise. So the bill grows with every hire, and again when you add AI. Freshdesk has raised these prices before. Every plan, add-on and change since 2021, with sources: [Freshdesk pricing history](/freshdesk-pricing-history).',
   },
   {
     q: 'Is Colliedesk ready to replace Freshdesk today?',
@@ -95,9 +95,9 @@ ${statusTable}
 
 ## Sources
 
-Freshdesk prices read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${READ}.
 
-- Freshdesk pricing: [freshworks.com/freshdesk/pricing](https://www.freshworks.com/freshdesk/pricing/)
+- Freshdesk plans and add-ons: [freshworks.com/freshdesk/pricing](https://www.freshworks.com/freshdesk/pricing/)
 - Ticket export (fields only, archived excluded): [support.freshdesk.com article 225158](https://support.freshdesk.com/support/solutions/articles/225158)
 - API pagination, 30-day default, archived tickets: [developers.freshdesk.com/api](https://developers.freshdesk.com/api/)
 - API rate limits: [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439-what-are-the-rate-limits-for-the-api-calls-to-freshdesk-)`;
@@ -106,6 +106,7 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/freshdesk',
   section: 'Compare',
+  updated: '2026-12-03',
   title: 'Colliedesk vs Freshdesk: leave with every ticket counted',
   description:
     "Freshdesk's CSV export leaves conversations out; Colliedesk imports every ticket and counts both sides. Export limits, AI agents and what is not built yet.",

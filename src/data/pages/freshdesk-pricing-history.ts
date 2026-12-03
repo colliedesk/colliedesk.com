@@ -151,7 +151,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Freshdesk pricing',
   path: '/freshdesk-pricing-history',
-  updated: '2026-11-23',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Freshdesk pricing history: $19–$89/agent/mo, billed yearly',
   description:

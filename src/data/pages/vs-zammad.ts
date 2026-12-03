@@ -72,7 +72,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/zammad',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs Zammad: two open-source helpdesks',
   description:

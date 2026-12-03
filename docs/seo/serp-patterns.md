@@ -52,7 +52,7 @@ Sections that recur in the top 3:
 
 1. What makes a good alternative: the criteria, before the list.
 2. The list grouped by use case (enterprise, lean team, open source), not one flat ranking.
-3. One comparison table: price, hosting, import.
+3. One comparison table: hosting, import. Competitor prices may stand with their sources; ours never sits beside them (see the README).
 4. A migration checklist.
 5. FAQ about switching.
 
@@ -88,7 +88,7 @@ Sections that recur in the top 3:
 4. Hidden costs: minimum seats, annual lock-in, add-ons needed for common features.
 5. What a team of N agents pays (desk365: "What a 12-agent support team pays").
 6. Monthly vs annual billing.
-7. Comparison with the publisher's own product.
+7. Comparison with the publisher's own product. Not on colliedesk.com: we do not compete on price, so the page links Colliedesk's import and help-center value instead.
 
 Titles: `Freshdesk Pricing 2026: <angle>`, 47–60 characters.
 

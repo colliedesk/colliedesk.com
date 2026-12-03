@@ -13,8 +13,8 @@ export interface Value {
 
 export const VALUES: readonly Value[] = [
   {
-    title: 'Leave Freshdesk with nothing lost',
-    text: 'The importer brings every ticket, reply, note and attachment, then counts each record in Freshdesk and in Colliedesk. Every attachment is checked with SHA-256. Help-center articles on your own domain keep their old links with a 301. Run both helpdesks until your team is sure. On Founding, Team 25 and Business we run the migration for you.',
+    title: 'Leave your old helpdesk with nothing lost',
+    text: 'The Freshdesk and Help Scout importers bring every ticket, reply, note and attachment, then count each record on both sides in a reconcile report. Every attachment is checked with SHA-256. From Freshdesk, help-center articles on your own domain keep their old links with a 301. Run both helpdesks until your team is sure. On Founding, Team 25 and Business we run the Freshdesk migration for you.',
     link: 'How the migration works',
     href: '/migrate/freshdesk',
   },

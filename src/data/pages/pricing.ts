@@ -236,6 +236,7 @@ const page: Page = {
   name: 'Pricing',
   path: '/pricing',
   section: 'Product',
+  updated: '2026-12-03',
   title: shown.title,
   description: shown.description,
   summary: shown.summary,

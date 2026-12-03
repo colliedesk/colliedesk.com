@@ -67,7 +67,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/groove',
-  updated: '2026-11-17',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs Groove (now Helply): open-source alternative',
   description:

@@ -111,7 +111,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/freescout',
-  updated: '2026-11-25',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'FreeScout import: LDAP users, CSV customers, paid tickets',
   description:

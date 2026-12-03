@@ -62,6 +62,7 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/zendesk',
   section: 'Compare',
+  updated: '2026-12-03',
   title: 'Colliedesk vs Zendesk: open-source alternative',
   description:
     'Colliedesk vs Zendesk for small support teams: an export that is off by default vs a ZIP of your whole workspace at any time, open source and MCP for AI agents.',

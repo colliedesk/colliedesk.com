@@ -107,6 +107,7 @@ const page: Page = {
   name: 'Colliedesk overview',
   path: '/',
   section: 'Product',
+  updated: '2026-12-03',
   title: 'Colliedesk: leave Freshdesk with every ticket, counted',
   description:
     'Open-source helpdesk for teams leaving Freshdesk: every ticket, reply and attachment moves, counted on both sides. A help center your AI can answer from.',

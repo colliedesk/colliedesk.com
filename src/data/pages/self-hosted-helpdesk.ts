@@ -81,6 +81,7 @@ const page: Page = {
   name: 'Self-hosted helpdesk',
   path: '/self-hosted-helpdesk',
   section: 'Product',
+  updated: '2026-12-03',
   title: 'Self-hosted helpdesk: open source, every feature free',
   description:
     'Run Colliedesk, an AGPL-3.0 open-source helpdesk, on your own server: Docker and PostgreSQL, one install command, every feature free, and what you take on.',

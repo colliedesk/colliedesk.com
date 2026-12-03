@@ -46,6 +46,9 @@ increase, wants hosted and does not need PSA/RMM.
   migration step, a measured result).
 - Never invent numbers, customers, quotes or results. Unknown stays unknown.
 - Prices, positioning and the founding offer are owner decisions: use `src/lib/site.ts`, never change them.
+- Colliedesk does not compete on price. Our price is stated on `/pricing` only; no page compares it with a
+  competitor's or says Colliedesk is cheaper, costs less or saves money. Lead with what a team gets
+  (`src/lib/values.ts`). `pnpm check` fails a page that breaks this (`scripts/price-comparison-gate.mjs`).
 - Brand: **Colliedesk** (one capital). `scripts/brand-name-check.sh` fails other spellings.
 
 ## Mechanism

@@ -57,6 +57,7 @@ const page: Page = {
   jsonLd: [],
   path: '/compare',
   section: 'Compare',
+  updated: '2026-12-03',
   name: 'Compare Colliedesk',
   title: 'Compare Colliedesk with Freshdesk, Zendesk and 10 more',
   description:

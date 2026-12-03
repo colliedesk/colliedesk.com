@@ -54,7 +54,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/gorgias',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs Gorgias: store helpdesk or email helpdesk',
   description:

@@ -72,7 +72,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/chatwoot',
-  updated: '2026-11-23',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs Chatwoot: email helpdesk vs omnichannel inbox',
   description:

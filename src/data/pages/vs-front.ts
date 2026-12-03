@@ -64,7 +64,7 @@ ${statusTable}
 const page: Page = {
   jsonLd: [],
   path: '/vs/front',
-  updated: '2026-10-15',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs Front: open-source alternative',
   description:

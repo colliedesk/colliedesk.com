@@ -63,7 +63,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/hubspot-service-hub',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs HubSpot Service Hub: helpdesk or CRM suite',
   description:

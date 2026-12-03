@@ -33,7 +33,7 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 // Colliedesk's side of a comparison table. No price: our price is stated on /pricing only
 // (scripts/price-comparison-gate.mjs).
 export const collieFacts: Readonly<Record<'ai' | 'free' | 'source' | 'export', string>> = {
-  ai: 'Reply drafts and triage, off until an admin turns them on, included in every plan with a monthly allowance; your own key works too. Auto-answer, off until an admin turns it on, sends replies by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong.',
+  ai: 'Reply drafts and triage from your own articles and solved tickets, with their sources shown, off until an admin turns them on. Auto-answer, off until an admin turns it on, sends replies by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong.',
   free: 'Self-host free, every feature. Cloud: 14-day free trial, no card.',
   source: 'Open source, AGPL-3.0. Self-host or use Cloud.',
   export: 'Your data lives in PostgreSQL. Export the whole workspace as a ZIP at any time; self-hosted, you can also take a database dump.',

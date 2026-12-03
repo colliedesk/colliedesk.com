@@ -50,7 +50,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/happyfox',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
   title: 'Colliedesk vs HappyFox: open-source alternative',
   description:

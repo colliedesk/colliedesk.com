@@ -62,6 +62,7 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/help-scout',
   section: 'Compare',
+  updated: '2026-12-03',
   title: 'Colliedesk vs Help Scout: open-source alternative',
   description:
     'Colliedesk vs Help Scout: what Help Scout lets you export, how the Help Scout importer counts every record, and what your AI agent can do in Colliedesk.',
