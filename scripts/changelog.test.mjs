@@ -69,6 +69,23 @@ test('/changelog lists every entry newest first, each linking to its own page', 
   assert.match(html, /<time date[tT]ime="\d{4}-\d{2}-\d{2}">[A-Z][a-z]{2} \d{1,2}, \d{4}<\/time>/, 'dates read like "Dec 2, 2026"');
 });
 
+// Like claude.com/changelog: a vertical timeline with one dot per entry, the date beside the first entry
+// of each day, the title and the filter in a column of their own.
+test('/changelog is a timeline: one dot per entry, the date once per day', opts, () => {
+  const html = read('changelog.html');
+  const entries = productEntries();
+  const timeline = html.match(/<ol class="changelog-timeline">[\s\S]*?<\/ol>/)?.[0] ?? '';
+  assert.ok(timeline, 'no <ol class="changelog-timeline">');
+  assert.equal(timeline.match(/class="changelog-dot"/g)?.length, entries.length, 'one dot per entry');
+  const days = [...new Set(entries.map((e) => e.date))];
+  const dates = [...timeline.matchAll(/<time date[tT]ime="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
+  assert.deepEqual(dates, days, 'each day named once, beside its first entry, newest first');
+  for (const e of entries) assert.ok(timeline.includes(`data-date="${e.date}"`), `${e.slug}: carries its date for the filter`);
+  const side = html.match(/<aside class="changelog-side">[\s\S]*?<\/aside>/)?.[0] ?? '';
+  assert.match(side, /<h1>Changelog<\/h1>/, 'the title sits in the side column');
+  assert.match(side, /class="changelog-filter"/, 'the filter sits in the side column');
+});
+
 test('each entry has a page with its title, summary, areas and earlier updates', opts, () => {
   const [first, second] = productEntries();
   const html = read(`changelog/${first.slug}.html`);

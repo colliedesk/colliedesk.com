@@ -2,8 +2,8 @@
 // Main content of a standard page: hero (with the Founding card beside it on /pricing), optional block
 // (pricing plans), then the prose, with the docs navigation
 // beside it on docs pages. Docs pages also get the folded docs menu for narrow screens above the hero and
-// the search dialog. /changelog shows its list of entries, and an entry page its area and guides
-// beside the body with the entries before it.
+// the search dialog. /changelog has its own layout (title and filter beside a timeline of entries), and an entry page shows
+// its area and guides beside the body with the entries before it.
 import { createElement } from 'react';
 import type { Page } from '../lib/page';
 import { html } from '../lib/render-react';
@@ -23,24 +23,28 @@ const { page } = Astro.props;
 const auditAside = page.pre === 'audit-form' ? createElement(AuditForm) : undefined;
 ---
 {page.docsNav && page.docsPlace && <Fragment set:html={html(DocsMenu, { groups: page.docsNav, current: page.path, label: page.docsPlace.label })} />}
-{page.pre === 'pricing-plans' ? <Fragment set:html={html(PricingHero, { page })} /> : <Fragment set:html={html(Hero, { page, aside: auditAside })} />}
-{page.pre === 'pricing-plans' && <Fragment set:html={html(PricingPlans, {})} />}
-{page.pre === 'switch-plans' && <Fragment set:html={html(SwitchPlans, {})} />}
-<div class="wrap page-body">
-  {page.docsNav ? (
-    <div class="docs-layout"><Fragment set:html={html(DocsSidebar, { groups: page.docsNav, current: page.path })} /><Prose page={page} /></div>
-  ) : page.changelog ? (
-    <Fragment set:html={html(ChangelogList, { items: page.changelog })} />
-  ) : page.changelogEntry ? (
-    <div class="changelog-entry-layout">
-      <Fragment set:html={html(ChangelogMeta, { item: page.changelogEntry.item })} />
-      <div>
-        {page.body && <Prose page={page} />}
-        <Fragment set:html={html(EarlierUpdates, { items: page.changelogEntry.earlier })} />
-      </div>
+{page.changelog ? (
+  <Fragment set:html={html(ChangelogList, { items: page.changelog, h1: page.h1, lede: page.lede ?? '' })} />
+) : (
+  <>
+    {page.pre === 'pricing-plans' ? <Fragment set:html={html(PricingHero, { page })} /> : <Fragment set:html={html(Hero, { page, aside: auditAside })} />}
+    {page.pre === 'pricing-plans' && <Fragment set:html={html(PricingPlans, {})} />}
+    {page.pre === 'switch-plans' && <Fragment set:html={html(SwitchPlans, {})} />}
+    <div class="wrap page-body">
+      {page.docsNav ? (
+        <div class="docs-layout"><Fragment set:html={html(DocsSidebar, { groups: page.docsNav, current: page.path })} /><Prose page={page} /></div>
+      ) : page.changelogEntry ? (
+        <div class="changelog-entry-layout">
+          <Fragment set:html={html(ChangelogMeta, { item: page.changelogEntry.item })} />
+          <div>
+            {page.body && <Prose page={page} />}
+            <Fragment set:html={html(EarlierUpdates, { items: page.changelogEntry.earlier })} />
+          </div>
+        </div>
+      ) : (
+        <Prose page={page} />
+      )}
     </div>
-  ) : (
-    <Prose page={page} />
-  )}
-</div>
+  </>
+)}
 {page.docsNav && <Fragment set:html={html(DocsSearchDialog, {})} />}
