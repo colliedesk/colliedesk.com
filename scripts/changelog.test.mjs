@@ -69,28 +69,40 @@ test('/changelog lists every entry newest first, each linking to its own page', 
   assert.match(html, /<time date[tT]ime="\d{4}-\d{2}-\d{2}">[A-Z][a-z]{2} \d{1,2}, \d{4}<\/time>/, 'dates read like "Dec 2, 2026"');
 });
 
-// Like claude.com/changelog: a vertical timeline with one dot per entry, the date beside the first entry
-// of each day, the title and the filter in a column of their own.
-test('/changelog is a timeline: one dot per entry, the date once per day', opts, () => {
+// Like claude.com/changelog: the entries grouped by day on a vertical timeline. Each day has one dot and
+// its date (they stick under the header while the day scrolls by), and only the newest day's dot is ink.
+// The title and the filter sit in a column of their own.
+const feedOf = (html) => html.slice(html.indexOf('<div class="changelog-feed">'), html.indexOf('class="changelog-empty"'));
+const daysOf = (feed) => [...feed.matchAll(/<section class="changelog-day( is-latest)?" data-date="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/section>/g)]
+  .map((m) => ({ latest: Boolean(m[1]), date: m[2], html: m[3] }));
+
+test('/changelog is a timeline of days: one dated dot per day, its entries under it', opts, () => {
   const html = read('changelog.html');
   const entries = productEntries();
-  const timeline = html.match(/<ol class="changelog-timeline">[\s\S]*?<\/ol>/)?.[0] ?? '';
-  assert.ok(timeline, 'no <ol class="changelog-timeline">');
-  assert.equal(timeline.match(/class="changelog-dot"/g)?.length, entries.length, 'one dot per entry');
-  const days = [...new Set(entries.map((e) => e.date))];
-  const dates = [...timeline.matchAll(/<time date[tT]ime="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
-  assert.deepEqual(dates, days, 'each day named once, beside its first entry, newest first');
-  for (const e of entries) assert.ok(timeline.includes(`data-date="${e.date}"`), `${e.slug}: carries its date for the filter`);
+  const feed = feedOf(html);
+  assert.ok(feed.length > 0, 'no <div class="changelog-feed">');
+  const days = daysOf(feed);
+  assert.deepEqual(days.map((d) => d.date), [...new Set(entries.map((e) => e.date))], 'one section per day, newest first');
+  assert.deepEqual(days.map((d) => d.latest), days.map((_, i) => i === 0), 'only the newest day is marked latest');
+  for (const day of days) {
+    assert.equal(day.html.match(/<time date[tT]ime="(\d{4}-\d{2}-\d{2})"/g)?.length, 1, `${day.date}: the date is named once`);
+    assert.match(day.html, /<p class="changelog-when"><i aria-hidden="true"><\/i><time/, `${day.date}: the dot sits before the date`);
+    const slugs = [...day.html.matchAll(/<li class="changelog-entry" data-areas="[a-z -]+" data-date="([\d-]+)">[\s\S]*?href="\/changelog\/([a-z0-9-]+)"/g)];
+    assert.deepEqual(slugs.map((m) => m[2]), entries.filter((e) => e.date === day.date).map((e) => e.slug), `${day.date}: its entries, in order`);
+    for (const m of slugs) assert.equal(m[1], day.date, `${m[2]}: carries its day for the filter`);
+  }
   const side = html.match(/<aside class="changelog-side">[\s\S]*?<\/aside>/)?.[0] ?? '';
   assert.match(side, /<h1>Changelog<\/h1>/, 'the title sits in the side column');
-  assert.match(side, /class="changelog-filter"/, 'the filter sits in the side column');
+  assert.match(side, /<details class="changelog-filter"[^>]*><summary>Area/, 'the area filter folds like the filter groups on claude.com');
 });
 
 test('each entry has a page with its title, summary, areas and earlier updates', opts, () => {
   const [first, second] = productEntries();
   const html = read(`changelog/${first.slug}.html`);
   assert.ok(html.includes(`>${first.title.replace(/&/g, '&amp;')}</h1>`), 'h1 is the entry title');
+  assert.match(html, new RegExp(`<p class="changelog-kicker">[\\s\\S]*?<time date[tT]ime="${first.date}"`), 'the date sits above the title');
   assert.match(html, /<h2[^>]*>Earlier updates/);
+  assert.ok(daysOf(html).length > 0, 'earlier updates sit on the same day timeline');
   assert.ok(html.includes(`href="/changelog/${second.slug}"`), 'earlier updates link the next entry');
   assert.ok(html.includes('href="/changelog"'), 'a way back to all updates');
   assert.ok(existsSync(new URL(`changelog/${first.slug}.md`, site)), 'Markdown twin');
