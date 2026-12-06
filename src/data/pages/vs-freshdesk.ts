@@ -73,7 +73,7 @@ Freshdesk has had more than a decade to grow. If you need a row marked "Freshdes
 |---|---|---|
 | Customer ratings after resolve (CSAT) | **Freshdesk**: yes | Shipped: one click by email, per agent in Reports |
 | Automations and macros | **Freshdesk**: yes | Rules on arrival and after a wait (assign, tag, priority, status); macros not built yet |
-| Reports and dashboards | **Freshdesk**: custom reports and dashboards | Results only: your last 30 or 7 days next to Freshdesk |
+| Reports and dashboards | **Freshdesk**: custom reports and dashboards | Team report for any period up to a year: created and resolved, first response and resolution time (median and p90) per agent and per tag, with CSV; Results puts your last 30 or 7 days next to Freshdesk. No custom dashboards |
 | SLA and business hours | Yes | Yes: response targets by priority, in business hours |
 | Channels beyond email (chat, phone, social) | **Freshdesk**: yes | Email and live chat on your website today |
 | App marketplace | **Freshdesk**: yes | No |
