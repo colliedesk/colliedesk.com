@@ -82,7 +82,7 @@ ${AGENT_POINTS.map(([t, v]) => `- **${t}.** ${v}`).join('\n')}
 
 ## What your team uses every day already works.
 
-HC Labs answers its own customers in it. Not built yet: time-based automations and macros. Freshdesk still does more there: read [Colliedesk vs Freshdesk](/vs/freshdesk) before you decide.
+HC Labs answers its own customers in it. Not built yet: macros. Freshdesk still does more there: read [Colliedesk vs Freshdesk](/vs/freshdesk) before you decide.
 
 ${DAILY.map(([t, v]) => `- **${t}.** ${v}`).join('\n')}
 

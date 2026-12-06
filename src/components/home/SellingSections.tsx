@@ -28,7 +28,7 @@ function Daily() {
       <SectionIntro
         id="daily"
         title="What your team uses every day already works."
-        lede={<>HC Labs answers its own customers in it. Not built yet: time-based automations and macros. Freshdesk still does more there: <a href="/vs/freshdesk">read Colliedesk vs Freshdesk before you decide <span aria-hidden="true">→</span></a></>}
+        lede={<>HC Labs answers its own customers in it. Not built yet: macros. Freshdesk still does more there: <a href="/vs/freshdesk">read Colliedesk vs Freshdesk before you decide <span aria-hidden="true">→</span></a></>}
       />
       <ul className="sheet-row cells cells-grid daily">
         {DAILY.map(([title, text, image, alt]) => (
