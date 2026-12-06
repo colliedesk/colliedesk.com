@@ -29,7 +29,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can we keep Freshdesk running while we try Colliedesk?',
-    a: 'Yes, and we recommend it. The import only reads your Freshdesk account, so your team keeps answering in Freshdesk while you import the history, try Colliedesk on real tickets and run the import again to catch up. Forward your support mail to Colliedesk last, when your team is sure. See [switch gradually](#switch-gradually).',
+    a: 'Yes, and we recommend it. The import only reads your Freshdesk account, so your team keeps answering in Freshdesk while you import the history, try Colliedesk on real tickets while it keeps itself in sync with Freshdesk. Forward your support mail to Colliedesk last, then select **I have switched**. See [switch gradually](#switch-gradually).',
   },
   {
     q: 'When should I close my Freshdesk account?',
@@ -95,7 +95,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Turn on the help center and point your help center domain at Colliedesk, so old article links redirect.
 2. Forward your support address to Colliedesk last ([Connect email](/docs/email-channel)).
-3. Run a final catch-up import. On the command line, \`--since\` shortens the ticket part; the whole knowledge base is read on every run.
+3. Select **I have switched** in Settings → Data: a last catch-up and a full reconcile run, then the sync stops and the Freshdesk key is deleted ([I have switched](/docs/import-freshdesk#i-have-switched)). On the command line, run a final catch-up import instead; \`--since\` shortens the ticket part, and the whole knowledge base is read on every run.
 
 **After**
 
@@ -112,10 +112,10 @@ We recommend you do not switch in one day. Keep Freshdesk as your live inbox and
 1. **Keep answering customers in Freshdesk.** The import reads your Freshdesk account through its API and does not change it.
 2. **Import your history.** In the app, the tickets updated in the last 90 days come first, so your team can look around while older and archived tickets follow. On Colliedesk Cloud, the first import during the trial extends the trial to 30 days.
 3. **Try Colliedesk on your real tickets:** search, tags, saved replies, teammates and the knowledge base.
-4. **Run the import again to catch up** as often as you like. It brings over tickets that changed in Freshdesk since the last run, and it never copies an imported ticket twice.
-5. **Switch when your team is sure**, for example before your Freshdesk renewal: forward your support address to Colliedesk ([Connect email](/docs/email-channel)), run one last catch-up import (from the command line, \`--since\` makes it shorter), and close Freshdesk only after the last reconcile report matches.
+4. **Stay in sync.** With **Keep Colliedesk in sync** (on by default in the app), Colliedesk brings over what changed in Freshdesk every 5 minutes, or at once with **Sync now**, and it never copies a ticket twice. Replies to these customers stay in Freshdesk until you switch; notes and AI drafts work in Colliedesk ([Keep in sync until you switch](/docs/import-freshdesk#keep-in-sync-until-you-switch)).
+5. **Switch when your team is sure**, for example before your Freshdesk renewal: forward your support address to Colliedesk ([Connect email](/docs/email-channel)), then select **I have switched**: a last catch-up and reconcile run, the sync stops and the Freshdesk key is deleted. Close Freshdesk only after the last reconcile report matches.
 
-Move the mail forwarding last. If Freshdesk and Colliedesk both receive the same email, it can show twice after a catch-up import, because the importer matches tickets by their Freshdesk id. Keeping Colliedesk in step with Freshdesk automatically until you switch is on the [roadmap](/roadmap).
+Forward the mail before you select **I have switched**, so no email reaches Freshdesk after the last catch-up. If Freshdesk and Colliedesk both receive the same email, it can show twice, because the importer matches tickets by their Freshdesk id.
 
 ## 1. Know what you are moving
 

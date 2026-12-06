@@ -38,7 +38,7 @@ export const REPORT_NOT_IMPORTED = 'Not imported, listed by Freshdesk id: 3 cust
 export const STEPS: readonly (readonly [title: string, text: string])[] = [
   ['We import it for you', 'You send an API key. The page estimates the time first: 10,000 tickets on Freshdesk Growth take about 5 to 9 hours, and the newest tickets arrive within the first minute.'],
   ['Run both', 'One queue answers in Colliedesk. Freshdesk keeps the rest until your team is sure.'],
-  ['Catch up', 'Run the import again before you switch. It never copies a ticket twice.'],
+  ['Stay in sync', 'Colliedesk follows Freshdesk every 5 minutes until you switch. It never copies a ticket twice.'],
   ['Move mail and help center', 'Point your support address and help-center domain here. Published articles keep their old links with a 301.'],
 ];
 export const DONE_FOR_YOU = 'The migration is free and done by us, on Founding, Team 25 and Business.';
