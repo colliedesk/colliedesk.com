@@ -92,7 +92,7 @@ These cost no licence fee on your own server. See [Colliedesk open source](/open
 
 ## Hosted, for small teams
 
-- **Colliedesk Cloud.** One price per workspace for up to 10 agents; the plans are on [pricing](/pricing). AI reply drafts are in every plan, with a monthly allowance. It has email, a live chat widget into the same inbox, and customer ratings after resolve (CSAT) today. Rules on arrival assign, tag and set priority or status; time-based automations and macros are not built yet.
+- **Colliedesk Cloud.** One price per workspace for up to 10 agents; the plans are on [pricing](/pricing). AI reply drafts are in every plan, with a monthly allowance. It has email, a live chat widget into the same inbox, and customer ratings after resolve (CSAT) today. Rules on arrival and rules after a wait assign, tag and set priority or status; macros are not built yet.
 - **Zoho Desk.** Express is $7 per user a month billed yearly, or $9 monthly, for up to 5 users ([Express](${SRC.zohoExpress})). The Free edition has 3 users. Zoho offers to guide your move from another helpdesk for free ([pricing](${SRC.zoho})).
 - **Freshdesk.** Growth is $19 per agent a month billed yearly, with 500 free AI agent sessions once per account, then $49 per 100 ([pricing](${SRC.freshdesk})). Its migration guide points to automated services such as Help Desk Migration ([migration guide](${SRC.freshdeskImport})). Leaving Freshdesk instead? Read [Freshdesk alternatives](/freshdesk-alternative).
 
