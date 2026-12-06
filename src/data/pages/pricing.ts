@@ -24,7 +24,7 @@ export const PER_WORKSPACE_FAQ: Faq = {
 
 const SWITCH_FAQ: Faq = {
   q: 'Do we have to leave Freshdesk in one day?',
-  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Run the import again to catch up; it never copies an imported ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and run one last catch-up. Founding customers get the migration done for them and pay after their first real ticket. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
+  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Colliedesk keeps itself in sync with Freshdesk every 5 minutes and never copies a ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and select I have switched. Founding customers get the migration done for them and pay after their first real ticket. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
 };
 
 // Business replaced the Unlimited plan; it is sold through a call, not a checkout.
