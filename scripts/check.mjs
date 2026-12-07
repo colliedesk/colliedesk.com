@@ -384,7 +384,9 @@ if (!read('docs/knowledge-base.md').includes('`![name](/api/v1/kb/images/…)`')
     const html = readFileSync(file, 'utf8');
     const loads = html.includes('<script src="/docs-copy.js" defer></script>');
     if (!docsTwins.has(mdUrl)) {
-      if (html.includes('data-docs-copy') || html.includes('docs-copy.js')) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
+      // The home page loads docs-copy.js for one thing only: Copy beside the sentence that connects an agent.
+      const homeCopiesMcp = urlPath === '/' && !html.includes('data-docs-copy=');
+      if (!homeCopiesMcp && (html.includes('data-docs-copy') || html.includes('docs-copy.js'))) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
       continue;
     }
     const buttons = html.match(/<button\b[^>]*\sdata-docs-copy=""[^>]*>/g) ?? [];
@@ -768,6 +770,7 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
 // and link the MCP and roles guides rendered from the product docs. Agent requests were removed, so
 // neither may promise an approval queue.
 {
+  const MCP_SENTENCE = 'Add https://app.colliedesk.com/mcp as an MCP server';
   const section = read('index.html').match(/<section[^>]*aria-labelledby="agents"[\s\S]*?<\/section>/)?.[0] ?? '';
   const homeMd = read('index.md');
   // The heading's tool count must match the tools table of the MCP guide rendered at /docs/mcp
@@ -784,7 +787,16 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
     for (const stale of ['href="/docs/agent-requests"', 'approves or rejects', 'wait for your yes']) {
       if (section.includes(stale)) fail(`/: AI agent section still promises agent requests ("${stale}")`);
     }
+    // One copied sentence connects an agent: it adds the server and the person signs in with OAuth. The
+    // agent-token command belongs to /docs/mcp (CI and scripts), not to the home page.
+    if (!section.includes(MCP_SENTENCE)) fail(`/: AI agent section lacks the sentence "${MCP_SENTENCE}"`);
+    if (!section.includes('data-docs-copy-mcp')) fail('/: AI agent section lacks the Copy button for the sentence');
+    for (const stale of ['Authorization: Bearer', 'COLLIEDESK_TOKEN', 'claude mcp add']) {
+      if (section.includes(stale)) fail(`/: AI agent section still shows the token command ("${stale}")`);
+    }
   }
+  if (!homeMd.includes(MCP_SENTENCE)) fail(`/index.md: twin lacks the sentence "${MCP_SENTENCE}"`);
+  if (!llms.includes('no token needed')) fail('llms.txt: agent instructions do not say an agent connects with OAuth, no token needed');
   if (!homeMd.includes(`## ${heading}`)) fail('/index.md: twin lacks the AI agent section');
   if (!homeMd.includes('/docs/mcp)') || !homeMd.includes('/docs/roles-and-permissions)')) fail('/index.md: twin lacks the MCP guide or the roles and permissions link');
   if (homeMd.includes('/docs/agent-requests)')) fail('/index.md: twin still links agent requests');

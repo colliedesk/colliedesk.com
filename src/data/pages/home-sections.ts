@@ -52,7 +52,9 @@ export const MCP_URL = 'https://app.colliedesk.com/mcp';
 export const CLAUDE_DIRECTORY_URL = 'https://claude.ai/directory/connectors/colliedesk';
 /** Only a person creates tokens and lets an AI app in (docs/user/mcp.md); every other action has a tool. */
 export const AGENT_HEADING = `${mcpToolCount()} MCP tools: your AI agent can do what you do in Colliedesk, except create tokens or approve AI apps`;
-export const AGENT_LEDE = 'Give Claude Code, Codex or Cursor one URL and an agent token. It does what you allow, never more than you can.';
+export const AGENT_LEDE = 'Paste one sentence into Claude Code, Codex or Cursor. It signs in as you and does what you allow, never more than you can.';
+/** What a visitor pastes into their agent: the agent adds the server, the person signs in once (OAuth). */
+export const MCP_SENTENCE = `Add ${MCP_URL} as an MCP server`;
 /** The terminal: [tool call, its result]; the last line is the outcome. */
 export const AGENT_PROMPT = 'Triage open refund questions, draft replies, fix the refund article';
 export const AGENT_CALLS: readonly string[] = [
