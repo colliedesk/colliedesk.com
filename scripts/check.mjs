@@ -738,13 +738,18 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   const h1 = home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
   // The home page speaks to one buyer: a team of 3 to 10 agents paying for Freshdesk.
   if (/Zendesk|Help Scout/.test(h1)) fail('/: h1 must speak about Freshdesk only, the one tool our buyer pays for');
-  if (!/Leave Freshdesk/.test(h1) || !/Keep every ticket/.test(h1) || !/count them/.test(h1)) fail('/: h1 must say you leave Freshdesk, keep every ticket and that we count them');
+  // Owner 2026-12-07 (Hormozi review): sell the good outcome, guarantee around the bad one. The h1 says you
+  // switch and pay only once it works; the lede keeps the count and says when the first payment is.
+  if (!/Switch from Freshdesk/.test(h1) || !/Pay only once it works/.test(h1)) fail('/: h1 must say you switch from Freshdesk and pay only once it works');
   if (/h1-rotate/.test(h1)) fail('/: h1 is one static sentence, no rotating words');
   const lede = home.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
   if (!/\bhelpdesk\b/.test(lede)) fail('/: hero lede must name the category: a helpdesk');
-  if (!lede.includes('proves nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  if (!lede.includes('prove nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  if (!lede.includes('first real ticket') || !lede.includes('not per agent')) fail('/: hero lede must say you pay after your first real ticket, one price not per agent');
+  const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? '';
+  if ((actions.match(/<a /g) ?? []).length > 2) fail('/: hero offers two actions only: the trial and the switch call');
   const note = home.match(/<p class="hero-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
-  for (const claim of ['href="/pricing"', '14-day free trial, no card', 'money-back guarantee']) {
+  for (const claim of ['href="/pricing"', 'One count off and you keep Freshdesk', '14-day free trial, no card', 'money-back guarantee']) {
     if (!note.includes(claim)) fail(`/: hero note lacks "${claim}"`);
   }
   if (foundingOpen && !/locked for life/i.test(home.match(/<section[^>]*id="founding"[\s\S]*?<\/section>/)?.[0] ?? '')) fail('/: the founding offer must say its price is locked for life');

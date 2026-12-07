@@ -1,5 +1,4 @@
 import { BUSINESS_AGENTS, CONTACT_EMAIL, GA_DOC, MONEY_BACK, POSITIONING, REPO, STATUS_PAGE, SWITCH_CALL_HREF, TAGLINE, TEAM_25, TEAM_25_AGENTS, TRIAL_HREF } from '../../lib/site';
-import { FOUNDING_ACTION } from '../../lib/cloud-price';
 import { faqPage, organization, softwareApplication } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { faqMarkdown } from '../../lib/twin';
@@ -10,15 +9,16 @@ import {
   RELIABILITY_LEDE, REPORT_NOT_IMPORTED, REPORT_ROWS, STEPS, STILL_COMING,
 } from './home-sections';
 
-// Headline: the promise our buyer needs before leaving Freshdesk (every ticket comes along, and we count
-// it). The lede opens with what Freshdesk's own export loses, then names the category (a helpdesk) and
-// the proof (the reconcile report). The home page states no price; the note under the actions links /pricing.
+// Headline (owner 2026-12-07, Hormozi review): sell the good outcome, switching, and guarantee around the
+// bad one, paying before it works. The lede names the category (a helpdesk), the proof (the reconcile
+// report) and when the first payment is. The home page states no price; the note under the actions links
+// /pricing with the risk reversal.
 export const HOME_EYEBROW = 'Helpdesk for teams leaving Freshdesk · Generally available since 5 November 2026 · Open source';
-export const HOME_H1_LINES = ['Leave Freshdesk.', 'Keep every ticket.', 'We count them to prove it.'] as const;
+export const HOME_H1_LINES = ['Switch from Freshdesk.', 'Pay only once it works.'] as const;
 export const HOME_H1 = HOME_H1_LINES.join(' ');
 export const HOME_LEDE =
-  "Freshdesk's CSV export leaves the conversations out. Colliedesk is a helpdesk that brings every ticket, reply and attachment, then counts each record on both sides in a report that proves nothing was lost. One count off and you keep Freshdesk.";
-export const HOME_RISK_LINE = `14-day free trial, no card · ${MONEY_BACK}`;
+  'Colliedesk is the helpdesk that brings every Freshdesk ticket, reply and attachment, and counts each one on both sides to prove nothing was lost. You pay when your team answers its first real ticket here. One price for the whole team, not per agent.';
+export const HOME_RISK_LINE = `One count off and you keep Freshdesk · 14-day free trial, no card · ${MONEY_BACK}`;
 /** The Founding offer on the home page, HTML and twin: what the team gets, no price (that is on /pricing). */
 export const FOUNDING_HEADING = 'Founding: your price, locked for life.';
 export const CLOSING_HEADING = 'Bring your tickets. We count every one.';
@@ -47,7 +47,7 @@ const md = `${TAGLINE} ${POSITIONING}
 
 ${HOME_EYEBROW}.
 
-${HOME_H1} ${HOME_LEDE} [Start the free trial](${TRIAL_HREF})${FOUNDING_OPEN ? `, or take the [${FOUNDING_ACTION.label}](${FOUNDING_ACTION.href})` : ''}. [See pricing](/pricing). ${HOME_RISK_LINE}.
+${HOME_H1} ${HOME_LEDE} [Start the free trial](${TRIAL_HREF}), or with 11 to 100 agents [book a 30-minute call: we move your Freshdesk for you, free](${SWITCH_CALL_HREF}). [See pricing](/pricing). ${HOME_RISK_LINE}.
 
 ${FACTS.map(([fact, line, link, href]) => `- **${fact}** ${line} ([${link}](${href}))`).join('\n')}
 
