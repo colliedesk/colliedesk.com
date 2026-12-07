@@ -46,7 +46,7 @@ const canonical = `${ORIGIN}${page.path}`;
 {page.path === '/audit' && <script is:inline src="/audit.js" defer></script>}
 {(page.path === '/changelog' || page.path.startsWith('/changelog/')) && <script is:inline src="/changelog-filter.js" defer></script>}
 {page.section === 'Docs' && <link rel="stylesheet" href="/docs.css">}
-{page.section === 'Docs' && <script is:inline src="/docs-copy.js" defer></script>}
+{(page.section === 'Docs' || page.path === '/') && <script is:inline src="/docs-copy.js" defer></script>}
 {page.section === 'Docs' && <script is:inline src="/docs-search.js" defer></script>}
 {page.section === 'Docs' && <script is:inline src="/docs-feedback.js" defer></script>}
 <meta name="theme-color" content="#ffffff">

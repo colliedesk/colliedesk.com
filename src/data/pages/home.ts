@@ -6,7 +6,7 @@ import { faqMarkdown } from '../../lib/twin';
 import { statusTable } from './collie-status';
 import {
   AGENT_CALLS, AGENT_HEADING, AGENT_LEDE, AGENT_OUTCOME, AGENT_POINTS, DAILY, DONE_FOR_YOU, FACTS, FOUNDING_OPEN,
-  CLAUDE_DIRECTORY_URL, GUARANTEES, HELP_CENTER_HEADING, HELP_CENTER_LEDE, HELP_CENTER_POINTS, issueHref, MCP_URL, MIGRATE_LEDE, NOT_MOVED,
+  CLAUDE_DIRECTORY_URL, GUARANTEES, HELP_CENTER_HEADING, HELP_CENTER_LEDE, HELP_CENTER_POINTS, issueHref, MCP_SENTENCE, MIGRATE_LEDE, NOT_MOVED,
   RELIABILITY_LEDE, REPORT_NOT_IMPORTED, REPORT_ROWS, STEPS, STILL_COMING,
 } from './home-sections';
 
@@ -73,7 +73,7 @@ ${HELP_CENTER_POINTS.map(([t, v, link, href]) => `- **${t}.** ${v} [${link}](${h
 
 ## ${AGENT_HEADING}
 
-${AGENT_LEDE} MCP endpoint on Colliedesk Cloud: \`${MCP_URL}\`, with the agent token as a bearer token. In Claude, connect from the [Claude directory](${CLAUDE_DIRECTORY_URL}) without a token. [Connect an AI agent](/docs/mcp); [five helpdesk MCP servers compared](/helpdesk-mcp-server); who can do what: [Roles and permissions](/docs/roles-and-permissions). An example session with a token that may not send:
+${AGENT_LEDE} Paste this into your agent: \`${MCP_SENTENCE}\`. It opens a Colliedesk sign-in and you choose the workspace; no token. For CI and scripts, use an agent token as a bearer token. In Claude, connect from the [Claude directory](${CLAUDE_DIRECTORY_URL}). [Connect an AI agent](/docs/mcp); [five helpdesk MCP servers compared](/helpdesk-mcp-server); who can do what: [Roles and permissions](/docs/roles-and-permissions). An example session with a token that may not send:
 
 ${AGENT_CALLS.map((c) => `- \`${c}\``).join('\n')}
 - ${AGENT_OUTCOME}

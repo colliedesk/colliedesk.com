@@ -469,6 +469,14 @@ p.switch-offer-print { padding-left: 0; }
 .command-title { font-size: 13px; font-weight: 500; line-height: 20px; color: var(--text-3); }
 .command-card { margin: 0; padding: var(--space-4); overflow-x: auto; background: var(--surface-0); border: 1px solid var(--line); border-radius: var(--radius-lg); font: 13px/22px var(--font-mono); color: var(--text-1); }
 .command-card code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
+/* The one sentence that connects an agent, with Copy beside it. Copy shows only with scripting (docs-copy.js wires it). */
+.command-sentence { display: flex; align-items: stretch; gap: var(--space-2); min-width: 0; }
+.command-sentence .command-card { flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.command-copy { display: none; align-items: center; justify-content: center; min-width: var(--touch); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); color: var(--text-1); font: 500 13px/20px var(--font-sans); cursor: pointer; }
+.command-copy:hover { background: var(--surface-0); }
+@media (scripting: enabled) { .command-copy { display: inline-flex; } }
+.command-copy[hidden] { display: none; }
+.command-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
 .command-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
 
 /* Every day: six cells, three a row, each with a crop of the product */
