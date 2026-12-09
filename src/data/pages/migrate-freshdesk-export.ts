@@ -21,7 +21,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I export Freshdesk tickets on the free plan?',
-    a: 'The ticket list export needs an Admin or Supervisor role whose export permission is on. For the API, Freshdesk\'s rate-limit table lists Growth, Pro and Enterprise, not Free. Check your plan and role in Freshdesk, and finish the export before the plan or account ends.',
+    a: 'The ticket list export needs an Admin or Supervisor role whose export permission is on. For the API, Freshdesk\'s rate-limit table gives the Free plan 0 calls a minute, so the script needs Growth or higher (or a trial, at 50 calls a minute). Check your plan and role in Freshdesk, and finish the export before the plan or account ends.',
   },
 ];
 
@@ -249,13 +249,14 @@ All read 30 November 2026.
 - Account export with ticket content: [support.freshdesk.com article 237405](https://support.freshdesk.com/support/solutions/articles/237405-how-can-i-export-tickets-including-the-content-of-the-ticket-)
 - Export time and deletion after cancelling: [support.freshdesk.com article 225486](https://support.freshdesk.com/support/solutions/articles/225486-how-do-i-delete-or-cancel-my-account-)
 - Ticket archiving and the Archive view: [support.freshdesk.com article 212901](https://support.freshdesk.com/support/solutions/articles/212901-ticket-archiving)
+- API rate limits by plan (Free 0, Growth 100, Pro 400, Enterprise 700 calls a minute; trials 50; per-minute limits rolling out in batches): [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439), read 9 December 2026
 - API: authentication, rate limits, pagination, List All Tickets, View a Ticket, Filter Tickets, conversations and archived tickets: [developers.freshdesk.com/api](https://developers.freshdesk.com/api/)`;
 
 const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Freshdesk',
   path: '/migrate/freshdesk/export',
-  updated: '2026-11-30',
+  updated: '2026-12-09',
   section: 'Migrate',
   title: 'Export Freshdesk tickets with every reply: a 107-line script',
   description:
