@@ -21,7 +21,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I export Freshdesk tickets on the free plan?',
-    a: 'The ticket list export needs an Admin or Supervisor role whose export permission is on. For the API, Freshdesk\'s rate-limit table gives the Free plan 0 calls a minute, so the script needs Growth or higher (or a trial, at 50 calls a minute). Check your plan and role in Freshdesk, and finish the export before the plan or account ends.',
+    a: 'The ticket list export needs an Admin or Supervisor role whose export permission is on. For the API, Freshdesk\'s rate-limit table gives the Free plan 0 calls a minute, so the script cannot run on Free. A trial gets 50 calls a minute. Check your plan and role in Freshdesk, and finish the export before the plan or account ends.',
   },
 ];
 
