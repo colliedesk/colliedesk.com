@@ -341,8 +341,8 @@ if (foundingOpen) {
   for (const name of ['migrate/freshdesk/done-for-you.html', 'migrate/freshdesk/done-for-you.md']) {
     for (const finding of doneForYouFindings({ path: `/${name}`, text: read(name) })) fail(finding);
   }
-  // /docs, /changelog and llms-full.txt come from the product repository.
-  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/]docs[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
+  // /docs, /changelog (and each entry under it) and llms-full.txt come from the product repository.
+  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/](docs|changelog)[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
   for (const file of files.filter(ownCopy)) {
     const text = readFileSync(file, 'utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g, (m) => (m.includes('ld+json') ? m : ''));
     for (const finding of retiredClaimFindings({ path: file.slice(outDir.length - 1), text })) fail(finding);
@@ -384,7 +384,9 @@ if (!read('docs/knowledge-base.md').includes('`![name](/api/v1/kb/images/…)`')
     const html = readFileSync(file, 'utf8');
     const loads = html.includes('<script src="/docs-copy.js" defer></script>');
     if (!docsTwins.has(mdUrl)) {
-      if (html.includes('data-docs-copy') || html.includes('docs-copy.js')) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
+      // The home page loads docs-copy.js for one thing only: Copy beside the sentence that connects an agent.
+      const homeCopiesMcp = urlPath === '/' && !html.includes('data-docs-copy=');
+      if (!homeCopiesMcp && (html.includes('data-docs-copy') || html.includes('docs-copy.js'))) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
       continue;
     }
     const buttons = html.match(/<button\b[^>]*\sdata-docs-copy=""[^>]*>/g) ?? [];
@@ -670,7 +672,7 @@ const TEAM_25_TRIAL_URL = `${TRIAL_URL}&amp;plan=team25`;
 // changelog is history: the 0.0.x notes correctly say Cc was not in that release.
 {
   const notYet = /not there yet|not built yet/i;
-  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog\.(html|md)$/.test(f))) {
+  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog(\.(html|md)$|[\\/])/.test(f))) {
     const text = readFileSync(file, 'utf8').replace(/<\/(tr|p|li)>/g, '\n');
     for (const part of text.split(/[.!?]\s|\n/)) {
       if (/\bCc\b/.test(part) && notYet.test(part)) fail(`${file.slice(outDir.length - 1)}: lists Cc as not shipped: "${part.trim().slice(0, 90)}"`);
@@ -688,7 +690,7 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
 
 // Marketing pages say "generally available", never a version number ("0.0.x", "0.1.0"). Versions belong
 // to the changelog, the roadmap and the docs, which come from the product repo; JSON-LD is not shown.
-for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/]docs[\\/]|[\\/]docs\.html$/.test(f))) {
+for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/](docs|changelog)[\\/]|[\\/]docs\.html$/.test(f))) {
   const shown = readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   const m = shown.match(/\b0\.\d+\.(?:x|\d+)\b/);
   if (m) fail(`${file.slice(outDir.length - 1)}: shows version "${m[0]}"; say generally available instead`);
@@ -736,13 +738,18 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   const h1 = home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
   // The home page speaks to one buyer: a team of 3 to 10 agents paying for Freshdesk.
   if (/Zendesk|Help Scout/.test(h1)) fail('/: h1 must speak about Freshdesk only, the one tool our buyer pays for');
-  if (!/Leave Freshdesk/.test(h1) || !/Keep every ticket/.test(h1) || !/count them/.test(h1)) fail('/: h1 must say you leave Freshdesk, keep every ticket and that we count them');
+  // Owner 2026-12-07 (Hormozi review): sell the good outcome, guarantee around the bad one. The h1 says you
+  // switch and pay only once it works; the lede keeps the count and says when the first payment is.
+  if (!/Switch from Freshdesk/.test(h1) || !/Pay only once it works/.test(h1)) fail('/: h1 must say you switch from Freshdesk and pay only once it works');
   if (/h1-rotate/.test(h1)) fail('/: h1 is one static sentence, no rotating words');
   const lede = home.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
   if (!/\bhelpdesk\b/.test(lede)) fail('/: hero lede must name the category: a helpdesk');
-  if (!lede.includes('proves nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  if (!lede.includes('prove nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  if (!lede.includes('first real ticket') || !lede.includes('not per agent')) fail('/: hero lede must say you pay after your first real ticket, one price not per agent');
+  const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? '';
+  if ((actions.match(/<a /g) ?? []).length > 2) fail('/: hero offers two actions only: the trial and the switch call');
   const note = home.match(/<p class="hero-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
-  for (const claim of ['href="/pricing"', '14-day free trial, no card', 'money-back guarantee']) {
+  for (const claim of ['href="/pricing"', 'One count off and you keep Freshdesk', '14-day free trial, no card', 'money-back guarantee']) {
     if (!note.includes(claim)) fail(`/: hero note lacks "${claim}"`);
   }
   if (foundingOpen && !/locked for life/i.test(home.match(/<section[^>]*id="founding"[\s\S]*?<\/section>/)?.[0] ?? '')) fail('/: the founding offer must say its price is locked for life');
@@ -768,6 +775,7 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
 // and link the MCP and roles guides rendered from the product docs. Agent requests were removed, so
 // neither may promise an approval queue.
 {
+  const MCP_SENTENCE = 'Add https://app.colliedesk.com/mcp as an MCP server';
   const section = read('index.html').match(/<section[^>]*aria-labelledby="agents"[\s\S]*?<\/section>/)?.[0] ?? '';
   const homeMd = read('index.md');
   // The heading's tool count must match the tools table of the MCP guide rendered at /docs/mcp
@@ -784,7 +792,16 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
     for (const stale of ['href="/docs/agent-requests"', 'approves or rejects', 'wait for your yes']) {
       if (section.includes(stale)) fail(`/: AI agent section still promises agent requests ("${stale}")`);
     }
+    // One copied sentence connects an agent: it adds the server and the person signs in with OAuth. The
+    // agent-token command belongs to /docs/mcp (CI and scripts), not to the home page.
+    if (!section.includes(MCP_SENTENCE)) fail(`/: AI agent section lacks the sentence "${MCP_SENTENCE}"`);
+    if (!section.includes('data-docs-copy-mcp')) fail('/: AI agent section lacks the Copy button for the sentence');
+    for (const stale of ['Authorization: Bearer', 'COLLIEDESK_TOKEN', 'claude mcp add']) {
+      if (section.includes(stale)) fail(`/: AI agent section still shows the token command ("${stale}")`);
+    }
   }
+  if (!homeMd.includes(MCP_SENTENCE)) fail(`/index.md: twin lacks the sentence "${MCP_SENTENCE}"`);
+  if (!llms.includes('no token needed')) fail('llms.txt: agent instructions do not say an agent connects with OAuth, no token needed');
   if (!homeMd.includes(`## ${heading}`)) fail('/index.md: twin lacks the AI agent section');
   if (!homeMd.includes('/docs/mcp)') || !homeMd.includes('/docs/roles-and-permissions)')) fail('/index.md: twin lacks the MCP guide or the roles and permissions link');
   if (homeMd.includes('/docs/agent-requests)')) fail('/index.md: twin still links agent requests');

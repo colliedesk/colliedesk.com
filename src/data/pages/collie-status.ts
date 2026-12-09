@@ -11,6 +11,7 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 | Shared inbox: replies, Cc, private notes, status, priority, assignee, tags, search, bulk actions | **Shipped** |
 | Email channel (inbound and outbound, threading), replies sent through your connected Gmail | **Shipped** |
 | Freshdesk and Help Scout importers with reconcile report, Freshdesk import inside the app | **Shipped** |
+| Keep Colliedesk in sync with Freshdesk until you switch, then I have switched with a final reconcile | **Shipped** |
 | Knowledge base and public help center | **Shipped** |
 | New conversation from the inbox, contact history | **Shipped** |
 | Saved replies, attachments, live updates, browser notifications, see who else has a conversation open | **Shipped** |
@@ -26,7 +27,8 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 | Results: your last 30 or 7 days in Freshdesk next to Colliedesk, every number linked to its conversations | **Shipped** |
 | Customer ratings after resolve (CSAT) | **Shipped** |
 | Rules on arrival (assign, tag, priority, status) | **Shipped** |
-| Time-based automations and macros | **Not built yet** |
+| Rules after a wait (act on a conversation that waited too long) | **Shipped** |
+| Macros | **Not built yet** |
 | Live chat widget into the same inbox | **Shipped** |
 | Zendesk importer | **Not built yet** |`;
 

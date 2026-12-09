@@ -49,7 +49,7 @@ export const CODE_LINES_MAX = 12;
 const INTERNAL_LINK_RE = /\]\((?:https:\/\/colliedesk\.com)?(\/[^)\s#]*)(?:#[^)\s]*)?\)/g;
 
 // Docs, legal pages and release notes are not marketing copy.
-const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog$/, /^\/privacy$/, /^\/terms$/];
+const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog(\/|$)/, /^\/privacy$/, /^\/terms$/];
 
 // Pages that miss a rule today, by rule. Fix the page, then delete its line; never add one.
 // The finding text each debt rule waives, so the gate can tell when a listed page passes.
@@ -180,7 +180,10 @@ const BETA_RE = /\bbeta\b/i;
 const ALPHA_RE = /\balpha\b/i;
 const URL_RE = /\]\([^)\s]*\)|https?:\/\/[^\s)"'<>]+/g;
 const PRODUCT_DOCS = [/^\/docs(\/|$)/, /^\/roadmap$/];
-const CHANGELOG = /^\/changelog$/;
+const CHANGELOG = /^\/changelog(\/|$)/;
+
+/** llms.txt without its changelog lines, for the alpha check: dated entries may name the alpha releases. */
+export const llmsCopy = (text) => text.split('\n').filter((line) => !/\]\(https:\/\/colliedesk\.com\/changelog\//.test(line)).join('\n');
 
 /** One finding per line of text that matches `re` outside a URL, quoting where it appears. */
 const wordFindings = (re, message) => (path, text) =>
@@ -315,7 +318,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } else if (/llms(-full)?\.txt$/.test(file)) {
       const text = readFileSync(file, 'utf8');
       const name = `/${relative(outDir, file)}`;
-      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, text)]) sitewide.add(f);
+      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, llmsCopy(text))]) sitewide.add(f);
       for (const f of oldAiPriceFindings(name, text)) sitewide.add(f);
       // llms.txt: one line per page; llms-full.txt: one section per page, split by "---".
       const units = file.endsWith('/llms.txt') ? text.split('\n') : text.split(/\n---\n/);

@@ -72,7 +72,7 @@ These cost no licence fee on your own server. See [Colliedesk open source](/open
 
 ## Lean teams of 3 to 10 agents
 
-- **Colliedesk Cloud.** One price per workspace for up to 10 agents; the plans are on [pricing](/pricing). AI reply drafts are in every plan, with a monthly allowance. Rules on arrival assign, tag and set priority or status; time-based automations are not built yet. Live chat on your website lands in the same inbox. The first import during the trial extends the trial to 30 days.
+- **Colliedesk Cloud.** One price per workspace for up to 10 agents; the plans are on [pricing](/pricing). AI reply drafts are in every plan, with a monthly allowance. Rules on arrival and rules after a wait assign, tag and set priority or status. Live chat on your website lands in the same inbox. The first import during the trial extends the trial to 30 days.
 - **Zoho Desk.** A free edition for 3 users. Express is $7 per user a month billed annually, or $9 monthly, for up to 5 users ([Express](${SRC.zohoExpress})); Standard is $14, or $20 monthly ([pricing](${SRC.zoho})). Zoho offers to move you from another helpdesk for free, with its experts guiding the data migration.
 - **Help Scout.** A free plan for up to 5 users and 1 inbox, without AI. Its pricing page lists a contact limit of 25 a month on the plan card and 100 a month in the comparison table. Standard is $25 per user a month billed annually, or $30 monthly. AI answers cost $0.75 per resolution ([pricing](${SRC.helpScout})). Import runs through Import2 on paid plans. It brings tickets with customer profiles and tags, but not users, knowledge base articles, saved replies or custom fields ([import guide](${SRC.helpScoutImport})).
 - **Helply (formerly Groove).** One price per plan, by agent count, billed annually: $99 a month for up to 2 agents, $199 for up to 5, $499 for 10. Monthly billing costs more; paying yearly saves 15% ([pricing](${SRC.helply})). Its Freshdesk migration moves supported ticket, knowledge and customer data ([migration](${SRC.helplyImport})).
@@ -116,7 +116,7 @@ The full steps for Colliedesk are in [migrate from Freshdesk](/migrate/freshdesk
 
 ## Where Colliedesk fits
 
-Colliedesk is for **support teams of 3 to 10 agents leaving Freshdesk**, mostly on email, who want one price for the team and their data in an open database. Today it has the email channel, Cc on replies, AI reply drafts and the Freshdesk importer. If you need time-based automations or macros this week, pick another helpdesk above. If your renewal is months away, [we migrate you for free](/migrate/freshdesk/done-for-you) on the Founding plan.
+Colliedesk is for **support teams of 3 to 10 agents leaving Freshdesk**, mostly on email, who want one price for the team and their data in an open database. Today it has the email channel, Cc on replies, AI reply drafts and the Freshdesk importer. If you need macros this week, pick another helpdesk above. If your renewal is months away, [we migrate you for free](/migrate/freshdesk/done-for-you) on the Founding plan.
 
 ## Why teams pick Colliedesk
 

@@ -43,7 +43,7 @@ Zammad is ahead here, and we say so.
 | Status | Released, self-serve wizard or console | Shipped, generally available |
 | Imports | Groups, organizations, users, tickets | Tickets (archived ones included), replies, notes, attachments, tags, contacts, companies, time entries |
 | Into an existing instance | No: "Migrations are only possible on new instances" | Into one workspace |
-| Catch-up after the first run | No: "Differential migrations are not supported" | Yes, \`--since\` |
+| Catch-up after the first run | No: "Differential migrations are not supported" | Yes: automatic sync until you switch, and \`--since\` |
 | Proof that nothing was lost | Not described | Reconcile report: counts per record type and a SHA-256 checksum per attachment |
 | Done for you | Paid migration workshop, price on request | [Free for founding customers](/migrate/freshdesk/done-for-you) |
 
