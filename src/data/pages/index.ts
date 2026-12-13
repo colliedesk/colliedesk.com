@@ -1,5 +1,6 @@
 // Every page of the site, in llms.txt and sitemap order.
 import type { Page } from '../../lib/page';
+import about from './about';
 import audit from './audit';
 import { changelogPages } from './changelog';
 import compare from './compare';
@@ -45,7 +46,7 @@ export function allPages(): readonly Page[] {
     home, pricing, migrate, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, mcpServerTooManyTools, audit,
     compare, vsFreshdesk, vsZendesk, vsHelpScout, vsFront, vsZammad, vsChatwoot, vsFreescout,
     vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, zendeskAlternative, freshdeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), ...changelogPages(),
-    privacy, terms, ...docsPages(),
+    about, privacy, terms, ...docsPages(),
   ];
   return cache;
 }
