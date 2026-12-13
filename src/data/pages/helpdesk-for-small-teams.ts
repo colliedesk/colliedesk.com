@@ -60,6 +60,7 @@ const page: Page = {
   name: 'Helpdesk for small teams',
   path: '/helpdesk-for-small-teams',
   section: 'Product',
+  byline: true,
   updated: '2026-12-03',
   title: 'Helpdesk for small teams of 3 to 10 agents',
   description:

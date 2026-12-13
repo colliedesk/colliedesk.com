@@ -81,6 +81,7 @@ const page: Page = {
   name: 'Self-hosted helpdesk',
   path: '/self-hosted-helpdesk',
   section: 'Product',
+  byline: true,
   updated: '2026-12-03',
   title: 'Self-hosted helpdesk: open source, every feature free',
   description:

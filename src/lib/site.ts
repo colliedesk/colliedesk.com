@@ -43,6 +43,10 @@ export const TEAM_25_TRIAL_HREF = `${TRIAL_HREF}&plan=team25`;
 // signup lands there as a conversation tagged web-form.
 export const UPDATES_FORM_URL = 'https://app.colliedesk.com/api/v1/public/forms/hclabs';
 export const CONTACT_EMAIL = 'support@colliedesk.com';
+// The person named as author of the guides (comparison and migration pages), with the name and role on his
+// public booking page, https://cal.com/chinh, which the switch call already links. The author page is
+// FOUNDER.path; schema.ts and the byline under each guide's title read these fields.
+export const FOUNDER = { name: 'Chính Hoàng', role: 'founder of HC Labs', path: '/about', booking: 'https://cal.com/chinh' } as const;
 // Colliedesk is generally available since release 1.0.0. What that promises is written in the product
 // repository; the public status page is the only source for uptime. The written commitment (99.9% a
 // month, service credits, support response times) is in /terms#availability.

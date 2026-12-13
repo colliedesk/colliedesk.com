@@ -92,6 +92,7 @@ const page: Page = {
   name: 'Open source, license and self-hosting',
   path: '/open-source',
   section: 'Product',
+  byline: true,
   title: 'Open source helpdesk software: AGPL-3.0, free to self-host',
   description:
     'Colliedesk is an AGPL-3.0 open source helpdesk and ticketing system by HC Labs. Self-hosting is free with every feature. What we sell, the license and the CLA.',

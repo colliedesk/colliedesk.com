@@ -94,6 +94,8 @@ export interface Page {
   changelogEntry?: { item: ChangelogItem; earlier: readonly ChangelogItem[] };
   /** Repository file the page is rendered from. */
   sourceUrl?: string;
+  /** Name the founder as author under the title and in the TechArticle; defaults to on for Compare and Migrate pages. */
+  byline?: boolean;
 }
 
 /** A changelog entry as the site shows it: guides resolved to site links, body links rewritten. */
@@ -103,6 +105,10 @@ export interface ChangelogItem extends Omit<ChangelogEntry, 'docs'> {
 
 /** The fields the HTML document head needs. */
 export type PageHead = Pick<Page, 'path' | 'title' | 'description' | 'jsonLd'> & Partial<Pick<Page, 'updated' | 'bodyClass' | 'section' | 'sourceUrl' | 'view' | 'cta' | 'pre'>>;
+
+/** Guides (Compare and Migrate pages, and pages that opt in) carry the founder's byline; a page can opt out. */
+export const hasByline = (page: { section?: Section | undefined; byline?: boolean | undefined }): boolean =>
+  page.byline ?? (page.section === 'Compare' || page.section === 'Migrate');
 
 /** Pages that only explain (docs, legal, changelog, 404) take the docs type sizes; pages that sell take the marketing ones. */
 export const isProsePage = (page: PageHead): boolean => !page.view && !page.cta && !page.pre;

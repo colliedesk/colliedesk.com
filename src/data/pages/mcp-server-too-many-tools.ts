@@ -154,6 +154,7 @@ const page: Page = {
   path: '/mcp-server-too-many-tools',
   updated: '2026-12-04',
   section: 'Product',
+  byline: true,
   title: 'MCP server with too many tools: how we cut 315 to 55',
   description:
     'Our MCP server listed 315 tools. Toolsets cut the default to 55, and a 25-task Sonnet eval with every tool loaded fell from $2.96 to $1.39. Steps and data.',
