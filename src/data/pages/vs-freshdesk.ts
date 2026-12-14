@@ -47,7 +47,7 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Choose Freshdesk** if you need phone support today (Freshdesk Omni with its voice add-on), custom dashboards (Pro and Enterprise), or apps from the Freshworks Marketplace. It is a mature product.
-- **Choose Colliedesk** if your team mostly answers email, you want every Freshdesk ticket brought over and counted on both sides, and you want your data in an open database you can self-host. Colliedesk is generally available; read the status table for what is not built yet.
+- **Choose Colliedesk** if your team mostly answers email and you want your Freshdesk tickets brought over, counted on both sides and kept in sync until your team switches (archived tickets where your Freshdesk plan allows the archive API), with your data in PostgreSQL you can self-host. Colliedesk is generally available; read the status table for what is not built yet.
 
 ## What you get with Colliedesk
 

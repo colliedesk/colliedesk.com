@@ -62,8 +62,8 @@ const body = `Prices below are list prices for 5 agents a month, read on each ve
 
 ## The short answer
 
-- **Stay on Zendesk** if you need phone support with toll-free and international numbers (Suite plans), AI agents that resolve requests on their own, or one of the more than 2,000 apps in the Zendesk Marketplace ([pricing](${SRC.zendesk}), [marketplace](${SRC.zendeskApps}), read ${CHOOSE_READ}).
-- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you can start fresh without your Zendesk history (there is no Zendesk importer yet), and you want your data in an open database you can self-host.
+- **Stay on Zendesk** if you need phone support with toll-free and international numbers (Suite plans), AI agents that resolve requests on their own with no training or scripts, or one of the more than 2,000 apps in the Zendesk Marketplace ([pricing](${SRC.zendesk}), [marketplace](${SRC.zendeskApps}), read ${CHOOSE_READ}).
+- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you can start fresh without your Zendesk history (there is no Zendesk importer yet), and you want your data in PostgreSQL you can self-host.
 
 ## What to check before you pick
 

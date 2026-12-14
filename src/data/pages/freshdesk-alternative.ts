@@ -59,7 +59,7 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Stay on Freshdesk** if you need phone support today (Freshdesk Omni with its voice add-on), custom dashboards (Pro and Enterprise), or apps from the Freshworks Marketplace ([Omni pricing](${SRC.freshdeskOmni}), [marketplace](${SRC.freshdeskApps}), read ${CHOOSE_READ}).
-- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you want every ticket, reply, note and attachment brought over with a reconcile report, and you want your data in an open database you can self-host. Macros and phone are not built yet; see [what Colliedesk does today](/vs/freshdesk#what-colliedesk-does-today).
+- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you want tickets, replies, notes and attachments brought over with a reconcile report (archived tickets where your Freshdesk plan allows the archive API), and you want your data in PostgreSQL you can self-host. Macros are not built yet and there is no phone channel; see [what Colliedesk does today](/vs/freshdesk#what-colliedesk-does-today).
 
 ## What to check before you switch
 
