@@ -8,6 +8,8 @@ import { collieFacts as c, statusTable } from './collie-status';
 // Freshdesk's per-agent pricing is why teams leave; its amounts and changes, with sources, are on
 // /freshdesk-pricing-history. Colliedesk's price is on /pricing only (scripts/price-comparison-gate.mjs).
 const READ = '17 October 2026';
+// The short answer's Freshdesk reasons were read on the vendor's pages on this date.
+const CHOOSE_READ = '15 December 2026';
 
 const forYou = [
   'You pay Freshdesk per agent, then again per agent for AI, and the bill grows with every hire.',
@@ -42,7 +44,12 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `## What you get with Colliedesk
+const body = `## The short answer
+
+- **Choose Freshdesk** if you need phone support today (Freshdesk Omni with its voice add-on), custom dashboards (Pro and Enterprise), or apps from the Freshworks Marketplace. It is a mature product.
+- **Choose Colliedesk** if your team mostly answers email, you want every Freshdesk ticket brought over and counted on both sides, and you want your data in an open database you can self-host. Colliedesk is generally available; read the status table for what is not built yet.
+
+## What you get with Colliedesk
 
 ${valuesMarkdown()}
 
@@ -100,13 +107,19 @@ Read on ${READ}.
 - Freshdesk plans and add-ons: [freshworks.com/freshdesk/pricing](https://www.freshworks.com/freshdesk/pricing/)
 - Ticket export (fields only, archived excluded): [support.freshdesk.com article 225158](https://support.freshdesk.com/support/solutions/articles/225158)
 - API pagination, 30-day default, archived tickets: [developers.freshdesk.com/api](https://developers.freshdesk.com/api/)
-- API rate limits: [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439-what-are-the-rate-limits-for-the-api-calls-to-freshdesk-)`;
+- API rate limits: [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439-what-are-the-rate-limits-for-the-api-calls-to-freshdesk-)
+
+Read on ${CHOOSE_READ}:
+
+- Phone through Freshdesk Omni and its voice add-on: [freshworks.com/freshdesk/omni/pricing](https://www.freshworks.com/freshdesk/omni/pricing/)
+- Custom dashboards on Pro: [freshworks.com/freshdesk/pricing](https://www.freshworks.com/freshdesk/pricing/)
+- Freshdesk apps: [Freshworks Marketplace](https://www.freshworks.com/apps/freshdesk/)`;
 
 const page: Page = {
   jsonLd: [],
   path: '/vs/freshdesk',
   section: 'Compare',
-  updated: '2026-12-03',
+  updated: '2026-12-15',
   title: 'Colliedesk vs Freshdesk: leave with every ticket counted',
   description:
     "Freshdesk's CSV export leaves conversations out; Colliedesk imports every ticket and counts both sides. Export limits, AI agents and what is not built yet.",

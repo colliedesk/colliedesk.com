@@ -1,5 +1,7 @@
 // Every competitor price, limit and import claim below was read on the vendor's own page on this date.
 const READ = '23 November 2026';
+// The short answer's Freshdesk reasons were read on the vendor's pages on this date.
+const CHOOSE_READ = '15 December 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { FOUNDING_ACTION } from '../../lib/cloud-price';
@@ -7,6 +9,8 @@ import { valuesMarkdown } from '../../lib/values';
 
 const SRC = {
   freshdesk: 'https://www.freshworks.com/freshdesk/pricing/',
+  freshdeskOmni: 'https://www.freshworks.com/freshdesk/omni/pricing/',
+  freshdeskApps: 'https://www.freshworks.com/apps/freshdesk/',
   zammad: 'https://zammad.com/en/pricing',
   zammadImport: 'https://docs.zammad.org/en/latest/migration/freshdesk.html',
   zammadLicence: 'https://github.com/zammad/zammad',
@@ -52,7 +56,12 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `## What to check before you switch
+const body = `## The short answer
+
+- **Stay on Freshdesk** if you need phone support today (Freshdesk Omni with its voice add-on), custom dashboards (Pro and Enterprise), or apps from the Freshworks Marketplace ([Omni pricing](${SRC.freshdeskOmni}), [marketplace](${SRC.freshdeskApps}), read ${CHOOSE_READ}).
+- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you want every ticket, reply, note and attachment brought over with a reconcile report, and you want your data in an open database you can self-host. Macros and phone are not built yet; see [what Colliedesk does today](/vs/freshdesk#what-colliedesk-does-today).
+
+## What to check before you switch
 
 1. **The price at your team size.** A per-agent price grows with every hire. A flat price stays the same from 3 to 10 agents.
 2. **Where the data lives.** Open-source helpdesks run on your own server. Read [self-hosted helpdesks](/self-hosted-helpdesk) for what that takes.
@@ -136,13 +145,17 @@ Read on ${READ}:
 - Helply: [pricing](${SRC.helply}), [Freshdesk migration](${SRC.helplyImport}).
 - Zendesk: [pricing](${SRC.zendesk}), [migration help](${SRC.zendeskImport}).
 - Front: [pricing](${SRC.front}), [import](${SRC.frontImport}).
-- HubSpot Service Hub: [pricing](${SRC.hubspot}), [knowledge base import](${SRC.hubspotImport}).`;
+- HubSpot Service Hub: [pricing](${SRC.hubspot}), [knowledge base import](${SRC.hubspotImport}).
+
+Read on ${CHOOSE_READ}:
+
+- Freshdesk: [Omni pricing and voice add-on](${SRC.freshdeskOmni}), [custom dashboards on Pro](${SRC.freshdesk}), [Freshworks Marketplace](${SRC.freshdeskApps}).`;
 
 const page: Page = {
   jsonLd: [],
   name: 'Freshdesk alternatives',
   path: '/freshdesk-alternative',
-  updated: '2026-12-03',
+  updated: '2026-12-15',
   section: 'Compare',
   title: '11 Freshdesk alternatives (2026): which imports drop files',
   description:
