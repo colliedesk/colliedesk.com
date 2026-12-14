@@ -103,6 +103,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
 3. Rebuild what did not move: custom fields, SLA policies and automations (rules on arrival and after a wait in Settings → Rules).
+4. Open Knowledge → Gaps. A few minutes after the import it offers drafts for the most frequent questions in your last 90 days of solved tickets that no article answers. You pick the topics and see the AI cost before anything runs, and nothing is published until a person publishes it ([drafts after an import](/docs/knowledge-base#drafts-after-an-import)).
 
 Founding customers get the migration done for them, with the same reconcile report: [free migration with Founding](/migrate/freshdesk/done-for-you).
 
