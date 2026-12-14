@@ -1,6 +1,8 @@
 // Every competitor price, limit and import claim below was read on the vendor's own page on this date,
 // from a US connection. Zammad lists euros; the others list US dollars.
 const READ = '25 November 2026';
+// The short answer's Zendesk reasons were read on the vendor's pages on this date.
+const CHOOSE_READ = '15 December 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { TRIAL_HREF } from '../../lib/site';
@@ -9,6 +11,7 @@ import { valuesMarkdown } from '../../lib/values';
 
 const SRC = {
   zendesk: 'https://www.zendesk.com/pricing/',
+  zendeskApps: 'https://www.zendesk.com/marketplace/apps/',
   zendeskTokens:
     'https://support.zendesk.com/hc/en-us/articles/10840968198042-Announcing-the-removal-of-API-tokens-as-an-authentication-method-for-API-requests',
   zendeskExport:
@@ -56,6 +59,11 @@ const faq: Faq[] = [
 ];
 
 const body = `Prices below are list prices for 5 agents a month, read on each vendor's own pricing page on ${READ}. Sources are linked in each row and listed at the end.
+
+## The short answer
+
+- **Stay on Zendesk** if you need phone support (Suite plans, with local and toll-free numbers from 75+ countries as an add-on), AI agents that resolve requests on their own with no training or scripts, or one of the more than 2,000 apps in the Zendesk Marketplace ([pricing](${SRC.zendesk}), [marketplace](${SRC.zendeskApps}), read ${CHOOSE_READ}).
+- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you can start fresh without your Zendesk history (there is no Zendesk importer yet), and you want your data in PostgreSQL, on your own server if you want.
 
 ## What to check before you pick
 
@@ -134,13 +142,17 @@ Read on ${READ}:
 - Freshdesk: [pricing](${SRC.freshdesk}), [migration guide](${SRC.freshdeskImport}).
 - Help Scout: [pricing](${SRC.helpScout}), [import guide](${SRC.helpScoutImport}), [moving from Zendesk](${SRC.helpScoutZendesk}).
 - Front: [pricing](${SRC.front}), [Zendesk import](${SRC.frontImport}).
-- Gorgias: [pricing](${SRC.gorgias}), [Zendesk import](${SRC.gorgiasImport}), [what it imports](${SRC.gorgiasImported}).`;
+- Gorgias: [pricing](${SRC.gorgias}), [Zendesk import](${SRC.gorgiasImport}), [what it imports](${SRC.gorgiasImported}).
+
+Read on ${CHOOSE_READ}:
+
+- Zendesk: [phone support and AI agents on the pricing page](${SRC.zendesk}), [Marketplace apps](${SRC.zendeskApps}).`;
 
 const page: Page = {
   jsonLd: [],
   name: 'Zendesk alternatives',
   path: '/zendesk-alternative',
-  updated: '2026-12-03',
+  updated: '2026-12-15',
   section: 'Compare',
   title: 'Zendesk alternatives for small teams, and their imports',
   description:
