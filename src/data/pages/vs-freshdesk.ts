@@ -126,7 +126,7 @@ const page: Page = {
   summary: 'Freshdesk vs Colliedesk: what the Freshdesk export leaves out, the import counted on both sides, AI agents through MCP, where Freshdesk does more, who Colliedesk fits; honest status',
   eyebrow: 'Compare · Freshdesk alternative',
   h1: 'Colliedesk vs Freshdesk',
-  lede: "Freshdesk's CSV export leaves your conversations behind. Colliedesk brings your tickets and replies (archived tickets where your Freshdesk plan allows the archive API), counts each record on both sides, and lets you run both helpdesks until your team is sure. Here is where Freshdesk does more, and where Colliedesk does.",
+  lede: "Freshdesk's CSV export leaves your conversations behind. Colliedesk brings your tickets and replies, counts each record on both sides, and lets you run both helpdesks until your team is sure. Here is where Freshdesk does more, and where Colliedesk does.",
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
