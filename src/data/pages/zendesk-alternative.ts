@@ -154,7 +154,7 @@ const page: Page = {
   path: '/zendesk-alternative',
   updated: '2026-12-16',
   section: 'Compare',
-  title: 'Zendesk alternatives for 5 agents: 4 free and open source',
+  title: 'Zendesk alternatives: 4 open source, free to self-host',
   description:
     '9 Zendesk alternatives for small teams, free and open source first: their published prices, each with a source, and what each Zendesk import brings over.',
   summary:
