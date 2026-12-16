@@ -205,7 +205,7 @@ ${script}
 - **Archive refused.** If Freshdesk answers 403 on the archive endpoint, the script stops trying it, says so in its last lines and reads the rest. Archived tickets then count as ids with no ticket.
 - **10 conversations.** \`include=conversations\` returns at most 10. The script calls \`/conversations\` for each ticket and follows every page.
 - **Attachment links.** The docs do not say how long a link works, so the script downloads each file right after its ticket. It sends no API key with the downloads. A failed download, or a file whose size differs from what Freshdesk reported, goes into \`attachment-errors.txt\`. The script downloads only the files in each ticket's and reply's \`attachments\` list. It does not download images pasted inside a message; the HTML \`body\` keeps whatever link Freshdesk put there.
-- **Rate limits** are per minute (accounts Freshdesk has not moved to per-minute limits have hourly ones), by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute, with a separate 40 a minute for the ticket list. Freshdesk says ticket list and view calls have such a separate limit, and nearly every call the script makes starts with \`/tickets\`. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
+- **Rate limits** are per minute (accounts Freshdesk has not moved to per-minute limits have hourly ones), by plan, for the whole account, with lower limits for some calls: on Growth, 100 calls a minute, with a separate 40 a minute for the ticket list. The older Blossom, Garden, Estate and Forest plans get 100, 200, 400 and 700 calls a minute. Freshdesk says ticket list and view calls have such a separate limit, and nearly every call the script makes starts with \`/tickets\`. Trial accounts get 50 a minute. The script makes at least two calls per ticket. On a 429 it waits for the \`Retry-After\` seconds, so a large account takes hours and uses the calls your other integrations share.
 
 The script retries a 5xx error 4 times and stops at any other error. It writes tickets and conversations to \`.partial\` files that are renamed only at the end, so a stopped run never looks complete. It refuses a folder that already holds files other than the script, so a second run never mixes with the first.
 
@@ -249,14 +249,15 @@ All read 30 November 2026.
 - Account export with ticket content: [support.freshdesk.com article 237405](https://support.freshdesk.com/support/solutions/articles/237405-how-can-i-export-tickets-including-the-content-of-the-ticket-)
 - Export time and deletion after cancelling: [support.freshdesk.com article 225486](https://support.freshdesk.com/support/solutions/articles/225486-how-do-i-delete-or-cancel-my-account-)
 - Ticket archiving and the Archive view: [support.freshdesk.com article 212901](https://support.freshdesk.com/support/solutions/articles/212901-ticket-archiving)
-- API rate limits by plan (Free 0, Growth 100, Pro 400, Enterprise 700 calls a minute; trials 50; per-minute limits rolling out in batches): [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439), read 9 December 2026
+- API rate limits by plan (Free 0, Growth 100, Pro 400, Enterprise 700 calls a minute; trials 50; per-minute limits rolling out in batches): [support.freshdesk.com article 225439](https://support.freshdesk.com/support/solutions/articles/225439), read 16 December 2026
+- API rate limits on the older plans (Blossom 100, Garden 200, Estate 400, Forest 700 calls a minute): [developers.freshdesk.com/api](https://developers.freshdesk.com/api/), Rate Limit, read 16 December 2026
 - API: authentication, rate limits, pagination, List All Tickets, View a Ticket, Filter Tickets, conversations and archived tickets: [developers.freshdesk.com/api](https://developers.freshdesk.com/api/)`;
 
 const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Freshdesk',
   path: '/migrate/freshdesk/export',
-  updated: '2026-12-09',
+  updated: '2026-12-16',
   section: 'Migrate',
   title: 'Export Freshdesk tickets with every reply: a 107-line script',
   description:
