@@ -39,6 +39,8 @@ ${valuesMarkdown()}
 | Free option | No free plan; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
 
+Zendesk charges per agent, and adds Copilot per agent on Suite Professional and up ([Zendesk pricing](https://www.zendesk.com/pricing/), read 16 December 2026). Each Suite plan price change in archived copies of the Zendesk pricing page since 2021: [Zendesk pricing history](/zendesk-pricing-history).
+
 ## Leaving: what Zendesk gives you
 
 - The native export (JSON, CSV, XML) is **off by default**. The account owner asks Zendesk Support to turn it on. It is **not available on Team plans**.
@@ -62,7 +64,7 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/zendesk',
   section: 'Compare',
-  updated: '2026-12-03',
+  updated: '2026-12-16',
   title: 'Colliedesk vs Zendesk: open-source alternative',
   description:
     'Colliedesk vs Zendesk for small support teams: an export that is off by default vs a ZIP of your whole workspace at any time, open source and MCP for AI agents.',
