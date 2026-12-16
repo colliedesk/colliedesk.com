@@ -134,7 +134,7 @@ A per-agent bill grows with every hire. A flat price stays the same as you add a
 
 Leaving is the hard part, so check what your data needs first. The [Freshdesk import](/migrate/freshdesk) moves tickets, replies, private notes and attachments, and counts each record in Freshdesk and in Colliedesk. Run both helpdesks until your team is sure. [Start the 14-day trial, no card](${TRIAL_HREF}).
 
-Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). Want a copy of your tickets before the renewal? [Export your tickets from Freshdesk](/migrate/freshdesk/export) compares the CSV export, the account export and the API.
+Compare features on [Colliedesk vs Freshdesk](/vs/freshdesk), or see other options in [Freshdesk alternatives](/freshdesk-alternative). Weighing Zendesk too? Read the [Zendesk pricing history](/zendesk-pricing-history). Want a copy of your tickets before the renewal? [Export your tickets from Freshdesk](/migrate/freshdesk/export) compares the CSV export, the account export and the API.
 
 ## Method
 

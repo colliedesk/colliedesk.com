@@ -50,6 +50,7 @@ ${COMPARISONS.map((p) => `| [Colliedesk vs ${competitorOf(p)}](${p.path}) | ${p.
 
 ## Leaving Zendesk or Help Scout
 
+- [Zendesk pricing history](/zendesk-pricing-history): every Zendesk plan price and change since 2021, with archived sources.
 - [Export your tickets from Zendesk](/migrate/zendesk/export): the data export and the API, with the comments.
 - [Export conversations from Help Scout](/migrate/help-scout/export): every thread with the message text, one CSV per inbox (not on the Free plan).`;
 

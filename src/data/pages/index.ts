@@ -7,6 +7,7 @@ import compare from './compare';
 import freshdeskAlternative from './freshdesk-alternative';
 import zendeskAlternative from './zendesk-alternative';
 import freshdeskPricingHistory from './freshdesk-pricing-history';
+import zendeskPricingHistory from './zendesk-pricing-history';
 import helpdeskForSmallTeams from './helpdesk-for-small-teams';
 import home from './home';
 import migrate from './migrate';
@@ -45,7 +46,7 @@ export function allPages(): readonly Page[] {
   cache ??= [
     home, pricing, migrate, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, mcpServerTooManyTools, audit,
     compare, vsFreshdesk, vsZendesk, vsHelpScout, vsFront, vsZammad, vsChatwoot, vsFreescout,
-    vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, zendeskAlternative, freshdeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), ...changelogPages(),
+    vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, zendeskAlternative, freshdeskPricingHistory, zendeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), ...changelogPages(),
     about, privacy, terms, ...docsPages(),
   ];
   return cache;

@@ -67,7 +67,7 @@ const body = `Prices below are list prices for 5 agents a month, read on each ve
 
 ## What to check before you pick
 
-1. **The bill at 5 agents.** A per-agent price is multiplied by 5. A flat price stays the same up to the plan's agent limit.
+1. **The bill at 5 agents.** A per-agent price is multiplied by 5. A flat price stays the same up to the plan's agent limit. What Zendesk charged and when, with archived sources: [Zendesk pricing history](/zendesk-pricing-history).
 2. **Hosted or your own server.** Open-source helpdesks cost no licence fee on your own server. Read [self-hosted helpdesks](/self-hosted-helpdesk) for the work that takes.
 3. **The AI bill.** Some vendors charge AI per agent, others per answer or per conversation. Read the AI line, not only the plan price.
 4. **How your tickets get out of Zendesk.** It decides what you keep. Read [the export checklist](#before-you-switch-the-zendesk-export) below first.
@@ -134,7 +134,7 @@ ${valuesMarkdown()}
 
 Read on ${READ}:
 
-- Zendesk: [pricing](${SRC.zendesk}), [data export](${SRC.zendeskExport}), [API token removal](${SRC.zendeskTokens}).
+- Zendesk: [pricing](${SRC.zendesk}), [data export](${SRC.zendeskExport}), [API token removal](${SRC.zendeskTokens}); past prices on [Zendesk pricing history](/zendesk-pricing-history).
 - FreeScout: [GitHub](${SRC.freescout}), [migration guide](${SRC.freescoutImport}).
 - Zammad: [pricing](${SRC.zammad}), [Zendesk migrator](${SRC.zammadImport}), [licence](${SRC.zammadLicence}).
 - Chatwoot: [pricing](${SRC.chatwoot}), [self-hosted plans](${SRC.chatwootSelf}), [Zendesk guide](${SRC.chatwootImport}), [licence](${SRC.chatwootLicence}).
@@ -152,7 +152,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Zendesk alternatives',
   path: '/zendesk-alternative',
-  updated: '2026-12-15',
+  updated: '2026-12-16',
   section: 'Compare',
   title: 'Zendesk alternatives for small teams, and their imports',
   description:
