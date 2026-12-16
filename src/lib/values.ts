@@ -14,7 +14,7 @@ export interface Value {
 export const VALUES: readonly Value[] = [
   {
     title: 'Leave your old helpdesk with a count of what arrived',
-    text: 'The Freshdesk and Help Scout importers bring tickets, replies, notes and attachments, then count each record on both sides in a reconcile report. Archived tickets come from Freshdesk where your Freshdesk plan allows the archive API. Every attachment is checked with SHA-256. From Freshdesk, help-center articles on your own domain keep their old links with a 301. Run both helpdesks until your team is sure. On Founding, Team 25 and Business we run the Freshdesk migration for you.',
+    text: 'The Freshdesk and Help Scout importers bring tickets, replies, notes and attachments, then count each record on both sides in a reconcile report. From Freshdesk, the import needs a plan with API access (on Free, start a trial of a higher plan first), and archived tickets come where your plan allows the archive API. Every attachment is checked with SHA-256. From Freshdesk, help-center articles on your own domain keep their old links with a 301. Run both helpdesks until your team is sure. On Founding, Team 25 and Business we run the Freshdesk migration for you.',
     link: 'How the migration works',
     href: '/migrate/freshdesk',
   },
