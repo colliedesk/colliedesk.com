@@ -39,7 +39,7 @@ ${valuesMarkdown()}
 | Free option | No free plan; 14-day trial | ${c.free} |
 | Source code | Proprietary | ${c.source} |
 
-Zendesk charges per agent, and adds Copilot per agent on Suite Professional and up ([Zendesk pricing](https://www.zendesk.com/pricing/), read 16 December 2026). Every Zendesk plan price and change since 2021, with archived sources: [Zendesk pricing history](/zendesk-pricing-history).
+Zendesk charges per agent, and adds Copilot per agent on Suite Professional and up ([Zendesk pricing](https://www.zendesk.com/pricing/), read 16 December 2026). Each Suite plan price change in archived copies of the Zendesk pricing page since 2021: [Zendesk pricing history](/zendesk-pricing-history).
 
 ## Leaving: what Zendesk gives you
 
