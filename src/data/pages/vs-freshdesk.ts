@@ -28,7 +28,7 @@ const list = (items: readonly string[]): string => items.map((i) => `- ${i}`).jo
 const faq: Faq[] = [
   {
     q: 'What is the best open-source alternative to Freshdesk?',
-    a: 'Colliedesk is an open-source (AGPL-3.0) helpdesk built for small teams leaving Freshdesk. Its Freshdesk importer brings every ticket, reply and attachment and counts each record on both sides. AI reply drafts are included, and your AI agent can work through MCP within its permissions. It is generally available; check the status table for what is not built yet before you switch.',
+    a: 'Colliedesk is an open-source (AGPL-3.0) helpdesk built for small teams leaving Freshdesk. Its Freshdesk importer brings tickets, replies and attachments (archived tickets where your Freshdesk plan allows the archive API) and counts each record on both sides. AI reply drafts are included, and your AI agent can work through MCP within its permissions. It is generally available; check the status table for what is not built yet before you switch.',
   },
   {
     q: 'How does Freshdesk charge for agents and AI?',
@@ -119,14 +119,14 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/freshdesk',
   section: 'Compare',
-  updated: '2026-12-15',
-  title: 'Colliedesk vs Freshdesk: leave with every ticket counted',
+  updated: '2026-12-16',
+  title: 'Colliedesk vs Freshdesk: tickets counted on both sides',
   description:
-    "Freshdesk's CSV export leaves conversations out; Colliedesk imports every ticket and counts both sides. Export limits, AI agents and what is not built yet.",
+    "Freshdesk's CSV export leaves conversations out; Colliedesk imports tickets and counts both sides. Export limits, AI agents and what is not built yet.",
   summary: 'Freshdesk vs Colliedesk: what the Freshdesk export leaves out, the import counted on both sides, AI agents through MCP, where Freshdesk does more, who Colliedesk fits; honest status',
   eyebrow: 'Compare · Freshdesk alternative',
   h1: 'Colliedesk vs Freshdesk',
-  lede: "Freshdesk's CSV export leaves your conversations behind. Colliedesk brings every ticket, counts each record on both sides, and lets you run both helpdesks until your team is sure. Here is where Freshdesk does more, and where Colliedesk does.",
+  lede: "Freshdesk's CSV export leaves your conversations behind. Colliedesk brings your tickets and replies, counts each record on both sides, and lets you run both helpdesks until your team is sure. Here is where Freshdesk does more, and where Colliedesk does.",
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
