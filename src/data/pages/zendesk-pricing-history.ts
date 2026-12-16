@@ -9,6 +9,8 @@ const READ = '16 December 2026';
 
 const SRC = {
   pricing: 'https://www.zendesk.com/pricing/',
+  allowance:
+    'https://support.zendesk.com/hc/en-us/articles/10479587390106-Managing-resolution-allowances',
   update2023:
     'https://support.zendesk.com/hc/en-us/articles/5555300573850-Zendesk-s-2023-Pricing-Update-What-You-Need-To-Know',
   export:
@@ -32,25 +34,25 @@ const faq: Faq[] = [
   },
   {
     q: 'Did Zendesk raise prices in 2026?',
-    a: `Not the plan prices, in the copies we read. Support Team $19, Suite Team $55 and Suite Professional $115 per agent a month billed annually are the same from [May 2026](${SRC.may2026}) to the [live page](${SRC.pricing}) on ${READ}. What changed in 2026: Suite Enterprise showed $169 in May, and by [June 2026](${SRC.jun2026}) it became Suite Enterprise + Copilot with no public price. The Contact Center add-on went from $50 to $83 per agent a month paid yearly between [2 June](${SRC.jun2026}) and [1 July 2026](${SRC.jul2026}). The last plan price rise was on 12 July 2023 ([Zendesk announcement](${SRC.update2023})).`,
+    a: `Not the plan prices, in the copies we read. Suite Team $55 and Suite Professional $115 per agent a month billed annually are the same in [August 2025](${SRC.aug2025}), in [May 2026](${SRC.may2026}) and on the [live page](${SRC.pricing}) on ${READ}, and Support plans start at $19 in all three. The copies from September 2025 to April 2026 show no plan price as text, so we cannot rule out a change and a reversal in those months. What changed in 2026: Suite Enterprise showed $169 in May, and by [June 2026](${SRC.jun2026}) it became Suite Enterprise + Copilot with no public price. The Contact Center add-on went from $50 to $83 per agent a month paid yearly between [2 June](${SRC.jun2026}) and [1 July 2026](${SRC.jul2026}). The last public list price rise for the plans, in the copies we read, was on 12 July 2023 ([Zendesk announcement](${SRC.update2023})).`,
   },
   {
     q: 'Is there a free Zendesk plan?',
-    a: `No. The [pricing page](${SRC.pricing}) read on ${READ} offers a 14-day free trial of Suite Professional, with Copilot included in the trial. Early-stage startups can apply for a 6-month trial of the Zendesk Suite for up to 50 agents.`,
+    a: `The [pricing page](${SRC.pricing}) read on ${READ} lists no free plan. It offers a 14-day free trial of Suite Professional, with Copilot included in the trial. Early-stage startups can apply for a 6-month trial of the Zendesk Suite for up to 50 agents.`,
   },
   {
     q: 'What do Zendesk Automated Resolutions cost?',
-    a: `Zendesk bills its AI agents per automated resolution: a customer request the AI agent solved with no handoff to a person. Each plan includes some: 5 a month per agent on Support Team and Suite Team, 10 on Suite Professional, up to 10,000 a year. Past that, a resolution costs $1.50 if you commit to a volume, or $2.00 pay-as-you-go ([pricing page](${SRC.pricing}), read ${READ}).`,
+    a: `Zendesk bills its AI agents per automated resolution: a customer request the AI agent solved with no handoff to a person. Each plan includes some: 5 a month per agent on Support Team and Suite Team, 10 on Suite Professional, up to 10,000 a year. Past that, a resolution costs $1.50 if you commit to a volume, or $2.00 pay-as-you-go ([pricing page](${SRC.pricing}), read ${READ}). Some accounts get a dollar allowance instead of a count: $2 per agent seat a month on Suite Team and Support plans, $5 on Suite Professional, $10 on Suite Enterprise, up to $5,000 a year ([Zendesk help center](${SRC.allowance})).`,
   },
   {
     q: 'When did Zendesk last raise its plan prices?',
-    a: `On 12 July 2023. New buyers paid the new prices from that day. Existing customers moved to them at their next renewal on or after that date ([Zendesk announcement](${SRC.update2023})). Suite Team went from $49 to $55 per agent a month billed annually, and Suite Professional from $99 to $115 ([before](${SRC.jun2023}), [after](${SRC.jul2023})).`,
+    a: `On 12 July 2023, the last public list price rise for the plans in the copies we read. New buyers paid the new prices from that day. Existing customers moved to them at their next renewal on or after that date ([Zendesk announcement](${SRC.update2023})). The announcement adds that adjustments at renewal will continue over time. Suite Team went from $49 to $55 per agent a month billed annually, and Suite Professional from $99 to $115 ([before](${SRC.jun2023}), [after](${SRC.jul2023})).`,
   },
 ];
 
 const body = `## Every Zendesk price change since 2021
 
-Price per agent per month, billed annually. Each row is read from an archived copy of the Zendesk pricing page on the Wayback Machine, from Zendesk's own announcement, or from the live page on ${READ}.
+Price per agent per month, billed annually, except the 2023 Advanced AI price, which those copies give with no billing term. Each row is read from an archived copy of the Zendesk pricing page on the Wayback Machine, from Zendesk's own announcement, or from the live page on ${READ}.
 
 | Snapshot | Support plans | Suite Team | Suite Growth | Suite Professional | Suite Enterprise | AI add-on | Source |
 |---|---|---|---|---|---|---|---|
@@ -68,13 +70,32 @@ Price per agent per month, billed annually. Each row is read from an archived co
 
 An empty AI cell means we did not see an AI add-on price in that copy. Up to the August 2025 copy, the page gave Support plans only as "Starting at $19/month".
 
+## How long each price held
+
+Price per agent per month, billed annually. "First seen" and "last seen" are the copies we read; the price may have started earlier or lasted longer between copies.
+
+| Plan and price | First seen | Last seen | Sources |
+|---|---|---|---|
+| Support plans from $19 | 1 February 2021 | ${READ} (live) | [first](${SRC.feb2021}), [live](${SRC.pricing}) |
+| Suite Team $49 | 1 February 2021 | 27 June 2023 | [first](${SRC.feb2021}), [last](${SRC.jun2023}) |
+| Suite Team $55 | 12 July 2023 | ${READ} (live) | [announcement](${SRC.update2023}), [live](${SRC.pricing}) |
+| Suite Growth $79 | 1 February 2021 | 27 June 2023 | [first](${SRC.feb2021}), [last](${SRC.jun2023}) |
+| Suite Growth $89 | 12 July 2023 | 3 August 2025 | [announcement](${SRC.update2023}), [last](${SRC.aug2025}) |
+| Suite Professional $99 | 1 February 2021 | 27 June 2023 | [first](${SRC.feb2021}), [last](${SRC.jun2023}) |
+| Suite Professional $115 | 12 July 2023 | ${READ} (live) | [announcement](${SRC.update2023}), [live](${SRC.pricing}) |
+| Suite Enterprise $150 | 1 February 2021 | 27 June 2023 | [first](${SRC.feb2021}), [last](${SRC.jun2023}) |
+| Suite Enterprise $169 | 12 July 2023 | 9 May 2026 | [announcement](${SRC.update2023}), [last](${SRC.may2026}) |
+| Advanced AI, then Copilot, $50 | 27 June 2023 | ${READ} (live) | [first](${SRC.jun2023}), [live](${SRC.pricing}) |
+
+The 12 July 2023 boundary is the date in Zendesk's announcement. Since 2 June 2026 Suite Enterprise + Copilot has no price on the page ([archive](${SRC.jun2026})).
+
 ## What changed
 
-- **One plan price rise in the copies we read, on 12 July 2023.** Zendesk raised Suite Team from $49 to $55, Suite Growth from $79 to $89, Suite Professional from $99 to $115 and Suite Enterprise from $150 to $169 per agent a month billed annually ([Zendesk announcement](${SRC.update2023}), [before](${SRC.jun2023}), [after](${SRC.jul2023})). By our arithmetic that is 12% on Suite Team and 16% on Suite Professional.
+- **One public list price rise for the plans in the copies we read, on 12 July 2023.** Zendesk raised Suite Team from $49 to $55, Suite Growth from $79 to $89, Suite Professional from $99 to $115 and Suite Enterprise from $150 to $169 per agent a month billed annually ([Zendesk announcement](${SRC.update2023}), [before](${SRC.jun2023}), [after](${SRC.jul2023})). By our arithmetic that is 12% on Suite Team and 16% on Suite Professional.
 - **Monthly billing went up too.** Billed monthly, the four Suite plans were $59, $99, $125 and $199 per agent in [June 2023](${SRC.jun2023}). From [July 2023](${SRC.jul2023}) they were $69, $115, $149 and $219.
 - **Existing customers paid it at renewal.** The new prices applied to new purchases from 12 July 2023, and to existing accounts at their next renewal on or after that date ([Zendesk announcement](${SRC.update2023})). An annual customer who renewed on 20 May 2023 kept the old price until 20 May 2024, in Zendesk's own example.
-- **AI became a per-agent add-on.** Advanced AI was $50 per agent a month, on Suite Professional and up, by [27 June 2023](${SRC.jun2023}). Between [2 March 2025](${SRC.mar2025}) and [1 April 2025](${SRC.apr2025}) it was renamed Copilot, still $50 per agent a month billed annually. In [May 2026](${SRC.may2026}) the page also sold Suite + Copilot bundles: Professional at $155 and Enterprise at $209 per agent a month billed annually.
-- **AI agents started to cost per resolution.** The [13 November 2024](${SRC.nov2024}) copy is the first we read with a price for extra automated resolutions: $1.50 each committed, $2 pay-as-you-go.
+- **AI became a per-agent add-on.** Advanced AI was $50 per agent a month, on Suite Professional and up, by [27 June 2023](${SRC.jun2023}); that copy states no billing term for it, and the 2024 copies say billed annually. Between [2 March 2025](${SRC.mar2025}) and [1 April 2025](${SRC.apr2025}) it was renamed Copilot, still $50 per agent a month billed annually. In [May 2026](${SRC.may2026}) the page also sold Suite + Copilot bundles: Professional at $155 and Enterprise at $209 per agent a month billed annually.
+- **Extra AI resolutions got a price.** The [13 November 2024](${SRC.nov2024}) copy is the first we read with a price for extra automated resolutions: $1.50 each committed, $2 pay-as-you-go.
 - **Suite Growth left the plan cards.** The [3 August 2025](${SRC.aug2025}) copy is the last we read that lists Suite Growth, at $89 billed annually. By [9 May 2026](${SRC.may2026}) the cards were Support Team, Suite Team, Suite Professional and Suite Enterprise.
 - **The top plan lost its public price.** Suite Enterprise showed $169 per agent a month billed annually on [9 May 2026](${SRC.may2026}). By [2 June 2026](${SRC.jun2026}) it was Suite Enterprise + Copilot, sold through Zendesk sales with no price on the page.
 - **One add-on rose in 2026.** The Contact Center add-on was $50 per agent a month paid yearly on [2 June 2026](${SRC.jun2026}), and $83 on [1 July 2026](${SRC.jul2026}).
@@ -106,6 +127,8 @@ Read on the [Zendesk pricing page](${SRC.pricing}) on ${READ}.
 
 The page shows no monthly price for Copilot, so the totals below use yearly billing for it. An automated resolution is a customer request the AI agent solved with no handoff to a person. Zendesk also states that App Builder, Action Builder and Voice are billed by use past each plan's allowance.
 
+**Your account may count AI another way.** Zendesk's help center describes a second model: a dollar allowance per agent seat each month, used to pay for resolutions ([resolution allowances](${SRC.allowance}), read ${READ}). It is $2 on Suite Team and on every Support plan, $5 on Suite Growth and Suite Professional, and $10 on Suite Enterprise, up to $5,000 a year. Overage is allowed by default and billed monthly. Ask Zendesk which model your account uses before you budget.
+
 ## What 3, 5 and 10 agents pay, billed annually
 
 | Plan | 3 agents | 5 agents | 10 agents |
@@ -119,7 +142,7 @@ How we computed it: each cell is the per-agent price times the number of agents.
 
 **Billed monthly, 5 agents pay more.** At $25, $69 and $149 per agent, 5 agents pay $125, $345 and $745 a month on Support Team, Suite Team and Suite Professional.
 
-**AI resolutions past the allowance.** 5 agents on Suite Team get 5 × 5 = 25 resolutions a month. If the AI agent resolves 125 requests in a month, the other 100 cost 100 × $1.50 = $150 committed, or 100 × $2.00 = $200 pay-as-you-go.
+**AI resolutions past the allowance.** By the pricing page's count, 5 agents on Suite Team get 5 × 5 = 25 resolutions a month. If the AI agent resolves 125 requests in a month, the other 100 cost 100 × $1.50 = $150 committed, or 100 × $2.00 = $200 pay-as-you-go.
 
 **The same team in June 2023.** 5 agents on Suite Professional paid 5 × $99 = $495 a month billed annually ([archive](${SRC.jun2023})). Today it is 5 × $115 = $575 ([pricing page](${SRC.pricing})).
 
@@ -157,14 +180,14 @@ const page: Page = {
   path: '/zendesk-pricing-history',
   updated: '2026-12-16',
   section: 'Compare',
-  title: 'Zendesk pricing history: $19 to $115/agent, since 2021',
+  title: 'Zendesk pricing history: $19–$115/agent/mo, billed yearly',
   description:
     'Zendesk costs $19 to $115 per agent a month paid yearly in December 2026. Every price change since 2021, with an archived copy of the pricing page for each.',
   summary:
     'Zendesk pricing on 16 December 2026: $19 to $115 per agent paid yearly ($25 to $149 monthly), Copilot and AI resolution prices, the bill for 3, 5 and 10 agents, and every change since 2021 from archived copies',
   eyebrow: 'Compare · Zendesk pricing',
-  h1: 'Zendesk pricing: $19 to $115 per agent a month, and every change since 2021',
-  lede: `On ${READ} the [Zendesk pricing page](${SRC.pricing}) lists Support Team at $19, Suite Team at $55 and Suite Professional at $115 per agent a month, paid yearly. The last plan price rise came on [12 July 2023](${SRC.update2023}), when Suite Team went from $49 to $55 and Suite Professional from $99 to $115.`,
+  h1: 'Zendesk pricing: $19 to $115 per agent a month billed yearly ($25 to $149 monthly), and every change since 2021',
+  lede: `On ${READ} the [Zendesk pricing page](${SRC.pricing}) lists Support Team at $19, Suite Team at $55 and Suite Professional at $115 per agent a month, paid yearly. In the copies we read, the last plan price rise came on [12 July 2023](${SRC.update2023}), when Suite Team went from $49 to $55 and Suite Professional from $99 to $115.`,
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   ctaCall: { href: '/migrate/zendesk/export', label: 'Export Zendesk first: 41-line script' },
