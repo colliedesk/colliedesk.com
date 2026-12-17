@@ -195,8 +195,8 @@ export function roadmapPage(): Page {
     h1: 'Colliedesk roadmap',
     title: 'Colliedesk roadmap: what is live and what comes next',
     description:
-      'Shipped on Colliedesk Cloud and next: one-click Gmail and Microsoft 365 mailboxes, then AI, then simple rules, macros and per-agent reports. Dates are targets.',
-    summary: 'Live now (email, Freshdesk and Help Scout importers, knowledge base, Cloud trial); next one-click mailboxes; then AI; later simple rules, macros, per-agent reports',
+      'Shipped on Colliedesk Cloud and next: one-click Gmail and Microsoft 365 mailboxes, then AI, then simple rules and per-agent reports. Dates are targets.',
+    summary: 'Live now (email, Freshdesk and Help Scout importers, knowledge base, Cloud trial); next one-click mailboxes; then AI; later simple rules, per-agent reports',
   } satisfies Partial<Page>);
   page.jsonLd = [techArticle(page)];
   return page;
