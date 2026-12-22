@@ -99,12 +99,14 @@ export function retiredClaimFindings({ path, text }) {
 // A page that asks for the key contradicts that.
 const KEY = String.raw`\b(?:API|Freshdesk|Zendesk|Intercom|Help Scout)(?: API)? (?:key|token)\b`;
 const HAND = String.raw`\b(?:send(?:ing)?|giv(?:e|ing)|e-?mail(?:ing)?|shar(?:e|ing)|provid(?:e|ing)|hand(?:ing)?)(?: over)?\b`;
-// Words up to the key, inside one instruction: a comma, "then", "when" or "paste" starts another one.
-const SAME = String.raw`(?:(?!\b(?:then|when|once|after|past(?:e|ed|ing))\b)[^,;:])`;
+// Words up to the key, inside one instruction: a comma, "then", "when", "if" or "paste" starts another one.
+const SAME = String.raw`(?:(?!\b(?:then|when|once|if|after|past(?:e|ed|ing))\b)[^,;:])`;
 const KEY_REQUESTS = [
   new RegExp(String.raw`${HAND} us\b${SAME}{0,60}?${KEY}`, 'gi'), // send us a Freshdesk API key
   new RegExp(String.raw`${HAND} ${SAME}{0,40}?${KEY}${SAME}{0,30}? (?:to|with) (?:us\b|\S+@colliedesk\.com)`, 'gi'), // share your API key with us
   new RegExp(String.raw`^(?!.*\bpast(?:e|ed|ing)\b).*?${KEY}.{0,80}?${HAND} it (?:to|with) us\b`, 'gi'), // create an API key and send it to us
+  new RegExp(String.raw`^(?!.*\bpast(?:e|ed|ing)\b).*?${KEY}.{0,80}?${HAND} us (?:the|that|your) key\b`, 'gi'), // create an API key and send us the key
+  new RegExp(String.raw`\breply\b${SAME}{0,40}? with (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // reply with your API key
   new RegExp(String.raw`\b(?:you send|send over) (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // you send an API key
   new RegExp(String.raw`\bwe need (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // we need your API key
 ];

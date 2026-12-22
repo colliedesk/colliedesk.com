@@ -12,7 +12,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Do we have to send you our Freshdesk API key?',
-    a: 'No. Never send it to us. You paste it in your own Colliedesk workspace. It is encrypted on our server and no screen shows it again. It is erased when the import ends. If you keep Colliedesk in sync with Freshdesk, it stays encrypted until the switch finishes or you stop the sync.',
+    a: 'No. Never send it to us. You paste it in your own Colliedesk workspace. It is encrypted on our server and no screen shows it again. It is erased when the import ends. If you keep Colliedesk in sync with Freshdesk, it is erased when the switch finishes or you stop the sync.',
   },
   {
     q: 'What does a done-for-you Freshdesk migration cost?',
@@ -44,7 +44,7 @@ Tickets (archived ones too, where your Freshdesk plan allows the archive API), r
 2. At a time we agree, you open **Settings > Data > Import from Freshdesk**, enter your Freshdesk address, paste the API key of a Freshdesk admin and select **Read account**. Leave **Keep Colliedesk in sync with Freshdesk until you switch** ticked.
 3. We select **Start import** within the hour and watch it until it ends. After an hour without a start, Colliedesk erases the key and you paste it again.
 4. You get the **reconcile report**: Freshdesk count vs Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment.
-5. You check your own tickets in Colliedesk while Freshdesk keeps running. New tickets, replies and notes come over from Freshdesk every 5 minutes.
+5. You check your own tickets in Colliedesk while Freshdesk keeps running. New tickets, replies and notes come over from Freshdesk every 5 minutes. Replies to these tickets stay in Freshdesk until you switch.
 6. On switch day you point your support address at Colliedesk, and we run the last catch-up and the final report.
 7. You close Freshdesk only when the final report matches. The key is erased when the switch finishes. If the last check is not OK, the key stays until a new check is OK or you select **Switch anyway**. Then deactivate our account in your workspace.
 

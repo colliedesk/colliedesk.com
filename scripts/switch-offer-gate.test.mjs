@@ -121,6 +121,8 @@ test('key request: a page that asks the customer to send us their API key fails'
     'Create a Freshdesk API key, then email it to us.',
     'Send us your Freshdesk <strong>API key</strong>.',
     'If you do not want to do it yourself, send us a Freshdesk API key.',
+    'Create an API key in Freshdesk and send us the key.',
+    'Reply to our email with your Freshdesk API key.',
     '- A Freshdesk API key from an admin profile. We use it only for the import; revoke it after the final report.',
   ]) {
     const findings = keyRequestFindings({ path: '/x', text });
@@ -148,5 +150,7 @@ test('key request: pasting the key in the own workspace, sending an invoice and 
     'You give your AI agent an API key with read access only.',
     'In Zendesk you give the app an API token.',
     'Do we have to send you our Freshdesk API key?',
+    'Send us an email if Freshdesk refuses the API key.',
+    'The API key stays in your workspace; send the final report to us.',
   ]) assert.deepEqual(keyRequestFindings({ path: '/x', text }), [], text);
 });
