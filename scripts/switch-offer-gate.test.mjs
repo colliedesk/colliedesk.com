@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  businessCardFindings, doneForYouFindings, keyRequestFindings, offerFindings, retiredClaimFindings, switchPageFindings, SWITCH_CALL,
-  SWITCH_PATH,
+  businessCardFindings, doneForYouFindings, keySentenceFindings, offerFindings, retiredClaimFindings, switchPageFindings,
+  SWITCH_CALL, SWITCH_PATH,
 } from './switch-offer-gate.mjs';
 
 // Fixtures written by hand from the owner's decision of 03/11/2026 and colliedesk.com#134: Business is
@@ -99,73 +99,35 @@ test('retired claims: the Unlimited plan and the "uptime commitment is coming" l
   assert.match(retiredClaimFindings({ path: '/x', text: 'no uptime number is stated until the written commitment is published.' })[0], /published/);
 });
 
-// Owner 27/11/2026: a customer's Freshdesk API key is dangerous to hold. The customer pastes it in their own
-// workspace. The failing lines are the ones the site published until 22/12/2026.
-test('key request: a page that asks the customer to send us their API key fails', () => {
+// Owner 27/11/2026: a customer's Freshdesk API key is dangerous to hold, so they paste it in their own
+// workspace and never send it to us. The refused lines are those the site published until 22/12/2026, and
+// wordings that a pattern for "send us your key" let through.
+const APPROVED = ['You never send us the key.', 'You paste your Freshdesk API key in your own Colliedesk workspace.'];
+
+test('key sentences: an approved sentence passes in Markdown and in HTML', () => {
   for (const text of [
-    'Send us a Freshdesk API key. Switch only when every count matches.',
-    'You create a Freshdesk API key and give it to us; we run the Colliedesk importer.',
-    '1. You create a Freshdesk API key from your Freshdesk profile and send it to us.',
-    '<li>You create a Freshdesk API key and send it to us. We run the import.</li>',
-    'You send an API key. The page estimates the time first.',
-    'Email us your Zendesk API token and we do the rest.',
-    'Share your Freshdesk API key with us.',
-    'Send your Freshdesk API key to us.',
-    'Email your Freshdesk API key to support@colliedesk.com.',
-    'We need your Freshdesk API key to start.',
-    'Provide us with a Freshdesk API key.',
-    'Send us your acme.freshdesk.com address and an API key.',
-    'Start by sending us your Freshdesk API key.',
-    'Send us your Freshdesk key.',
-    'Just send over your Zendesk API token.',
-    'Create a Freshdesk API key, then email it to us.',
-    'Send us your Freshdesk <strong>API key</strong>.',
-    'If you do not want to do it yourself, send us a Freshdesk API key.',
-    'Create an API key in Freshdesk and send us the key.',
-    'Reply to our email with your Freshdesk API key.',
-    'Send us your Freshdesk API keys.',
-    'Give Colliedesk your Freshdesk API key and we run the import.',
-    'Create a Freshdesk API key and send it over.',
-    'Create a Freshdesk API key, copy it and send it to us.',
-    'You do not run anything and just send us a Freshdesk API key.',
-    'Forward us your Freshdesk API key.',
-    'All we need is a Freshdesk API key.',
-    'Paste your Freshdesk API key in an email to us.',
-    '## What we need from you\n\n- A Freshdesk API key from an admin profile. Revoke it after the final report.\n- Your renewal date.',
-    '- A Freshdesk API key from an admin profile. We use it only for the import; revoke it after the final report.',
-  ]) {
-    const findings = keyRequestFindings({ path: '/x', text });
-    assert.equal(findings.length, 1, text);
-    assert.match(findings[0], /own workspace/);
-  }
+    '1. You paste your **Freshdesk API key** in your own Colliedesk workspace. We start the import.',
+    '<p class="lede">You never send us the key. We run the import.</p><li>You paste your <strong>Freshdesk API key</strong> in your own Colliedesk workspace.</li>',
+    'Send us your latest Freshdesk invoice. Search by keyword, with keyboard shortcuts.',
+    '<script>const key = "x";</script><style>.key { color: red }</style><p>We run the import.</p>',
+  ]) assert.deepEqual(keySentenceFindings({ path: '/x', text, approved: APPROVED }), [], text);
 });
 
-test('key request: pasting the key in the own workspace, sending an invoice and refusing the key pass', () => {
+test('key sentences: any other sentence about a key fails, however it is worded', () => {
   for (const text of [
-    'You paste a Freshdesk API key in your own workspace.',
-    'Never send us your Freshdesk API key.',
-    'Do not send us the API key: paste it in your own workspace.',
-    'Send us your latest Zendesk, Freshdesk, Help Scout or Intercom invoice from the last 3 months. The importer asks for an API key.',
-    'It sends no API key with the downloads.',
-    'Each user adds the URL and their own API key to the AI app by hand.',
-    'We never ask you to send us your API key.',
-    'You do not need to send us your API key.',
-    'You never have to send us the Freshdesk API key.',
-    'Please do not ever send us your API key.',
-    'Don&#x27;t email us your API key.',
-    'Email us when you have pasted the API key in your workspace.',
-    'Send us your renewal date, then paste the API key in your own workspace.',
-    'Paste the API key in your workspace, download the report and send it to us.',
-    'You give your AI agent an API key with read access only.',
-    'In Zendesk you give the app an API token.',
-    'Do we have to send you our Freshdesk API key?',
-    'Send us an email if Freshdesk refuses the API key.',
-    'The API key stays in your workspace; send the final report to us.',
-    'Create a Freshdesk API key, but never send it to us.',
-    'Your Freshdesk API key stays in your workspace; never send it to us.',
-    'Keep your Freshdesk API key to yourself and do not send it to us.',
-    'We do not need your Freshdesk API key.',
-    'You paste your Freshdesk API key there yourself, never in a message to us, and we run the import.',
-    '## What we need from you\n\n- Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.\n\n## Before you start\n\n- A Freshdesk API key.',
-  ]) assert.deepEqual(keyRequestFindings({ path: '/x', text }), [], text);
+    'Send us a Freshdesk API key. Switch only when every count matches.',
+    '1. You create a Freshdesk API key from your Freshdesk profile and send it to us.',
+    '- A Freshdesk API key from an admin profile. We use it only for the import.',
+    '<li>You send an API key. The page estimates the time first.</li>',
+    'You create a Freshdesk API key in your profile. Send it to us and we run the import.',
+    'Send us your Freshdesk address, your renewal date and an API key.',
+    'We&#x27;ll need your Freshdesk API-key to start.',
+    'Send us your Intercom access token.',
+    '<label>Freshdesk API key</label><input>',
+    '| You send us | Freshdesk API keys |',
+  ]) {
+    const findings = keySentenceFindings({ path: '/x', text, approved: APPROVED });
+    assert.equal(findings.length, 1, text);
+    assert.match(findings[0], /never sends it to us/);
+  }
 });

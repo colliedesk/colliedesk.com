@@ -95,44 +95,48 @@ export function retiredClaimFindings({ path, text }) {
 }
 
 // A customer's helpdesk API key opens every conversation they have, so it never passes through us (owner
-// 27/11/2026): the customer pastes it in their own workspace, where the app encrypts it and erases it later.
-// This catches a writer who asks for the key by habit. It reads the usual wordings clause by clause; it does
-// not understand English, so the review of the page stays the real check.
-const KEY = String.raw`\b(?:API|Freshdesk|Zendesk|Intercom|Help Scout)(?: admin)?(?: API)? (?:key|token)s?\b`;
-const HAND = String.raw`\b(?:send|give|e-?mail|share|provide|forward|hand|sending|giving|e-?mailing|sharing|providing|forwarding|handing)\b`;
-const US = String.raw`(?:us\b|Colliedesk\b(?! (?:Cloud|workspace|account|inbox))|\S+@colliedesk\.com)`;
-const ANY = '(?:an?|the|your)';
-const has = (...parts) => new RegExp(parts.join(''), 'i');
-// One clause that asks for the key by name.
-const ASKS_FOR_KEY = [
-  has(HAND, ' (?:over )?', US, '.*', KEY), // send us a Freshdesk API key
-  has(HAND, '.*', KEY, '.* (?:to|with) ', US), // share your API key with us
-  has(String.raw`\b(?:you send|send over) `, ANY, '.*', KEY), // you send an API key
-  has(String.raw`\bwe need (?:is )?`, ANY, '.*', KEY), // we need your API key
-  has(String.raw`\breply\b.* with `, ANY, '.*', KEY), // reply with your API key
-  has(String.raw`\bpaste\b.*`, KEY, '.* in ', ANY, ' (?:e-?mail|message|chat|reply)'), // paste the key in an email
+// 27/11/2026): the customer pastes it in their own workspace. Which wordings ask for the key cannot be told
+// by a pattern, so on the pages that offer to run the migration every sentence about a key is listed here,
+// and a new or changed one fails until a person or a reviewer has read it against that rule.
+export const KEY_PAGES = ['index', 'migrate/freshdesk/done-for-you', SWITCH_PATH.slice(1)];
+export const KEY_SENTENCES = [
+  // Who holds the customer's key.
+  'You paste your Freshdesk API key in your own Colliedesk workspace.',
+  'Paste your Freshdesk API key in your own Colliedesk workspace.',
+  'You never send us the key.',
+  'You invite us to your Colliedesk workspace as an admin and, at a time we agree, paste your Freshdesk API key there.',
+  'At a time we agree, you open Settings > Data > Import from Freshdesk, enter your Freshdesk address, paste the API key of a Freshdesk admin and select Read account.',
+  'At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.',
+  'Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.',
+  'Do we have to send you our Freshdesk API key?',
+  // When it is erased.
+  'After an hour without a start, Colliedesk erases the key and you paste it again.',
+  'The key is erased when the switch finishes.',
+  'If the last check is not OK, the key stays until a new check is OK or you select Switch anyway.',
+  'Then deactivate our account in your workspace, and reset the API key in Freshdesk.',
+  'A reset disconnects every other app that uses the same key.',
+  // Our own Freshdesk account, in the import we ran on it.
+  'Freshdesk refused to let our API key read archived tickets (HTTP 403).',
+  'The status was UNVERIFIED, because Freshdesk refused to let the API key read archived tickets, so 13 ticket numbers were left to check by hand.',
+  // The team's own AI provider key, in the plan summary on the home page.
+  'AI reply drafts and triage included, or your own key',
+  'Up to 10 agents, no per-agent fees; 20 GiB of attachments, imported files included; AI reply drafts and triage included, or your own key; 30-day money-back guarantee.',
 ];
-// One clause that hands over what the clause before it named: "create an API key and send it to us".
-const HANDS_IT_OVER = has(HAND, ' (?:(?:it|them|(?:the|that|your) keys?) (?:over|(?:to|with) ', US, ')|', US, ' (?:it|them|(?:the|that|your) keys?))');
-const REFUSES = /\b(?:never|not|nobody|no need|don't|doesn't)\b/i;
-// "and an API key" continues a list; "and send it" starts a new instruction.
-const CLAUSES = /[,;:]|\b(?:but|then|when|if|once|after)\b|\band\b(?! (?:an?|the|your)\b)/i;
+const KEY = /\bkeys?\b|\b(?:API|access)[- ]tokens?\b/i;
 
-/** Findings for a page, twin or llms file that asks the customer to send us their API key. */
-export function keyRequestFindings({ path, text }) {
-  const plain = decode(text).replace(/<\/?(?:strong|em|b|i|code|a|span)\b[^>]*>|\*\*|`/g, '');
-  const found = new Set();
-  for (const sentence of plain.split(/[.!?](?=\s|$|["<])|[\n<>]/)) {
-    let keyNamed = false;
-    for (const clause of sentence.split(CLAUSES).filter((c) => c.trim())) {
-      const asks = ASKS_FOR_KEY.some((pattern) => pattern.test(clause)) || (keyNamed && HANDS_IT_OVER.test(clause));
-      if (asks && !REFUSES.test(clause)) found.add(sentence.trim());
-      keyNamed = has(KEY).test(clause) || (keyNamed && /\bit\b/i.test(clause));
-    }
-  }
-  // The list of what the customer brings: a key is there only for them to paste.
-  for (const [, list] of plain.matchAll(/^## What we need from you\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) {
-    for (const line of list.split('\n')) if (has(KEY).test(line) && !/\bpaste\b/i.test(line)) found.add(line.trim());
-  }
-  return [...found].map((words) => `${path}: asks the customer to send us their API key ("${words}"); they paste it in their own workspace`);
+/** The visible sentences of a built page or its Markdown twin, without markup. */
+function sentencesOf(text) {
+  const plain = decode(text
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<meta\b[^>]*\bcontent="([^"]*)"[^>]*>/g, '\n$1\n')
+    .replace(/<\/?(?:strong|em|b|i|code|a|span)\b[^>]*>|\*\*|`/g, '')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')).replace(/&gt;/g, '>').replace(/&lt;/g, '<');
+  return plain.split(/(?<=[.!?])\s+|\n/).map((line) => line.replace(/^\s*(?:#+|>|[-*]|\d+\.)\s+/, '').trim());
+}
+
+/** Findings for a page or twin that offers to run the migration: its sentences about a key that nobody approved. */
+export function keySentenceFindings({ path, text, approved = KEY_SENTENCES }) {
+  const unknown = new Set(sentencesOf(text).filter((sentence) => KEY.test(sentence) && !approved.includes(sentence)));
+  return [...unknown].map((sentence) => `${path}: new sentence about a key: "${sentence}". The customer pastes the key in their own workspace and never sends it to us; if this sentence keeps to that, add it to KEY_SENTENCES in scripts/switch-offer-gate.mjs`);
 }
