@@ -125,9 +125,16 @@ test('key sentences: any other sentence about a key fails, however it is worded'
     'Send us your Intercom access token.',
     '<label>Freshdesk API key</label><input>',
     '| You send us | Freshdesk API keys |',
+    'You never send us the key. Or send it to us and we paste it for you.',
+    'No. You can also email it to support@colliedesk.com if that is easier.',
+    'Send us your Freshdesk credentials.',
+    'Send us your Freshdesk password.',
+    'Give us API access to your Freshdesk account.',
+    'We need admin access to your Freshdesk account.',
+    'Send us your `FRESHDESK_API_KEY`.',
   ]) {
     const findings = keySentenceFindings({ path: '/x', text, approved: APPROVED });
-    assert.equal(findings.length, 1, text);
-    assert.match(findings[0], /never sends it to us/);
+    assert.ok(findings.length > 0, text);
+    for (const finding of findings) assert.match(finding, /never sends it to us/);
   }
 });

@@ -96,7 +96,7 @@ export function retiredClaimFindings({ path, text }) {
 
 // A customer's helpdesk API key opens every conversation they have, so it never passes through us (owner
 // 27/11/2026): the customer pastes it in their own workspace. Which wordings ask for the key cannot be told
-// by a pattern, so on the pages that offer to run the migration every sentence about a key is listed here,
+// by a pattern, so on the pages that say how we run the migration every sentence about a key is listed here,
 // and a new or changed one fails until a person or a reviewer has read it against that rule.
 export const KEY_PAGES = ['index', 'migrate/freshdesk/done-for-you', SWITCH_PATH.slice(1)];
 export const KEY_SENTENCES = [
@@ -104,6 +104,7 @@ export const KEY_SENTENCES = [
   'You paste your Freshdesk API key in your own Colliedesk workspace.',
   'Paste your Freshdesk API key in your own Colliedesk workspace.',
   'You never send us the key.',
+  'Never send it to us.',
   'You invite us to your Colliedesk workspace as an admin and, at a time we agree, paste your Freshdesk API key there.',
   'At a time we agree, you open Settings > Data > Import from Freshdesk, enter your Freshdesk address, paste the API key of a Freshdesk admin and select Read account.',
   'At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.',
@@ -122,7 +123,8 @@ export const KEY_SENTENCES = [
   'AI reply drafts and triage included, or your own key',
   'Up to 10 agents, no per-agent fees; 20 GiB of attachments, imported files included; AI reply drafts and triage included, or your own key; 30-day money-back guarantee.',
 ];
-const KEY = /\bkeys?\b|\b(?:API|access)[- ]tokens?\b/i;
+// A key by any of its names, or "send it to us" after a sentence that named one.
+const KEY = /\bkeys?\b|api_?keys?\b|\b(?:API|access)[- ]tokens?\b|\b(?:credentials|passwords?)\b|\b(?:API|admin) access\b|\b(?:send|e-?mail|give|share|forward) (?:it|them) (?:to|with) (?:us\b|\S+@)/i;
 
 /** The visible sentences of a built page or its Markdown twin, without markup. */
 function sentencesOf(text) {
