@@ -10,7 +10,7 @@ import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.m
 import { llmsPriceFindings, priceComparisonFindings } from './price-comparison-gate.mjs';
 import { REDIRECTS } from '../src/lib/redirects.mjs';
 import {
-  businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
+  businessCardFindings, doneForYouFindings, keyRequestFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
 } from './switch-offer-gate.mjs';
 
 const ORIGIN = 'https://colliedesk.com';
@@ -346,6 +346,7 @@ if (foundingOpen) {
   for (const file of files.filter(ownCopy)) {
     const text = readFileSync(file, 'utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g, (m) => (m.includes('ld+json') ? m : ''));
     for (const finding of retiredClaimFindings({ path: file.slice(outDir.length - 1), text })) fail(finding);
+    for (const finding of keyRequestFindings({ path: file.slice(outDir.length - 1), text })) fail(finding);
   }
 }
 

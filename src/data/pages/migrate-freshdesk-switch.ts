@@ -39,7 +39,7 @@ You get a **reconcile report**: the Freshdesk count and the Colliedesk count for
 ## How the switch works
 
 1. Book a 30-minute call with the founder. We look at the size of your Freshdesk account, your renewal date and the first queue to move.
-2. You create a Freshdesk API key and send it to us. We run the import into your Colliedesk Cloud workspace.
+2. You invite us to your Colliedesk Cloud workspace as an admin and paste your Freshdesk API key there yourself. You never send it to us. We run the import from your workspace.
 3. You check the reconcile report and a sample of your own tickets.
 4. Your team answers one queue in Colliedesk. Freshdesk keeps running for the rest.
 5. When your team answers its first real ticket in Colliedesk, you pick Team 25 or Business and pay. Not before.

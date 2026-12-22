@@ -93,3 +93,27 @@ export function retiredClaimFindings({ path, text }) {
   if (UPTIME_PENDING.test(text)) findings.push(`${path}: says the uptime commitment is still coming; it is published in /terms#availability (99.9% a month)`);
   return findings;
 }
+
+// A customer's helpdesk API key opens every conversation they have, so it never passes through us (owner
+// 27/11/2026): the customer pastes it in their own workspace, where the app encrypts it and erases it when
+// the import ends or the team switches. A page that asks for the key contradicts that.
+const KEY = String.raw`\bAPI (?:key|token)\b`;
+const HAND_OVER = String.raw`\b(?:send|give|e-?mail|share|hand)\b`;
+const KEY_REQUESTS = [
+  new RegExp(String.raw`${HAND_OVER} us\b[^.!?\n]{0,60}${KEY}`, 'gi'),
+  new RegExp(String.raw`${KEY}[^.!?\n]{0,80}${HAND_OVER} (?:it|them) (?:to|with) us\b`, 'gi'),
+  new RegExp(String.raw`\byou (?:send|give|e-?mail|share) (?:an?|the|your)\b[^.!?\n]{0,30}${KEY}`, 'gi'),
+];
+const REFUSED = /\b(?:never|not|don't|no need to)\s+$/i;
+
+/** Findings for a page, twin or llms file that asks the customer to send us their API key. */
+export function keyRequestFindings({ path, text }) {
+  const plain = decode(text);
+  const seen = new Set();
+  for (const pattern of KEY_REQUESTS) {
+    for (const match of plain.matchAll(pattern)) {
+      if (!REFUSED.test(plain.slice(Math.max(0, match.index - 20), match.index))) seen.add(match[0].replace(/\s+/g, ' '));
+    }
+  }
+  return [...seen].map((words) => `${path}: asks the customer to send us their API key ("${words}"); they paste it in their own workspace`);
+}
