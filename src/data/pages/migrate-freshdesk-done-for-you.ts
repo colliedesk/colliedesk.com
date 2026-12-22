@@ -19,6 +19,10 @@ const faq: Faq[] = [
     a: 'The Freshdesk importer is available now, and Colliedesk Cloud is generally available. Founding migrations start during your free trial, and you pay after your first real ticket. Tell us your renewal date so we plan before it.',
   },
   {
+    q: 'Has the importer run on a real Freshdesk account?',
+    a: 'Yes, on our own. On 29 October 2026 it copied 388 of 388 tickets, 451 of 451 messages and 74 of 74 attachments, three times with the same counts. The status was UNVERIFIED, because Freshdesk refused to let the API key read archived tickets, so 13 ticket numbers were left to check by hand. [See the counts and the report](#one-real-import-with-its-report).',
+  },
+  {
     q: 'What if something does not arrive?',
     a: 'Then the migration has failed and you keep using Freshdesk. The reconcile report compares counts for every kind of record and a checksum for every attachment; one mismatch is a failure, not a footnote.',
   },
@@ -38,6 +42,26 @@ Tickets (archived ones included), replies, private notes, attachments, tags, con
 4. You check your own tickets in Colliedesk while Freshdesk keeps running.
 5. On switch day we run a catch-up import of everything that changed since step 2, and you point your support address at Colliedesk.
 6. You close Freshdesk only when the final report matches. Then revoke the API key.
+
+## One real import, with its report
+
+On 29 October 2026 we imported our own Freshdesk account into a Colliedesk Cloud workspace. HC Labs, the company behind Colliedesk, had used it for customer support. We ran the import three times and undid the first two. All three gave the same counts:
+
+| Record | In Freshdesk | In Colliedesk | Failed |
+|---|---:|---:|---:|
+| Tickets | 388 | 388 | 0 |
+| Messages (replies, notes, forwards) | 451 | 451 | 0 |
+| Contacts | 37 | 37 | 0 |
+| Companies, kept as the contact's organization | 6 | 6 | 0 |
+| Attachments | 74 | 74 | 0 |
+| Images inside messages | 11 | 11 | 0 |
+
+- **Files:** all 74 attachments, 11,385,147 bytes, were read back from storage and their SHA-256 checked. So were the 11 images.
+- **Time:** the third run took 27 minutes. In its last pass, 4 min 54 s of 5 min 13 s went to waiting for Freshdesk's API limit.
+- **Undo:** the first undo removed all 388 conversations and 37 contacts.
+- **Status: UNVERIFIED, not OK.** Freshdesk refused to let our API key read archived tickets (HTTP 403). The importer could not prove that none existed, so it did not say OK. It listed 13 ticket numbers to check by hand.
+
+This was a small account with no help center articles, time entries or canned responses, so the run says nothing about those. Read [the full report of the third run](/receipts/freshdesk-import-2026-10-29.txt), unedited, or [the counts as CSV](/receipts/freshdesk-import-2026-10-29.csv). Its start time is the start of the last pass.
 
 ## What it costs
 
@@ -67,11 +91,12 @@ const page: Page = {
   title: 'Freshdesk migration done for you, with a reconcile report',
   description:
     `We move your Freshdesk tickets, replies, notes and attachments and prove nothing was lost with a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
-  summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch; available now',
+  summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch, with the report of one real import; available now',
   eyebrow: 'Migrate · Done for you',
   h1: 'Send us a Freshdesk API key. Switch only when every count matches.',
   lede: 'We import everything and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
   cta: true,
+  updated: '2026-12-22',
   body,
   faq,
 };
