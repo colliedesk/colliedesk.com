@@ -60,7 +60,7 @@ Three problems followed:
 2. **Clients without tool search pay for the whole list on every request.** That is about 600 KB of tool definitions in the model's context before the agent reads one conversation.
 3. **Some clients refuse the list.** VS Code stops at 128 tools per request unless virtual tools are on.
 
-For scale, the [helpdesk MCP servers we compared](/helpdesk-mcp-server) publish 16 tools (Intercom) and 37 (Freshdesk).
+For scale, the [helpdesk MCP servers we compared](/helpdesk-mcp-server) publish 19 tools (Intercom) and 37 (Freshdesk).
 
 ## Step 1: measure before cutting
 
@@ -152,7 +152,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Too many MCP tools: 315 to 55',
   path: '/mcp-server-too-many-tools',
-  updated: '2026-12-04',
+  updated: '2026-12-22',
   section: 'Product',
   byline: true,
   title: 'MCP server with too many tools: how we cut 315 to 55',

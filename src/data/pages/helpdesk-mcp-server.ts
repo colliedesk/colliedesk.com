@@ -5,7 +5,7 @@ import { CLAUDE_DIRECTORY_URL, MCP_URL } from './home-sections';
 import { mcpToolCount } from './repo-docs';
 
 // Vendor facts were read on their own documentation on READ; the links are in the Sources section.
-const READ = '25 November 2026';
+const READ = '22 December 2026';
 const TOOLS = mcpToolCount();
 
 const FRESHDESK_MCP = 'https://support.freshdesk.com/support/solutions/articles/50000012670';
@@ -42,9 +42,9 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `Colliedesk, Freshdesk, Zendesk, Help Scout and Intercom each run an MCP server that your AI agent can connect to. Two of them name a tool that sends a reply to a customer: Colliedesk (\`colliedesk_reply_send\`, one of ${TOOLS} tools) and Freshdesk (\`replyTicket\`, one of 37).
+const body = `Colliedesk, Freshdesk, Zendesk, Help Scout and Intercom each run an MCP server that Claude or another AI agent can connect to. Two of them name a tool that sends a reply to a customer: Colliedesk (\`colliedesk_reply_send\`, one of ${TOOLS} tools) and Freshdesk (\`replyTicket\`, one of 37).
 
-Three publish a tool count: Intercom 16, Freshdesk 37 and Colliedesk ${TOOLS}. Zendesk and Help Scout do not.
+Three publish a tool count: Intercom 19, Freshdesk 37 and Colliedesk ${TOOLS}. Zendesk and Help Scout do not.
 
 Every row below comes from the vendor's own documentation, read on ${READ}. Where the documentation does not say, the cell says "not stated".
 
@@ -56,7 +56,7 @@ Every row below comes from the vendor's own documentation, read on ${READ}. Wher
 | [Freshdesk](${FRESHDESK_MCP}) | Generally available since 10 September 2026 | \`https://<subdomain>.freshdesk.com/mcp\` | 37 in the tool table | Yes: \`replyTicket\` |
 | [Zendesk](${ZENDESK_MCP}) | Early access program | \`https://<subdomain>.zendesk.com/mcp\` | Not stated; up to 150 tools and AI agents on one pre-built connection | Not stated. It creates and updates tickets after a person confirms. |
 | [Help Scout](${HELP_SCOUT_MCP}) | Generally available | \`https://mcp.helpscout.net/mcp\` | Not stated | No. New connections are read-only; a few early accounts kept write tools. |
-| [Intercom](${INTERCOM_MCP}) | Live | \`https://mcp.intercom.com/mcp\` (US), \`https://mcp.eu.intercom.com/mcp\` (EU) | 16, plus 5 Fin Operator tools on an OAuth connection when the workspace has Fin Operator | No. It adds an internal note and writes help articles. |
+| [Intercom](${INTERCOM_MCP}) | Live | \`https://mcp.intercom.com/mcp\` (US), \`https://mcp.eu.intercom.com/mcp\` (EU) | 19, plus 5 Fin Operator tools on an OAuth connection when the workspace has Fin Operator | No. It adds an internal note, closes, snoozes, reopens or assigns a conversation, and writes help articles. |
 
 ## Sign-in, plans and limits
 
@@ -67,6 +67,24 @@ Every row below comes from the vendor's own documentation, read on ${READ}. Wher
 | Zendesk | OAuth | Suite Team and up, Support Team and up. Free during early access. |
 | Help Scout | OAuth, each person as themselves | Standard, Plus and Pro. Report tools need Plus or Pro. |
 | Intercom | OAuth, or a bearer token | US and EU workspaces. AU workspaces are not supported yet. Plans are not stated. |
+
+## Colliedesk MCP server: what it can do
+
+Once connected, Claude can read, tag and assign tickets, reply to the customer with \`colliedesk_reply_send\`, or leave a draft for a person to send. Colliedesk lists ${TOOLS} tools in [its MCP guide](/docs/mcp), each with the permission it needs. They cover the inbox, private notes, replies, saved replies, customers, the help center and workspace settings. An app gets the daily inbox toolset by default and adds the others in the URL, for example \`?toolsets=kb\`. [Why we split the list, and what it saved](/mcp-server-too-many-tools).
+
+To connect an AI app:
+
+1. On Colliedesk Cloud, in Claude, open [Colliedesk in the Claude directory](${CLAUDE_DIRECTORY_URL}) and choose **Connect**. In Codex, Cursor, VS Code or ChatGPT, add a remote MCP server with the URL \`${MCP_URL}\`. A self-hosted Colliedesk is added the same way with \`https://<your-domain>/mcp\`.
+2. A Colliedesk page opens in your browser. Check the app name and the workspace, then choose **Allow**.
+3. Ask the agent: "Triage the open conversations nobody owns. Tag billing questions with \`billing\` and leave a note with a summary."
+
+Three limits are written in the guide:
+
+- A token never does more than the person who made it can do right now.
+- Only a person creates a token. No tool makes one.
+- An app you do not use for 30 days is disconnected.
+
+Paste \`${MCP_URL}\` into Claude, Codex or Cursor after you [start the 14-day trial, no card](${TRIAL_HREF}).
 
 ## Zendesk MCP server: what it can do
 
@@ -84,12 +102,12 @@ Many results for "Zendesk MCP" describe the Zendesk MCP client instead. That is 
 
 ## Intercom MCP server: what it can do
 
-Intercom's MCP server reads conversations, contacts and companies, and writes help articles and internal notes. Source: [Intercom developer guide](${INTERCOM_MCP}), read ${READ}.
+Intercom's MCP server reads conversations, contacts and companies. It writes help articles and internal notes, and closes, snoozes, reopens or assigns a conversation. Source: [Intercom developer guide](${INTERCOM_MCP}), read ${READ}.
 
-- **Server URL:** \`https://mcp.intercom.com/mcp\` for a US workspace (\`app.intercom.com\`), \`https://mcp.eu.intercom.com/mcp\` for an EU workspace (\`app.eu.intercom.com\`). AU workspaces are not supported yet. Intercom's [connector page](${INTERCOM_CONNECTOR}) still says US-hosted workspaces only; the developer guide lists both.
+- **Server URL:** \`https://mcp.intercom.com/mcp\` for a US workspace (\`app.intercom.com\`), \`https://mcp.eu.intercom.com/mcp\` for an EU workspace (\`app.eu.intercom.com\`). AU workspaces are not supported yet.
 - **Sign-in:** OAuth in the browser, or a bearer token from an Intercom app.
-- **Tools:** 16. The ones that write are \`create_article\`, \`update_article\` and \`add_internal_note\`. Each write is attributed to the teammate the connection acts as.
-- **Can it send a reply?** No. \`add_internal_note\` is visible to teammates only. A note on a snoozed conversation assigned to someone else reopens it.
+- **Tools:** 19. The ones that change your workspace are \`create_article\`, \`update_article\`, \`add_internal_note\` and \`update_conversation\`. Each acts as the teammate who connected.
+- **Can it send a reply?** No. \`add_internal_note\` is visible to teammates only, and \`update_conversation\` sends nothing to the customer. A note on a snoozed conversation assigned to someone else reopens it.
 - **Fin Operator:** an OAuth connection also lists 5 Fin Operator tools. They run only when the workspace has Fin Operator and you may use it in Intercom. \`send_operator_message\` uses Operator credits.
 - **Plans:** not stated.
 
@@ -113,24 +131,6 @@ A read-only server is fine for "summarize this week's refund tickets". It cannot
 
 Zendesk lets an admin pick the tools per connection, and Freshdesk has no per-tool limit; both are in their sections above.
 
-## What the Colliedesk server does
-
-Colliedesk lists ${TOOLS} tools in [its MCP guide](/docs/mcp), each with the permission it needs. They cover the inbox, private notes, replies, saved replies, customers, the help center and workspace settings. An app gets the daily inbox toolset by default and adds the others in the URL, for example \`?toolsets=kb\`. [Why we split the list, and what it saved](/mcp-server-too-many-tools).
-
-To connect an AI app:
-
-1. On Colliedesk Cloud, in Claude, open [Colliedesk in the Claude directory](${CLAUDE_DIRECTORY_URL}) and choose **Connect**. In Codex, Cursor, VS Code or ChatGPT, add a remote MCP server with the URL \`${MCP_URL}\`. A self-hosted Colliedesk is added the same way with \`https://<your-domain>/mcp\`.
-2. A Colliedesk page opens in your browser. Check the app name and the workspace, then choose **Allow**.
-3. Ask the agent: "Triage the open conversations nobody owns. Tag billing questions with \`billing\` and leave a note with a summary."
-
-Three limits are written in the guide:
-
-- A token never does more than the person who made it can do right now.
-- Only a person creates a token. No tool makes one.
-- An app you do not use for 30 days is disconnected.
-
-Paste \`${MCP_URL}\` into Claude, Codex or Cursor after you [start the 14-day trial, no card](${TRIAL_HREF}).
-
 ## When another helpdesk fits better
 
 - You already run Freshdesk on Growth or higher, and 1,200 actions a year is enough. The server is on by default. Check your version first: the FAQ lists Freshdesk variants from before 2021 as not supported.
@@ -153,14 +153,14 @@ const page: Page = {
   jsonLd: [],
   name: 'Helpdesk MCP servers compared',
   path: '/helpdesk-mcp-server',
-  updated: '2026-11-25',
+  updated: '2026-12-22',
   section: 'Compare',
-  title: `Helpdesk MCP servers compared: 16 tools to ${TOOLS}`,
+  title: 'Helpdesk MCP servers: which let Claude answer tickets',
   description:
     'Colliedesk, Freshdesk, Zendesk, Help Scout and Intercom each have an MCP server. See the URL, sign-in, tool count, limits and which two name a reply tool.',
   summary: 'Five helpdesk MCP servers compared from vendor docs: URL, sign-in, tool count, plans, limits and which can reply to a customer.',
   eyebrow: `Compared from vendor docs, ${READ}`,
-  h1: `Which helpdesk has an MCP server? 5 compared, from 16 tools to ${TOOLS}`,
+  h1: 'Which helpdesk has an MCP server so Claude can answer support tickets? 5 compared',
   lede: 'Two of the five name a tool that sends a reply to a customer. One is read-only. One counts every call against a yearly allowance.',
   cta: true,
   ctaCall: { href: '/docs/mcp', label: 'Read the MCP guide' },
