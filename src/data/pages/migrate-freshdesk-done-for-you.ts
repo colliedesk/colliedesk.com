@@ -19,6 +19,10 @@ const faq: Faq[] = [
     a: 'The Freshdesk importer is available now, and Colliedesk Cloud is generally available. Founding migrations start during your free trial, and you pay after your first real ticket. Tell us your renewal date so we plan before it.',
   },
   {
+    q: 'Has the importer run on a real Freshdesk account?',
+    a: 'Yes, on our own. On 29 October 2026 it copied 388 of 388 tickets, 451 of 451 messages and 74 of 74 attachments, three times with the same counts. The status was UNVERIFIED, because Freshdesk refused to let the API key read archived tickets, so 13 ticket numbers were left to check by hand. [See the counts and the report](#one-real-import-with-its-report).',
+  },
+  {
     q: 'What if something does not arrive?',
     a: 'Then the migration has failed and you keep using Freshdesk. The reconcile report compares counts for every kind of record and a checksum for every attachment; one mismatch is a failure, not a footnote.',
   },
@@ -28,7 +32,7 @@ const body = `> **Status:** the Freshdesk importer is available now. Done-for-yo
 
 ## What we move
 
-Tickets (archived ones included), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. The data model and the command are public: [import guide](/docs/import-freshdesk).
+Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. The data model and the command are public: [import guide](/docs/import-freshdesk).
 
 ## How it works
 
@@ -38,6 +42,26 @@ Tickets (archived ones included), replies, private notes, attachments, tags, con
 4. You check your own tickets in Colliedesk while Freshdesk keeps running.
 5. On switch day we run a catch-up import of everything that changed since step 2, and you point your support address at Colliedesk.
 6. You close Freshdesk only when the final report matches. Then revoke the API key.
+
+## One real import, with its report
+
+On 29 October 2026 we imported our own Freshdesk account into a Colliedesk Cloud workspace. HC Labs, the company behind Colliedesk, had used it for customer support. We ran the import three times and undid the first two. All three gave the same counts:
+
+| Record | In Freshdesk | In Colliedesk | Failed |
+|---|---:|---:|---:|
+| Tickets | 388 | 388 | 0 |
+| Messages (each ticket's first message, replies, notes, forwards) | 451 | 451 | 0 |
+| Contacts | 37 | 37 | 0 |
+| Companies, kept as the contact's organization | 6 | 6 | 0 |
+| Attachments | 74 | 74 | 0 |
+| Images inside messages | 11 | 11 | 0 |
+
+- **Files:** all 74 attachments, 11,385,147 bytes, were read back from storage and their SHA-256 checked. So were the 11 images.
+- **Time:** the three runs took 34, 35 and 27 minutes. Freshdesk's API limit made each one wait.
+- **Undo:** the first undo removed all 388 conversations and 37 contacts.
+- **Status: UNVERIFIED, not OK.** Freshdesk refused to let our API key read archived tickets (HTTP 403). Some Freshdesk plans do not allow it. The importer could not prove that none existed, so it did not say OK. It listed the 13 ticket numbers Freshdesk did not return: each is a deleted or an archived ticket. If your plan refuses too, your report also says UNVERIFIED, and you look up the listed numbers before you close Freshdesk.
+
+This was a small account with no help center articles, time entries or canned responses, so the run says nothing about those. Read [the full report of the third run](/receipts/freshdesk-import-2026-10-29.txt), unedited except for our workspace name, or [the counts as CSV](/receipts/freshdesk-import-2026-10-29.csv). The report's times cover only the last pass of the import, so they show 5 minutes, not 27.
 
 ## What it costs
 
@@ -66,12 +90,13 @@ const page: Page = {
   section: 'Migrate',
   title: 'Freshdesk migration done for you, with a reconcile report',
   description:
-    `We move your Freshdesk tickets, replies, notes and attachments and prove nothing was lost with a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
-  summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch; available now',
+    `We move your Freshdesk tickets, replies, notes and attachments and count every record on both sides in a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
+  summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch, with the report of one real import; available now',
   eyebrow: 'Migrate · Done for you',
   h1: 'Send us a Freshdesk API key. Switch only when every count matches.',
   lede: 'We import everything and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
   cta: true,
+  updated: '2026-12-22',
   body,
   faq,
 };
