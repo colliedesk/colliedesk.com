@@ -1,7 +1,7 @@
 # Freshdesk import: UNVERIFIED
 
 - Source: hclabs.freshdesk.com
-- Workspace: import-rehearsal-261029
+- Workspace: (our workspace name, removed)
 - Started: 2026-10-29T06:57:41Z
 - Finished: 2026-10-29T07:02:54Z
 

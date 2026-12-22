@@ -32,7 +32,7 @@ const body = `> **Status:** the Freshdesk importer is available now. Done-for-yo
 
 ## What we move
 
-Tickets (archived ones included), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. The data model and the command are public: [import guide](/docs/import-freshdesk).
+Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. The data model and the command are public: [import guide](/docs/import-freshdesk).
 
 ## How it works
 
@@ -50,18 +50,18 @@ On 29 October 2026 we imported our own Freshdesk account into a Colliedesk Cloud
 | Record | In Freshdesk | In Colliedesk | Failed |
 |---|---:|---:|---:|
 | Tickets | 388 | 388 | 0 |
-| Messages (replies, notes, forwards) | 451 | 451 | 0 |
+| Messages (each ticket's first message, replies, notes, forwards) | 451 | 451 | 0 |
 | Contacts | 37 | 37 | 0 |
 | Companies, kept as the contact's organization | 6 | 6 | 0 |
 | Attachments | 74 | 74 | 0 |
 | Images inside messages | 11 | 11 | 0 |
 
 - **Files:** all 74 attachments, 11,385,147 bytes, were read back from storage and their SHA-256 checked. So were the 11 images.
-- **Time:** the third run took 27 minutes. In its last pass, 4 min 54 s of 5 min 13 s went to waiting for Freshdesk's API limit.
+- **Time:** the three runs took 34, 35 and 27 minutes. Freshdesk's API limit made each one wait.
 - **Undo:** the first undo removed all 388 conversations and 37 contacts.
-- **Status: UNVERIFIED, not OK.** Freshdesk refused to let our API key read archived tickets (HTTP 403). The importer could not prove that none existed, so it did not say OK. It listed 13 ticket numbers to check by hand.
+- **Status: UNVERIFIED, not OK.** Freshdesk refused to let our API key read archived tickets (HTTP 403). Some Freshdesk plans do not allow it. The importer could not prove that none existed, so it did not say OK. It listed the 13 ticket numbers Freshdesk did not return: each is a deleted or an archived ticket. If your plan refuses too, your report also says UNVERIFIED, and you look up the listed numbers before you close Freshdesk.
 
-This was a small account with no help center articles, time entries or canned responses, so the run says nothing about those. Read [the full report of the third run](/receipts/freshdesk-import-2026-10-29.txt), unedited, or [the counts as CSV](/receipts/freshdesk-import-2026-10-29.csv). Its start time is the start of the last pass.
+This was a small account with no help center articles, time entries or canned responses, so the run says nothing about those. Read [the full report of the third run](/receipts/freshdesk-import-2026-10-29.txt), unedited except for our workspace name, or [the counts as CSV](/receipts/freshdesk-import-2026-10-29.csv). The report's times cover only the last pass of the import, so they show 5 minutes, not 27.
 
 ## What it costs
 
@@ -90,7 +90,7 @@ const page: Page = {
   section: 'Migrate',
   title: 'Freshdesk migration done for you, with a reconcile report',
   description:
-    `We move your Freshdesk tickets, replies, notes and attachments and prove nothing was lost with a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
+    `We move your Freshdesk tickets, replies, notes and attachments and count every record on both sides in a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
   summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch, with the report of one real import; available now',
   eyebrow: 'Migrate · Done for you',
   h1: 'Send us a Freshdesk API key. Switch only when every count matches.',
