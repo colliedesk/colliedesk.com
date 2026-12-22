@@ -123,6 +123,15 @@ test('key request: a page that asks the customer to send us their API key fails'
     'If you do not want to do it yourself, send us a Freshdesk API key.',
     'Create an API key in Freshdesk and send us the key.',
     'Reply to our email with your Freshdesk API key.',
+    'Send us your Freshdesk API keys.',
+    'Give Colliedesk your Freshdesk API key and we run the import.',
+    'Create a Freshdesk API key and send it over.',
+    'Create a Freshdesk API key, copy it and send it to us.',
+    'You do not run anything and just send us a Freshdesk API key.',
+    'Forward us your Freshdesk API key.',
+    'All we need is a Freshdesk API key.',
+    'Paste your Freshdesk API key in an email to us.',
+    '## What we need from you\n\n- A Freshdesk API key from an admin profile. Revoke it after the final report.\n- Your renewal date.',
     '- A Freshdesk API key from an admin profile. We use it only for the import; revoke it after the final report.',
   ]) {
     const findings = keyRequestFindings({ path: '/x', text });
@@ -152,5 +161,11 @@ test('key request: pasting the key in the own workspace, sending an invoice and 
     'Do we have to send you our Freshdesk API key?',
     'Send us an email if Freshdesk refuses the API key.',
     'The API key stays in your workspace; send the final report to us.',
+    'Create a Freshdesk API key, but never send it to us.',
+    'Your Freshdesk API key stays in your workspace; never send it to us.',
+    'Keep your Freshdesk API key to yourself and do not send it to us.',
+    'We do not need your Freshdesk API key.',
+    'You paste your Freshdesk API key there yourself, never in a message to us, and we run the import.',
+    '## What we need from you\n\n- Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.\n\n## Before you start\n\n- A Freshdesk API key.',
   ]) assert.deepEqual(keyRequestFindings({ path: '/x', text }), [], text);
 });

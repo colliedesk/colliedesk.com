@@ -14,7 +14,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can we keep Freshdesk while we test?',
-    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. We run the import again to catch up, and it never copies a ticket twice. You switch your support address only when your team is sure.',
+    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. New tickets and replies come over from Freshdesk every 5 minutes, and no ticket is copied twice. You switch your support address only when your team is sure.',
   },
   {
     q: 'What does the invoice offer cover?',

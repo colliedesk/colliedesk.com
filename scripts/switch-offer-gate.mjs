@@ -96,33 +96,43 @@ export function retiredClaimFindings({ path, text }) {
 
 // A customer's helpdesk API key opens every conversation they have, so it never passes through us (owner
 // 27/11/2026): the customer pastes it in their own workspace, where the app encrypts it and erases it later.
-// A page that asks for the key contradicts that.
-const KEY = String.raw`\b(?:API|Freshdesk|Zendesk|Intercom|Help Scout)(?: API)? (?:key|token)\b`;
-const HAND = String.raw`\b(?:send(?:ing)?|giv(?:e|ing)|e-?mail(?:ing)?|shar(?:e|ing)|provid(?:e|ing)|hand(?:ing)?)(?: over)?\b`;
-// Words up to the key, inside one instruction: a comma, "then", "when", "if" or "paste" starts another one.
-const SAME = String.raw`(?:(?!\b(?:then|when|once|if|after|past(?:e|ed|ing))\b)[^,;:])`;
-const KEY_REQUESTS = [
-  new RegExp(String.raw`${HAND} us\b${SAME}{0,60}?${KEY}`, 'gi'), // send us a Freshdesk API key
-  new RegExp(String.raw`${HAND} ${SAME}{0,40}?${KEY}${SAME}{0,30}? (?:to|with) (?:us\b|\S+@colliedesk\.com)`, 'gi'), // share your API key with us
-  new RegExp(String.raw`^(?!.*\bpast(?:e|ed|ing)\b).*?${KEY}.{0,80}?${HAND} it (?:to|with) us\b`, 'gi'), // create an API key and send it to us
-  new RegExp(String.raw`^(?!.*\bpast(?:e|ed|ing)\b).*?${KEY}.{0,80}?${HAND} us (?:the|that|your) key\b`, 'gi'), // create an API key and send us the key
-  new RegExp(String.raw`\breply\b${SAME}{0,40}? with (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // reply with your API key
-  new RegExp(String.raw`\b(?:you send|send over) (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // you send an API key
-  new RegExp(String.raw`\bwe need (?:an?|the|your)\b${SAME}{0,20}?${KEY}`, 'gi'), // we need your API key
+// This catches a writer who asks for the key by habit. It reads the usual wordings clause by clause; it does
+// not understand English, so the review of the page stays the real check.
+const KEY = String.raw`\b(?:API|Freshdesk|Zendesk|Intercom|Help Scout)(?: admin)?(?: API)? (?:key|token)s?\b`;
+const HAND = String.raw`\b(?:send|give|e-?mail|share|provide|forward|hand|sending|giving|e-?mailing|sharing|providing|forwarding|handing)\b`;
+const US = String.raw`(?:us\b|Colliedesk\b(?! (?:Cloud|workspace|account|inbox))|\S+@colliedesk\.com)`;
+const ANY = '(?:an?|the|your)';
+const has = (...parts) => new RegExp(parts.join(''), 'i');
+// One clause that asks for the key by name.
+const ASKS_FOR_KEY = [
+  has(HAND, ' (?:over )?', US, '.*', KEY), // send us a Freshdesk API key
+  has(HAND, '.*', KEY, '.* (?:to|with) ', US), // share your API key with us
+  has(String.raw`\b(?:you send|send over) `, ANY, '.*', KEY), // you send an API key
+  has(String.raw`\bwe need (?:is )?`, ANY, '.*', KEY), // we need your API key
+  has(String.raw`\breply\b.* with `, ANY, '.*', KEY), // reply with your API key
+  has(String.raw`\bpaste\b.*`, KEY, '.* in ', ANY, ' (?:e-?mail|message|chat|reply)'), // paste the key in an email
 ];
-const USED_BY_US = new RegExp(String.raw`${KEY}[^.\n]{0,60}\. We use it\b`, 'gi'); // a key on a "what we need" list
-const REFUSED = /\b(?:never|not|no need|nobody|don't|doesn't)\b[^,;:]*$/i;
+// One clause that hands over what the clause before it named: "create an API key and send it to us".
+const HANDS_IT_OVER = has(HAND, ' (?:(?:it|them|(?:the|that|your) keys?) (?:over|(?:to|with) ', US, ')|', US, ' (?:it|them|(?:the|that|your) keys?))');
+const REFUSES = /\b(?:never|not|nobody|no need|don't|doesn't)\b/i;
+// "and an API key" continues a list; "and send it" starts a new instruction.
+const CLAUSES = /[,;:]|\b(?:but|then|when|if|once|after)\b|\band\b(?! (?:an?|the|your)\b)/i;
 
 /** Findings for a page, twin or llms file that asks the customer to send us their API key. */
 export function keyRequestFindings({ path, text }) {
   const plain = decode(text).replace(/<\/?(?:strong|em|b|i|code|a|span)\b[^>]*>|\*\*|`/g, '');
-  const found = new Set([...plain.matchAll(USED_BY_US)].map((m) => m[0]));
+  const found = new Set();
   for (const sentence of plain.split(/[.!?](?=\s|$|["<])|[\n<>]/)) {
-    for (const pattern of KEY_REQUESTS) {
-      for (const match of sentence.matchAll(pattern)) {
-        if (!REFUSED.test(sentence.slice(0, match.index))) found.add(match[0].trim());
-      }
+    let keyNamed = false;
+    for (const clause of sentence.split(CLAUSES).filter((c) => c.trim())) {
+      const asks = ASKS_FOR_KEY.some((pattern) => pattern.test(clause)) || (keyNamed && HANDS_IT_OVER.test(clause));
+      if (asks && !REFUSES.test(clause)) found.add(sentence.trim());
+      keyNamed = has(KEY).test(clause) || (keyNamed && /\bit\b/i.test(clause));
     }
   }
-  return found.size ? [`${path}: asks the customer to send us their API key ("${[...found].join('", "')}"); they paste it in their own workspace`] : [];
+  // The list of what the customer brings: a key is there only for them to paste.
+  for (const [, list] of plain.matchAll(/^## What we need from you\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) {
+    for (const line of list.split('\n')) if (has(KEY).test(line) && !/\bpaste\b/i.test(line)) found.add(line.trim());
+  }
+  return [...found].map((words) => `${path}: asks the customer to send us their API key ("${words}"); they paste it in their own workspace`);
 }

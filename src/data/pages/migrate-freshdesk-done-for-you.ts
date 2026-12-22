@@ -46,7 +46,7 @@ Tickets (archived ones too, where your Freshdesk plan allows the archive API), r
 4. You get the **reconcile report**: Freshdesk count vs Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment.
 5. You check your own tickets in Colliedesk while Freshdesk keeps running. New tickets, replies and notes come over from Freshdesk every 5 minutes. Replies to these tickets stay in Freshdesk until you switch.
 6. On switch day you point your support address at Colliedesk, and we run the last catch-up and the final report.
-7. You close Freshdesk only when the final report matches. The key is erased when the switch finishes. If the last check is not OK, the key stays until a new check is OK or you select **Switch anyway**. Then deactivate our account in your workspace.
+7. You close Freshdesk only when the final report matches. The key is erased when the switch finishes. If the last check is not OK, the key stays until a new check is OK or you select **Switch anyway**. Then deactivate our account in your workspace, and [reset the API key in Freshdesk](https://support.freshdesk.com/support/solutions/articles/215517-how-to-find-your-api-key). A reset disconnects every other app that uses the same key.
 
 ## One real import, with its report
 
