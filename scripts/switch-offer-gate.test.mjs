@@ -109,6 +109,19 @@ test('key request: a page that asks the customer to send us their API key fails'
     '<li>You create a Freshdesk API key and send it to us. We run the import.</li>',
     'You send an API key. The page estimates the time first.',
     'Email us your Zendesk API token and we do the rest.',
+    'Share your Freshdesk API key with us.',
+    'Send your Freshdesk API key to us.',
+    'Email your Freshdesk API key to support@colliedesk.com.',
+    'We need your Freshdesk API key to start.',
+    'Provide us with a Freshdesk API key.',
+    'Send us your acme.freshdesk.com address and an API key.',
+    'Start by sending us your Freshdesk API key.',
+    'Send us your Freshdesk key.',
+    'Just send over your Zendesk API token.',
+    'Create a Freshdesk API key, then email it to us.',
+    'Send us your Freshdesk <strong>API key</strong>.',
+    'If you do not want to do it yourself, send us a Freshdesk API key.',
+    '- A Freshdesk API key from an admin profile. We use it only for the import; revoke it after the final report.',
   ]) {
     const findings = keyRequestFindings({ path: '/x', text });
     assert.equal(findings.length, 1, text);
@@ -124,5 +137,16 @@ test('key request: pasting the key in the own workspace, sending an invoice and 
     'Send us your latest Zendesk, Freshdesk, Help Scout or Intercom invoice from the last 3 months. The importer asks for an API key.',
     'It sends no API key with the downloads.',
     'Each user adds the URL and their own API key to the AI app by hand.',
+    'We never ask you to send us your API key.',
+    'You do not need to send us your API key.',
+    'You never have to send us the Freshdesk API key.',
+    'Please do not ever send us your API key.',
+    'Don&#x27;t email us your API key.',
+    'Email us when you have pasted the API key in your workspace.',
+    'Send us your renewal date, then paste the API key in your own workspace.',
+    'Paste the API key in your workspace, download the report and send it to us.',
+    'You give your AI agent an API key with read access only.',
+    'In Zendesk you give the app an API token.',
+    'Do we have to send you our Freshdesk API key?',
   ]) assert.deepEqual(keyRequestFindings({ path: '/x', text }), [], text);
 });
