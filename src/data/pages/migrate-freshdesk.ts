@@ -21,7 +21,7 @@ const faq: Faq[] = [
   },
   {
     q: 'What does it cost to migrate from Freshdesk?',
-    a: 'Moving the records can cost nothing when the new helpdesk has its own Freshdesk importer. Tools you run yourself publish prices of about $100 to $514 for 10,000 tickets or records, and services that also rebuild your setup start at $500 to $3,500 (read 22 December 2026). Add the weeks when you pay for both helpdesks, and your own hours for rules and SLA policies.',
+    a: 'Moving the records can cost nothing when the new helpdesk has its own Freshdesk importer. Tools you run yourself publish prices of about $100 to $514 for 10,000 tickets or records, and services that run the move for you start at $500 to $3,500 (read 22 December 2026). Add the weeks when you pay for both helpdesks, and your own hours for rules and SLA policies.',
   },
   {
     q: 'Can a small team migrate from Freshdesk with minimal downtime?',
@@ -110,24 +110,25 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
-3. Rebuild what did not move: custom fields, SLA policies and automations (rules on arrival and after a wait in Settings → Rules).
+3. Rebuild what did not move: response targets, and automations as rules on arrival and after a wait (Settings → Rules). Custom fields do not come over: write down the values you need before you close Freshdesk.
 4. Open Knowledge → Gaps. A few minutes after the import it offers drafts for the most frequent questions in your last 90 days of solved tickets that no article answers. You pick the topics and see the AI cost before anything runs, and nothing is published until a person publishes it ([drafts after an import](/docs/knowledge-base#drafts-after-an-import)).
 
 Founding customers get the migration done for them, with the same reconcile report: [free migration with Founding](/migrate/freshdesk/done-for-you).
 
 ## What a Freshdesk migration costs
 
-Moving the records can cost nothing when your new helpdesk has its own Freshdesk importer. A tool you run yourself has published prices of about $100 to $514 for 10,000 tickets or records. A service that also rebuilds your setup starts at $500 to $3,500. We read these prices on 22 December 2026:
+Moving the records can cost nothing when your new helpdesk has its own Freshdesk importer. A tool you run yourself has published prices of about $100 to $514 for 10,000 tickets or records. A service that runs the move for you starts at $500 to $3,500. We read these prices on 22 December 2026:
 
 | Route | Published price | What the price covers |
 |---|---|---|
-| An importer inside the new helpdesk | Colliedesk does not charge for its Freshdesk importer, in the app or on your own server | Records, with a count on both sides. You set up rules, SLA policies and custom fields yourself |
-| [ClonePartner Express](https://clonepartner.com/pricing), run it yourself | $0.01 a ticket up to 100,000 tickets, first 100 free | Tickets you move. You buy credits before the full run |
+| [ClonePartner Express](https://clonepartner.com/pricing), run it yourself | $0.01 a ticket up to 100,000 tickets, first 100 free, $100 minimum purchase | Tickets you move. You buy credits before the full run |
 | [Help Desk Migration](https://help-desk-migration.com/pricing/), run it yourself | $100 for 1,000 records, $514 for 10,000 | A basic move on its Essential plan with no custom options. Tickets, contacts, companies, agents and articles each count as a record; attachments, comments and notes do not |
-| [ClonePartner](https://clonepartner.com/pricing), engineers run it | From $500, fixed price per project | The final price depends on volume, complexity and the two tools |
-| [Smart Instinct](https://smartinstinct.com/migrations), consultants run it | From $3,500 for one source of up to about 10,000 tickets; full ticket history usually $6,600 to $11,000 | Moves to Zendesk, Gorgias or Intercom, with the setup rebuilt and a planned cutover |
+| [ClonePartner](https://clonepartner.com/pricing), engineers run it | From $500, fixed price per project; most cost $3,000 to $20,000 | The final price depends on volume, complexity and the two tools |
+| [Smart Instinct](https://smartinstinct.com/migrations), consultants run it | From $3,500 for one source of up to about 10,000 tickets; full ticket history usually $6,600 to $11,000 | Moves from Freshdesk to Zendesk or Gorgias, with the setup rebuilt and a planned cutover |
 
-Two costs are on no price list. You pay for both helpdesks while they run side by side, so start well before your Freshdesk renewal date. And your team spends hours on what no importer copies, such as automations and SLA policies. Count your rules before you ask for a quote.
+If you move to Colliedesk, its Freshdesk importer is free to run, in the app or on your own server. You set up rules and response targets yourself.
+
+Two costs are on no price list. You pay for both helpdesks while they run side by side, so start well before your Freshdesk renewal date. And your team spends hours on what does not come over, such as automations and SLA policies. Count your rules before you ask for a quote.
 
 ## Migrate with minimal downtime: who answers customers at each step
 
@@ -163,10 +164,10 @@ Ask any service or tool these questions before you hand over your account. The l
 | Do replies and private notes come over, or only ticket fields? | Freshdesk's own CSV export has the fields only | Both come over, with author and time |
 | Are archived tickets included? | Freshdesk archives a closed ticket after 120 days without activity | Yes, where your Freshdesk plan lets the API read them. If not, the report lists the ticket numbers |
 | How do you prove nothing is missing? | A finished run is not a complete run | A report with the count on both sides, and a SHA-256 checksum for each attachment |
-| Can we test before we commit? | You want to see your own tickets first | **Read account** shows what it found and writes nothing. **Undo import** removes what an import brought in |
+| Can we test before we commit? | You want to see your own tickets first | **Read account** shows what it found and writes nothing. **Undo import** removes what an import brought in, except what your team wrote in or edited |
 | What happens to tickets that change during the move? | Your team keeps working | A sync every 5 minutes until you switch |
 | Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends or you switch |
-| What does not move? | An honest list is short but never empty | Custom fields, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam |
+| What does not move? | Every move leaves something behind | Custom fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([the full list](#what-moves-and-what-does-not)) |
 | Do old help center links keep working? | Search engines and old emails point at them | Yes, with a 301 on your own domain ([old help center links](#old-help-center-links)) |
 
 Also ask for a customer of your size who made the same move, and talk to them.
