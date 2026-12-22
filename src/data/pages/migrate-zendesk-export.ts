@@ -130,6 +130,8 @@ ${script}
 
 </details>
 
+Also on GitHub, as a file you can download: [helpdesk-export-scripts/zendesk](https://github.com/colliedesk/helpdesk-export-scripts/tree/main/zendesk).
+
 The script waits 6 seconds between pages to stay under the rate limit below. On a 429 it waits for the time in the \`Retry-After\` header. Rows go to a \`.partial\` file that is renamed only when Zendesk reports \`end_of_stream\`, so a stopped run never looks complete.
 
 ## Limits and traps in the Zendesk docs
@@ -188,7 +190,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Zendesk',
   path: '/migrate/zendesk/export',
-  updated: '2026-11-24',
+  updated: '2026-12-22',
   section: 'Migrate',
   title: 'Export Zendesk tickets with comments: a 41-line OAuth script',
   description:
