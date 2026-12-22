@@ -104,7 +104,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Turn on the help center and point your help center domain at Colliedesk, so old article links redirect.
 2. Forward your support address to Colliedesk last ([Connect email](/docs/email-channel)).
-3. Select **I have switched** in Settings → Data: a last catch-up and a full reconcile run, then the sync stops and the Freshdesk key is deleted ([I have switched](/docs/import-freshdesk#i-have-switched)). On the command line, run a final catch-up import instead; \`--since\` shortens the ticket part, and the whole knowledge base is read on every run.
+3. Select **I have switched** in Settings → Data: a last catch-up and a full reconcile run, then, when the check is OK, the sync stops and the Freshdesk key is deleted ([I have switched](/docs/import-freshdesk#i-have-switched)). On the command line, run a final catch-up import instead; \`--since\` shortens the ticket part, and the whole knowledge base is read on every run.
 
 **After**
 
@@ -150,8 +150,8 @@ We recommend you do not switch in one day. Keep Freshdesk as your live inbox and
 1. **Keep answering customers in Freshdesk.** The import reads your Freshdesk account through its API and does not change it.
 2. **Import your history.** In the app, the tickets updated in the last 90 days come first, so your team can look around while older and archived tickets follow. On Colliedesk Cloud, the first import during the trial extends the trial to 30 days.
 3. **Try Colliedesk on your real tickets:** search, tags, saved replies, teammates and the knowledge base.
-4. **Stay in sync.** With **Keep Colliedesk in sync** (on by default in the app), Colliedesk brings over what changed in Freshdesk every 5 minutes, or at once with **Sync now**, and it never copies a ticket twice. Replies to these customers stay in Freshdesk until you switch; notes and AI drafts work in Colliedesk ([Keep in sync until you switch](/docs/import-freshdesk#keep-in-sync-until-you-switch)).
-5. **Switch when your team is sure**, for example before your Freshdesk renewal: forward your support address to Colliedesk ([Connect email](/docs/email-channel)), then select **I have switched**: a last catch-up and reconcile run, the sync stops and the Freshdesk key is deleted. Close Freshdesk only after the last reconcile report matches.
+4. **Stay in sync.** With **Keep Colliedesk in sync** (on by default in the app), Colliedesk brings over new tickets, replies and notes from Freshdesk every 5 minutes, or at once with **Sync now**, and it never copies a ticket twice. Replies to these customers stay in Freshdesk until you switch; notes and AI drafts work in Colliedesk ([Keep in sync until you switch](/docs/import-freshdesk#keep-in-sync-until-you-switch)).
+5. **Switch when your team is sure**, for example before your Freshdesk renewal: forward your support address to Colliedesk ([Connect email](/docs/email-channel)), then select **I have switched**: a last catch-up and reconcile run. When the check is OK, the sync stops and the Freshdesk key is deleted. Close Freshdesk only after the last reconcile report matches.
 
 Forward the mail before you select **I have switched**, so no email reaches Freshdesk after the last catch-up. If Freshdesk and Colliedesk both receive the same email, it can show twice, because the importer matches tickets by their Freshdesk id.
 
@@ -166,7 +166,7 @@ Ask any service or tool these questions before you hand over your account. The l
 | How do you prove nothing is missing? | A finished run is not a complete run | A report with the count on both sides, and a SHA-256 checksum for each attachment |
 | Can we test before we commit? | You want to see your own tickets first | **Read account** shows the counts and writes nothing, and a trial import shows your tickets. **Undo import** removes what an import brought in, but keeps conversations your team wrote in and saved replies or articles it edited |
 | What happens to tickets that change during the move? | Your team keeps working | A sync every 5 minutes until you switch |
-| Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends or you switch |
+| Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends. Kept in sync, it is erased when the switch finishes or you stop the sync |
 | What does not move? | Every move leaves something behind | Custom fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
 | Do old help center links keep working? | Search engines and old emails point at them | Yes, with a 301 on your own domain ([old help center links](#old-help-center-links)) |
 

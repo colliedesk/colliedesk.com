@@ -8,7 +8,11 @@ const foundingOpen = foundingState().open;
 const faq: Faq[] = [
   {
     q: 'Who runs the migration?',
-    a: 'We do. You create a Freshdesk API key and give it to us; we run the Colliedesk importer against your account, check the reconcile report, and send it to you before you switch.',
+    a: 'We do. You invite us to your Colliedesk workspace as an admin and, at a time we agree, paste your Freshdesk API key there. We start the import, watch it, check the reconcile report, and send it to you before you switch.',
+  },
+  {
+    q: 'Do we have to send you our Freshdesk API key?',
+    a: 'No. Never send it to us. You paste it in your own Colliedesk workspace. It is encrypted on our server and no screen shows it again. It is erased when the import ends. If you keep Colliedesk in sync with Freshdesk, it is erased when the switch finishes or you stop the sync.',
   },
   {
     q: 'What does a done-for-you Freshdesk migration cost?',
@@ -36,12 +40,13 @@ Tickets (archived ones too, where your Freshdesk plan allows the archive API), r
 
 ## How it works
 
-1. You create a Freshdesk API key from your Freshdesk profile and send it to us.
-2. We run a first full import into your Colliedesk Cloud workspace.
-3. You get the **reconcile report**: Freshdesk count vs Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment.
-4. You check your own tickets in Colliedesk while Freshdesk keeps running.
-5. On switch day we run a catch-up import of everything that changed since step 2, and you point your support address at Colliedesk.
-6. You close Freshdesk only when the final report matches. Then revoke the API key.
+1. You start a Colliedesk Cloud workspace. In **Settings > Members > Invites** you create an invite with the **Admin** role for the address we give you, and send us its one-time link.
+2. At a time we agree, you open **Settings > Data > Import from Freshdesk**, enter your Freshdesk address, paste the API key of a Freshdesk admin and select **Read account**. Leave **Keep Colliedesk in sync with Freshdesk until you switch** ticked.
+3. We select **Start import** within the hour and watch it until it ends. After an hour without a start, Colliedesk erases the key and you paste it again.
+4. You get the **reconcile report**: Freshdesk count vs Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment.
+5. You check your own tickets in Colliedesk while Freshdesk keeps running. New tickets, replies and notes come over from Freshdesk every 5 minutes. Replies to these tickets stay in Freshdesk until you switch.
+6. On switch day you point your support address at Colliedesk, and we run the last catch-up and the final report.
+7. You close Freshdesk only when the final report matches. The key is erased when the switch finishes. If the last check is not OK, the key stays until a new check is OK or you select **Switch anyway**. Then deactivate our account in your workspace, and [reset the API key in Freshdesk](https://support.freshdesk.com/support/solutions/articles/215517-how-to-find-your-api-key). A reset disconnects every other app that uses the same key.
 
 ## One real import, with its report
 
@@ -77,7 +82,8 @@ ${foundingOpen ? `[Become a founding customer, $99 every 3 months](${FOUNDING_CH
 
 ## What we need from you
 
-- A Freshdesk API key from an admin profile. We use it only for the import; revoke it after the final report.
+- An admin invite to your Colliedesk workspace, so we can start the import and read its report. It takes one agent seat until you deactivate it. If your team fills every seat of the plan, tell us first.
+- Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.
 - Your renewal date, so the switch lands before it.
 - One person on your team who checks a sample of tickets after the first import.
 
@@ -93,8 +99,8 @@ const page: Page = {
     `We move your Freshdesk tickets, replies, notes and attachments and count every record on both sides in a reconcile report. Included with ${foundingOpen ? 'Founding' : 'Team 25 and Business'}.`,
   summary: 'Done-for-you Freshdesk migration: included with the founding plan, and with Team 25 and Business through the switch offer; not sold separately; reconcile report before you switch, with the report of one real import; available now',
   eyebrow: 'Migrate · Done for you',
-  h1: 'Send us a Freshdesk API key. Switch only when every count matches.',
-  lede: 'We import everything and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
+  h1: 'Paste your Freshdesk API key in your own Colliedesk workspace. Switch only when every count matches.',
+  lede: 'You never send us the key. We run the import and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
   cta: true,
   updated: '2026-12-22',
   body,

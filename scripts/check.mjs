@@ -10,7 +10,7 @@ import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.m
 import { llmsPriceFindings, priceComparisonFindings } from './price-comparison-gate.mjs';
 import { REDIRECTS } from '../src/lib/redirects.mjs';
 import {
-  businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
+  businessCardFindings, doneForYouFindings, KEY_PAGES, keySentenceFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
 } from './switch-offer-gate.mjs';
 
 const ORIGIN = 'https://colliedesk.com';
@@ -340,6 +340,9 @@ if (foundingOpen) {
   for (const finding of switchPageFindings({ path: SWITCH_PATH, html: read(`${SWITCH_PATH.slice(1)}.html`) })) fail(finding);
   for (const name of ['migrate/freshdesk/done-for-you.html', 'migrate/freshdesk/done-for-you.md']) {
     for (const finding of doneForYouFindings({ path: `/${name}`, text: read(name) })) fail(finding);
+  }
+  for (const name of KEY_PAGES.flatMap((page) => [`${page}.html`, `${page}.md`])) {
+    for (const finding of keySentenceFindings({ path: `/${name}`, text: read(name) })) fail(finding);
   }
   // /docs, /changelog (and each entry under it) and llms-full.txt come from the product repository.
   const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/](docs|changelog)[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');

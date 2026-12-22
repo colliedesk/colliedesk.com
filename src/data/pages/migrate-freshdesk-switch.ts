@@ -14,7 +14,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can we keep Freshdesk while we test?',
-    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. We run the import again to catch up, and it never copies a ticket twice. You switch your support address only when your team is sure.',
+    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. New tickets and replies come over from Freshdesk every 5 minutes, and no ticket is copied twice. You switch your support address only when your team is sure.',
   },
   {
     q: 'What does the invoice offer cover?',
@@ -39,11 +39,11 @@ You get a **reconcile report**: the Freshdesk count and the Colliedesk count for
 ## How the switch works
 
 1. Book a 30-minute call with the founder. We look at the size of your Freshdesk account, your renewal date and the first queue to move.
-2. You create a Freshdesk API key and send it to us. We run the import into your Colliedesk Cloud workspace.
+2. You invite us to your Colliedesk Cloud workspace as an admin. At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.
 3. You check the reconcile report and a sample of your own tickets.
-4. Your team answers one queue in Colliedesk. Freshdesk keeps running for the rest.
+4. You forward one queue's address to Colliedesk, and your team answers its new email there. Replies to imported tickets stay in Freshdesk until you switch, and Freshdesk keeps running for the rest.
 5. When your team answers its first real ticket in Colliedesk, you pick Team 25 or Business and pay. Not before.
-6. Before your Freshdesk renewal, we run a last catch-up import and you point your support address at Colliedesk.
+6. Before your Freshdesk renewal, you point your support address at Colliedesk. Then we run the last catch-up and the final report.
 
 The full process, step by step: [Freshdesk migration, done for you](/migrate/freshdesk/done-for-you).
 
@@ -77,6 +77,7 @@ const page: Page = {
   h1: 'We move your team off Freshdesk. You pay after its first real ticket.',
   lede: `For support teams of 11 to ${BUSINESS.agents} agents. We import your Freshdesk history, your team runs one queue in Colliedesk next to Freshdesk, and you pay when it answers its first real ticket here. Smaller team? [Founding](/pricing) works the same way for 3 to 10 agents.`,
   cta: true,
+  updated: '2026-12-22',
   ctaCall: { href: SWITCH_CALL_HREF, label: SWITCH_CALL_LABEL },
   pre: 'switch-plans',
   preMd,
