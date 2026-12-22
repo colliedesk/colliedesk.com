@@ -37,7 +37,7 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `Our MCP server listed 315 tools in one list. On Colliedesk Cloud, an AI app that connects now gets 55 by default, and the rest come in toolsets it asks for by name.
+const body = `Our MCP server listed 315 tools in one list. On Colliedesk Cloud, an AI app that connected after the change got 55 by default, and the rest came in toolsets it asks for by name. The counts on this page are from 4 December 2026; the [MCP guide](/docs/mcp) has today's.
 
 In our 25-task eval, Sonnet 5.5 with every listed tool loaded up front cost $1.39 on the smaller list against $2.96 on the full one, and passed 25 tasks instead of 24.
 
@@ -60,7 +60,7 @@ Three problems followed:
 2. **Clients without tool search pay for the whole list on every request.** That is about 600 KB of tool definitions in the model's context before the agent reads one conversation.
 3. **Some clients refuse the list.** VS Code stops at 128 tools per request unless virtual tools are on.
 
-For scale, the [helpdesk MCP servers we compared](/helpdesk-mcp-server) publish 19 tools (Intercom) and 37 (Freshdesk).
+For scale, the [helpdesk MCP servers we compared](/helpdesk-mcp-server) publish 19 tools (Intercom), 37 (Freshdesk) and more than 400 (Zendesk).
 
 ## Step 1: measure before cutting
 
@@ -129,13 +129,13 @@ The merge saved 2 tools in the default list. Toolsets did almost all of the work
 | Tools an app gets by default | 315 | 55 |
 | Size of that list | 599,462 bytes | 147,073 bytes |
 | Fits VS Code's 128-tool limit | No | Yes, leaving 73 for VS Code's own tools and other servers |
-| Every tool still available | Yes | Yes, with \`?toolsets=all\` (277) |
+| Every tool still available | Yes | Yes, with \`?toolsets=all\` (277 on 4 December 2026) |
 
 If your agent only works the inbox, change nothing. To write help articles, add \`?toolsets=kb\`. To keep every tool, add \`?toolsets=all\`.
 
 ## Try it
 
-Connect Claude, ChatGPT, Codex or Cursor to \`${MCP_URL}\`: it lists 55 inbox tools, and \`?toolsets=kb\` adds 70 for writing help articles. [Start the 14-day trial, no card](${TRIAL_HREF}). The [MCP guide](/docs/mcp) lists every toolset and every tool with the permission it needs. Colliedesk is [open source](/open-source). A self-hosted install serves the same toolsets at \`/mcp\` from the next release; today they are in the unreleased part of the changelog.
+Connect Claude, ChatGPT, Codex or Cursor to \`${MCP_URL}\`: it lists the inbox tools, and \`?toolsets=kb\` adds the ones for writing help articles. [Start the 14-day trial, no card](${TRIAL_HREF}). The [MCP guide](/docs/mcp) lists every toolset and every tool with the permission it needs. Colliedesk is [open source](/open-source). A self-hosted install serves the same toolsets at \`/mcp\` from the next release; today they are in the unreleased part of the changelog.
 
 ## Sources
 
