@@ -164,10 +164,10 @@ Ask any service or tool these questions before you hand over your account. The l
 | Do replies and private notes come over, or only ticket fields? | Freshdesk's own CSV export has the fields only | Both come over, with author and time |
 | Are archived tickets included? | Freshdesk archives a closed ticket after 120 days without activity | Yes, where your Freshdesk plan lets the API read them. If not, the report lists the ticket numbers |
 | How do you prove nothing is missing? | A finished run is not a complete run | A report with the count on both sides, and a SHA-256 checksum for each attachment |
-| Can we test before we commit? | You want to see your own tickets first | **Read account** shows what it found and writes nothing. **Undo import** removes what an import brought in, except what your team wrote in or edited |
+| Can we test before we commit? | You want to see your own tickets first | **Read account** shows what it found and writes nothing. **Undo import** removes what an import brought in, but keeps conversations your team wrote in and saved replies or articles it edited |
 | What happens to tickets that change during the move? | Your team keeps working | A sync every 5 minutes until you switch |
 | Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends or you switch |
-| What does not move? | Every move leaves something behind | Custom fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([the full list](#what-moves-and-what-does-not)) |
+| What does not move? | Every move leaves something behind | Custom fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
 | Do old help center links keep working? | Search engines and old emails point at them | Yes, with a 301 on your own domain ([old help center links](#old-help-center-links)) |
 
 Also ask for a customer of your size who made the same move, and talk to them.
