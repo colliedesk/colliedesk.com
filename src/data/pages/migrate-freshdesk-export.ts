@@ -197,6 +197,8 @@ ${script}
 
 </details>
 
+Also on GitHub, as a file you can download: [helpdesk-export-scripts/freshdesk](https://github.com/colliedesk/helpdesk-export-scripts/tree/main/freshdesk).
+
 ## Traps in the Freshdesk API docs, and what the script does
 
 - **30 days by default.** Listing tickets returns only those created in the last 30 days unless you pass \`updated_since\`. The script starts at 1970.
@@ -257,7 +259,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Freshdesk',
   path: '/migrate/freshdesk/export',
-  updated: '2026-12-16',
+  updated: '2026-12-22',
   section: 'Migrate',
   title: 'Export Freshdesk tickets with every reply: a 107-line script',
   description:

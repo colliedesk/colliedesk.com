@@ -120,6 +120,8 @@ ${script}
 
 </details>
 
+Also on GitHub, as a file you can download: [helpdesk-export-scripts/help-scout](https://github.com/colliedesk/helpdesk-export-scripts/tree/main/help-scout).
+
 The script stops at the first failed request other than a 404 and prints the error, for example for a 401 or a 429. A 404 is skipped and logged (see the merged-conversation trap below). Rows go to \`threads.csv.partial\` and become \`threads.csv\` only when the run reaches the end, so a stopped run never looks complete.
 
 ## 3. Traps the API docs mention
@@ -211,7 +213,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export conversations from Help Scout',
   path: '/migrate/help-scout/export',
-  updated: '2026-11-24',
+  updated: '2026-12-22',
   section: 'Migrate',
   title: 'Help Scout to Google Sheets or Excel: Every Thread as CSV',
   description:
