@@ -9,7 +9,7 @@ import { valuesMarkdown } from '../../lib/values';
 const faq: Faq[] = [
   {
     q: 'What does a helpdesk for 3 to 10 agents need?',
-    a: 'One shared inbox with an owner per conversation, email on your own support address, saved replies, private notes and a help center. Before you move, it also needs your history: every ticket, reply and attachment, counted so you know nothing was lost. Colliedesk does all of these today; read the status table for what is not built yet.',
+    a: 'One shared inbox with an owner per conversation, email on your own support address, saved replies, private notes and a help center. Before you move, it also needs your history: tickets, replies and attachments, counted so you know what arrived. Colliedesk does all of these today; read the status table for what is not built yet.',
   },
   {
     q: 'How is Colliedesk priced?',
@@ -61,14 +61,14 @@ const page: Page = {
   path: '/helpdesk-for-small-teams',
   section: 'Product',
   byline: true,
-  updated: '2026-12-03',
+  updated: '2026-12-23',
   title: 'Helpdesk for small teams of 3 to 10 agents',
   description:
-    'A helpdesk for 3 to 10 agents: one shared inbox, a help center your AI can trust, and a Freshdesk move that counts every ticket on both sides.',
+    'A helpdesk for 3 to 10 agents: one shared inbox, a help center your AI can trust, and a Freshdesk move that counts your tickets on both sides.',
   summary: 'Small-team helpdesk: what a team of 3 to 10 agents needs, why small teams pick Colliedesk, honest status',
   eyebrow: 'For small teams',
   h1: 'A helpdesk for teams of 3 to 10 agents.',
-  lede: 'One shared inbox, a help center your AI answers from, and a move from Freshdesk that counts every ticket on both sides.',
+  lede: 'One shared inbox, a help center your AI answers from, and a move from Freshdesk that counts your tickets on both sides.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

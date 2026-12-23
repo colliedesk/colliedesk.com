@@ -121,7 +121,7 @@ Moving the records can cost nothing when your new helpdesk has its own Freshdesk
 
 | Route | Published price | What the price covers |
 |---|---|---|
-| [ClonePartner Express](https://clonepartner.com/pricing), run it yourself | $0.01 a ticket up to 100,000 tickets, first 100 free, $100 minimum purchase | Tickets you move to one of the 11 help desks it lists, such as Zendesk, Intercom, Front or Gorgias. You buy credits before the full run |
+| [ClonePartner Express](https://clonepartner.com/pricing), run it yourself | $0.01 a ticket up to 100,000 tickets, first 100 free, $100 minimum purchase | Tickets you move to one of the 11 help desks [it lists](https://clonepartner.com/express), such as Zendesk, Intercom, Front or Gorgias. You buy credits before the full run |
 | [Help Desk Migration](https://help-desk-migration.com/pricing/), run it yourself | $100 for 1,000 records, $514 for 10,000 | A basic move on its Essential plan with no custom options. Tickets, contacts, companies, agents, articles, article categories and folders each count as a record; attachments, comments and notes do not |
 | [ClonePartner](https://clonepartner.com/pricing), engineers run it | From $500, fixed price per project; most cost $3,000 to $20,000 | The final price depends on volume, complexity and the two tools |
 | [Smart Instinct](https://smartinstinct.com/migrations), consultants run it | From $3,500 for one source of up to about 10,000 tickets; full ticket history usually $6,600 to $11,000 | Moves from Freshdesk to Zendesk or Gorgias, with the setup rebuilt and a planned cutover. The migration tool's licence is passed on at cost |
@@ -243,7 +243,7 @@ const page: Page = {
   lede: 'The Colliedesk importer copies your tickets with their replies, notes and attachments, and your help center categories, folders and articles. Close Freshdesk only when the reconcile report shows the same count on both sides.',
   cta: true,
   ctaFounding: { href: '/migrate/freshdesk/done-for-you', label: 'Free migration with Founding' },
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   body,
   faq,
 };

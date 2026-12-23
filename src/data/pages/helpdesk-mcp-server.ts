@@ -31,7 +31,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Which helpdesk MCP servers can send a reply to a customer?',
-    a: `Two of the five name a tool for it: Colliedesk (\`colliedesk_reply_send\`) and Freshdesk (\`replyTicket\`). Intercom says its note tool cannot send a reply the customer sees. Help Scout is read-only. Zendesk's page names creating and updating tickets, and does not name a reply tool.`,
+    a: `Two of the five name a tool for it: Colliedesk (\`colliedesk_reply_send\`) and Freshdesk (\`replyTicket\`). Intercom says its note tool cannot send a reply the customer sees. Help Scout is read-only. Zendesk names creating and updating tickets and comments, and does not say whether a comment can be a reply the customer sees.`,
   },
   {
     q: 'Does an MCP call cost extra?',
@@ -96,7 +96,7 @@ Zendesk's MCP server is in an early access program. Zendesk calls it Zendesk Bri
 - **Plans:** Suite Team, Growth, Professional, Enterprise and Enterprise Plus. Support Team, Professional and Enterprise.
 - **Sign-in:** OAuth. With a pre-built provider, each user authorizes the app for their own Zendesk account.
 - **Tools that write:** you pick them per connection, up to 150 tools and AI agents on a pre-built provider such as Claude, ChatGPT or Codex. Zendesk names creating and updating tickets and applying macros. During early access, destructive actions, bulk exports and third-party integrations are not supported, and Admin Center actions are read-only ([Understanding Zendesk Bridge](${ZENDESK_BRIDGE}), read ${READ}).
-- **Can it send a reply?** Not stated. The agent proposes each change, and a person confirms it before Zendesk makes it.
+- **Can it send a reply?** Not stated. Zendesk's [FAQ](${ZENDESK_BRIDGE_FAQ}) lists "creating or updating tickets and comments", and does not say whether a comment can be public. The agent proposes each change, and a person confirms it before Zendesk makes it.
 - **Limit during early access:** one connection for each pre-built provider. For a second Claude agent, Zendesk suggests a custom connection.
 
 Many results for "Zendesk MCP" describe the Zendesk MCP client instead. That is the other direction: Zendesk calls another vendor's MCP server from its action flows. The client is generally available since 10 August 2026, on Suite Growth and up and Support Team and up. Source: [Zendesk announcement](${ZENDESK_MCP_CLIENT}), read ${READ}.
@@ -154,7 +154,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Helpdesk MCP servers compared',
   path: '/helpdesk-mcp-server',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   section: 'Compare',
   title: 'Helpdesk MCP servers for Claude: 2 of 5 name a reply tool',
   description:
