@@ -69,8 +69,8 @@ test('previous and next follow the order of the group', opts, () => {
   const pager = section(read('docs/connect-codex.html'), /<nav class="docs-pager" aria-label="Previous and next page">[\s\S]*?<\/nav>/);
   assert.match(pager, /<a class="docs-pager-prev" href="\/docs\/connect-claude-code" rel="prev"><span>Previous<\/span>Connect Claude Code<\/a>/);
   assert.match(pager, /<a class="docs-pager-next" href="\/docs\/connect-cursor" rel="next"><span>Next<\/span>Connect Cursor<\/a>/);
-  const last = section(read('docs/agent-skills.html'), /<nav class="docs-pager"[\s\S]*?<\/nav>/);
-  assert.match(last, /href="\/docs\/connect-claude-desktop" rel="prev"/);
+  const last = section(read('docs/freshdesk-mcp-map.html'), /<nav class="docs-pager"[\s\S]*?<\/nav>/);
+  assert.match(last, /href="\/docs\/agent-skills" rel="prev"/);
   assert.ok(!last.includes('rel="next"'), 'the last guide of a group has no next link');
 });
 

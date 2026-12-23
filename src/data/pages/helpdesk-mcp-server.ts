@@ -123,6 +123,8 @@ Freshdesk's MCP server is generally available since 10 September 2026 and can re
 - **Can you limit the tools?** No. Every tool is available to anyone with a valid API key, within that user's Freshdesk role.
 - **Cost:** each successful tool call is one action, a read as much as a write. Growth includes 1,200 actions a year for the account, Pro 6,000 and Enterprise 12,000, prorated in your first billing cycle with MCP to the days left in it. Unused actions do not roll over, and an MCP Action Pack add-on buys more.
 
+Moving from it? See [which Colliedesk tool does each Freshdesk action](/docs/freshdesk-mcp-map).
+
 ## Can you limit what the agent does?
 
 A read-only server is fine for "summarize this week's refund tickets". It cannot clear a queue. Check who can narrow what the agent does:
