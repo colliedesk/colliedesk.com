@@ -17,7 +17,7 @@ export const HOME_EYEBROW = 'Helpdesk for teams leaving Freshdesk · Generally a
 export const HOME_H1_LINES = ['Switch from Freshdesk.', 'Pay only once it works.'] as const;
 export const HOME_H1 = HOME_H1_LINES.join(' ');
 export const HOME_LEDE =
-  'Colliedesk is the helpdesk that brings every Freshdesk ticket, reply and attachment, and counts each one on both sides to prove nothing was lost. You pay when your team answers its first real ticket here. One price for the whole team, not per agent.';
+  'Colliedesk is the helpdesk that brings your Freshdesk tickets, replies and attachments, and counts each one on both sides to prove nothing was lost. You pay when your team answers its first real ticket here. One price for the whole team, not per agent.';
 export const HOME_RISK_LINE = `One count off and you keep Freshdesk · 14-day free trial, no card · ${MONEY_BACK}`;
 /** The Founding offer on the home page, HTML and twin: what the team gets, no price (that is on /pricing). */
 export const FOUNDING_HEADING = 'Founding: your price, locked for life.';
@@ -108,7 +108,7 @@ const page: Page = {
   path: '/',
   section: 'Product',
   updated: '2026-12-23',
-  title: 'Colliedesk: leave Freshdesk with every ticket, counted',
+  title: 'Colliedesk: leave Freshdesk with your tickets, counted',
   description:
     'Open-source helpdesk for teams leaving Freshdesk: your tickets, replies and attachments move, counted on both sides. A help center your AI can answer from.',
   summary: 'What Colliedesk is, the Freshdesk migration and its reconcile report, a help center that is right so AI answers right, what AI agents can do through MCP, reliability and status, founding offer',
