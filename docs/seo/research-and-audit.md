@@ -17,9 +17,33 @@ issue. Step 2, steps 3.3–3.5 and step 4 stay with an agent and the owner, star
    step 2 and step 3 toward those types. With no conversions yet, weight toward migration and
    price-increase intent: that is where the reader is close to buying.
 
-Limit today: `trial_started` is sent by the server and is not joined to the visitor's pageviews, so
-PostHog cannot name the landing page of a trial. Until it can, use the `source` the admin picks at
-sign-up, plus AI-assistant visits by referrer or `utm_source`. Founding purchases are not in PostHog.
+`trial_started` is sent by the server and is not joined to the visitor's pageviews, but it carries
+`landing_path`: the first page of colliedesk.com in the visit that ended in the sign-up
+(`public/attribution.js`, kept with the ad keys). Trials by kind of landing page, internal sign-ups
+left out (HogQL, a PostHog SQL insight; `none` is a trial whose visit named no page):
+
+```sql
+SELECT multiIf(
+    properties.landing_path IS NULL OR properties.landing_path = '', 'none',
+    properties.landing_path = '/compare' OR properties.landing_path LIKE '/vs/%', 'comparison',
+    properties.landing_path LIKE '%-alternative', 'alternatives',
+    properties.landing_path LIKE '/docs%' OR properties.landing_path LIKE '/migrate%'
+      OR properties.landing_path LIKE '%-pricing-history' OR properties.landing_path LIKE '/blog/%'
+      OR properties.landing_path IN ('/helpdesk-for-small-teams', '/self-hosted-helpdesk',
+        '/helpdesk-mcp-server', '/mcp-server-too-many-tools'), 'guides and blog',
+    properties.landing_path = '/', 'home',
+    'other') AS landing_type,
+  count() AS trials
+FROM events
+WHERE event = 'trial_started' AND ifNull(toString(properties.internal), '') != 'true'
+  AND timestamp > now() - INTERVAL 28 DAY
+GROUP BY landing_type
+ORDER BY trials DESC
+```
+
+A new kind of page (a new `/vs/` or `-alternative` page falls in its kind already) adds its path to
+this query. Add the `source` the admin picks at sign-up and AI-assistant visits by referrer or
+`utm_source` for trials with no landing page. Founding purchases are not in PostHog.
 
 ## 2. Research: new pages (`seo:new`, at most 2 a week)
 
