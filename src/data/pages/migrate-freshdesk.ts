@@ -217,6 +217,8 @@ Every import ends with a reconcile report: counts for each kind of record in Fre
 
 ## 6. Switch over
 
+During the trial, **Reports → In your history** uses your imported tickets to estimate how many hours a month Colliedesk takes off your team. It writes out the sum, and [every count opens the tickets behind it](/docs/results#in-your-history). Once you choose a plan, the same page lists what is left to do before you cancel Freshdesk.
+
 Follow the cutover and after steps in the [Freshdesk migration checklist](#freshdesk-migration-checklist).
 
 Does an AI agent work your queue through a Freshdesk MCP server? See [which Colliedesk tool does each action](/docs/freshdesk-mcp-map).
