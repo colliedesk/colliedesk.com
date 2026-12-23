@@ -5,7 +5,7 @@ import type { Faq, Page } from '../../lib/page';
 const faq: Faq[] = [
   {
     q: 'How do I migrate from Freshdesk without losing tickets?',
-    a: 'Export through the Freshdesk API, not the CSV export: the CSV has ticket fields only. Walk the ticket list in date windows with `updated_since` to stay under the 30,000-ticket cap per filter, fetch archived tickets separately, fetch every conversation and attachment, then compare counts and checksums before you close the account. The Colliedesk importer (available now) does these steps and writes a reconcile report.',
+    a: 'Export through the Freshdesk API, not the CSV export: the CSV has ticket fields only. Walk the ticket list in date windows with `updated_since` to stay under the 30,000-ticket cap per filter, fetch archived tickets separately, fetch every conversation and attachment, then compare counts and checksums before you close the account. The Colliedesk importer (available now) does these steps, with archived tickets where your Freshdesk plan allows the archive API, and writes a reconcile report.',
   },
   {
     q: 'Can I migrate from Freshdesk without losing help center articles?',
@@ -41,7 +41,7 @@ const faq: Faq[] = [
   },
   {
     q: 'When should I close my Freshdesk account?',
-    a: 'Only after the reconcile report shows every ticket, reply, note and attachment arrived. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes, so the importer must copy them first.',
+    a: 'Only after the reconcile report shows the same counts on both sides. If your Freshdesk plan does not let the importer read archived tickets, first look up the ticket numbers the report lists. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes, so the importer must copy them first.',
   },
 ];
 
@@ -108,7 +108,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 **After**
 
-1. Close Freshdesk only after the final report says \`OK\` and every count matches. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
+1. Close Freshdesk only after the final report says \`OK\` and every count matches. If your Freshdesk plan refuses the archive, the report says \`UNVERIFIED\`: look up the ticket numbers it lists first. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
 3. Rebuild what did not move: response targets, and automations as rules on arrival and after a wait (Settings → Rules). Custom fields do not come over: write down the values you need before you close Freshdesk.
 4. Open Knowledge → Gaps. A few minutes after the import it offers drafts for the most frequent questions in your last 90 days of solved tickets that no article answers. You pick the topics and see the AI cost before anything runs, and nothing is published until a person publishes it ([drafts after an import](/docs/knowledge-base#drafts-after-an-import)).
@@ -148,7 +148,7 @@ Do steps 3 and 4 one after the other, in a quiet hour, with one test email in be
 We recommend you do not switch in one day. Keep Freshdesk as your live inbox and bring Colliedesk up beside it until your team is sure:
 
 1. **Keep answering customers in Freshdesk.** The import reads your Freshdesk account through its API and does not change it.
-2. **Import your history.** In the app, the tickets updated in the last 90 days come first, so your team can look around while older and archived tickets follow. On Colliedesk Cloud, the first import during the trial extends the trial to 30 days.
+2. **Import your history.** In the app, the tickets updated in the last 90 days come first, so your team can look around while older tickets follow. On Colliedesk Cloud, the first import during the trial extends the trial to 30 days.
 3. **Try Colliedesk on your real tickets:** search, tags, saved replies, teammates and the knowledge base.
 4. **Stay in sync.** With **Keep Colliedesk in sync** (on by default in the app), Colliedesk brings over new tickets, replies and notes from Freshdesk every 5 minutes, or at once with **Sync now**, and it never copies a ticket twice. Replies to these customers stay in Freshdesk until you switch; notes and AI drafts work in Colliedesk ([Keep in sync until you switch](/docs/import-freshdesk#keep-in-sync-until-you-switch)).
 5. **Switch when your team is sure**, for example before your Freshdesk renewal: forward your support address to Colliedesk ([Connect email](/docs/email-channel)), then select **I have switched**: a last catch-up and reconcile run. When the check is OK, the sync stops and the Freshdesk key is deleted. Close Freshdesk only after the last reconcile report matches.

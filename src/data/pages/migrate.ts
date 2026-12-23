@@ -28,7 +28,7 @@ const body = `Each row below links to the export page that shows the steps and c
 
 | Helpdesk | What the CSV export leaves out | The free route that gets the rest | Plans that can run it | Colliedesk imports it |
 |---|---|---|---|---|
-| Freshdesk | Replies, notes and archived tickets | [107-line API script](/migrate/freshdesk/export#3-api-script-every-ticket-reply-and-file-with-counts): every ticket, reply, note, archived ticket and attachment, with counts to check | Growth, Pro and Enterprise, and the older Blossom, Garden, Estate and Forest. Free gets 0 API calls a minute | **Yes**, in the app or with a command, with a reconcile report |
+| Freshdesk | Replies, notes and archived tickets | [107-line API script](/migrate/freshdesk/export#3-api-script-every-ticket-reply-and-file-with-counts): every ticket, reply, note and attachment, archived tickets where your plan allows the archive API, with counts to check | Growth, Pro and Enterprise, and the older Blossom, Garden, Estate and Forest. Free gets 0 API calls a minute | **Yes**, in the app or with a command, with a reconcile report |
 | Zendesk | Comments, ticket descriptions and deleted tickets | [41-line OAuth script](/migrate/zendesk/export#3-export-tickets-with-comments-through-the-api): every comment, user and organization | Every plan, Team included, run by an admin | **Not yet**: on the roadmap under Later |
 | Help Scout | The text of every thread, and still open conversations | [44-line script](/migrate/help-scout/export#2-inbox-api-every-thread-as-a-csv): every thread of one inbox as \`threads.csv\`, closed conversations included | Standard, Plus and Pro. Not Free | **Yes**, with a command on your own server, with a reconcile report |
 
@@ -79,7 +79,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Helpdesk migration: what each export leaves out',
   path: '/migrate',
-  updated: '2026-12-16',
+  updated: '2026-12-23',
   section: 'Migrate',
   title: 'Helpdesk migration: the replies 3 CSV exports leave out',
   description:

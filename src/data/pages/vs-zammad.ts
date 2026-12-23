@@ -9,7 +9,7 @@ import { valuesMarkdown } from '../../lib/values';
 const faq: Faq[] = [
   {
     q: 'Is Colliedesk or Zammad better for leaving Freshdesk today?',
-    a: 'Zammad, if you need its mature feature set today: its Freshdesk migrator is released and self-serve. Colliedesk is generally available and its Freshdesk importer is available now. Choose Colliedesk if you want AI drafts included, a reconcile report that proves every record arrived and MCP tools for your AI agent, and you do not need what the status table marks as not built yet.',
+    a: 'Zammad, if you need its mature feature set today: its Freshdesk migrator is released and self-serve. Colliedesk is generally available and its Freshdesk importer is available now. Choose Colliedesk if you want AI drafts included, a reconcile report that counts each record on both sides and MCP tools for your AI agent, and you do not need what the status table marks as not built yet.',
   },
   {
     q: 'Are Zammad and Colliedesk both open source?',
@@ -41,7 +41,7 @@ Zammad is ahead here, and we say so.
 | Import | Zammad migrator | Colliedesk importer (**Shipped**) |
 |---|---|---|
 | Status | Released, self-serve wizard or console | Shipped, generally available |
-| Imports | Groups, organizations, users, tickets | Tickets (from Freshdesk, archived ones where the plan allows the archive API), replies, notes, attachments, tags, contacts, companies, time entries |
+| Imports | Groups, organizations, users, tickets | Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, notes, attachments, tags, contacts, companies, time entries |
 | Into an existing instance | No: "Migrations are only possible on new instances" | Into one workspace |
 | Catch-up after the first run | No: "Differential migrations are not supported" | Yes: automatic sync until you switch, and \`--since\` |
 | Proof that nothing was lost | Not described | Reconcile report: counts per record type and a SHA-256 checksum per attachment |
@@ -76,7 +76,7 @@ const page: Page = {
   section: 'Compare',
   title: 'Colliedesk vs Zammad: two open-source helpdesks',
   description:
-    'Both are AGPL-3.0. Zammad is mature, with many channels and a released Freshdesk migrator; Colliedesk proves every record arrived with a reconcile report.',
+    'Both are AGPL-3.0. Zammad is mature, with many channels and a released Freshdesk migrator; Colliedesk counts your import on both sides in a reconcile report.',
   summary: 'Zammad mature, many channels, released Freshdesk migrator for new instances only vs Colliedesk importer available now with catch-up runs and a reconcile report; both AGPL-3.0',
   eyebrow: 'Compare · Open source',
   h1: 'Colliedesk vs Zammad',

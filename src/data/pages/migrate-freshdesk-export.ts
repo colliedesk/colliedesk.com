@@ -133,13 +133,13 @@ echo "Conversations exported: $(n conversations.ndjson)"
 echo "Attachments: $(find attachments -type f | wc -l | tr -d ' ') files," \
   "$(find attachments -type f -exec cat {} + | wc -c | tr -d ' ') bytes; size or download problems: $(n attachment-errors.txt)"`;
 
-const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, archived tickets included, and ends with counts you check against Freshdesk's own total. Freshdesk's All tickets export (CSV or Excel) has the ticket fields only: no replies, notes or archived tickets.
+const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, and archived tickets where your Freshdesk plan allows the archive API. It ends with counts you check against Freshdesk's own total. Freshdesk's All tickets export (CSV or Excel) has the ticket fields only: no replies, notes or archived tickets.
 
 | What you get | Ticket list export (CSV/Excel) | Account export (XML) | API script on this page |
 |---|---|---|---|
 | Ticket fields (subject, status, priority, dates) | Yes, fields you choose | Yes | Yes |
 | Replies and private notes | No | Yes | Yes, every page of each ticket's conversations |
-| Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id |
+| Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id, where your plan allows the archive API |
 | Attachments | Not offered in Freshdesk's export article | Not covered in Freshdesk's export articles | Downloaded into \`attachments/\` |
 | Customers | Separate contact and company exports | The customer list | No |
 | Counts you can check | No | No | Yes, printed at the end |
@@ -259,7 +259,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Freshdesk',
   path: '/migrate/freshdesk/export',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   section: 'Migrate',
   title: 'Export Freshdesk tickets with every reply: a 107-line script',
   description:
