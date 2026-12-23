@@ -82,7 +82,7 @@ ${foundingOpen ? `[Become a founding customer, $99 every 3 months](${FOUNDING_CH
 
 ## What we need from you
 
-- An admin invite to your Colliedesk workspace, so we can start the import and read its report. It takes one agent seat until you deactivate it. If your team fills every seat of the plan, tell us first.
+- An admin invite to your Colliedesk workspace, so we can start the import and read its report. Our account takes one agent seat until you deactivate it. If your team fills every seat of the plan, tell us first.
 - Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.
 - Your renewal date, so the switch lands before it.
 - One person on your team who checks a sample of tickets after the first import.
@@ -102,7 +102,7 @@ const page: Page = {
   h1: 'Paste your Freshdesk API key in your own Colliedesk workspace. Switch only when every count matches.',
   lede: 'You never send us the key. We run the import and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
   cta: true,
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   body,
   faq,
 };

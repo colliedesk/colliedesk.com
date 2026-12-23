@@ -45,7 +45,7 @@ ${COMPARISONS.map((p) => `| [Colliedesk vs ${competitorOf(p)}](${p.path}) | ${p.
 
 - [Freshdesk alternatives](${freshdeskAlternative.path}): the options, including other tools, and who each one fits.
 - [Freshdesk pricing history](${freshdeskPricingHistory.path}): how the per-agent price and the AI add-ons changed.
-- [Migrate from Freshdesk](/migrate/freshdesk): every ticket, reply, note and attachment, with a reconcile report.
+- [Migrate from Freshdesk](/migrate/freshdesk): tickets, replies, notes and attachments, with a reconcile report.
 - [Export your tickets from Freshdesk](/migrate/freshdesk/export): the CSV export, the account export and the API, side by side.
 
 ## Leaving Zendesk or Help Scout
@@ -58,7 +58,7 @@ const page: Page = {
   jsonLd: [],
   path: '/compare',
   section: 'Compare',
-  updated: '2026-12-03',
+  updated: '2026-12-23',
   name: 'Compare Colliedesk',
   title: 'Compare Colliedesk with Freshdesk, Zendesk and 10 more',
   description:

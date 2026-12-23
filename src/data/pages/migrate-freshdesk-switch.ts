@@ -32,7 +32,7 @@ const faq: Faq[] = [
 
 const body = `## What we move
 
-Tickets (archived ones included), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. We also move your help center. Old links on your own help center domain redirect with a 301. The data model and the command are public: [import guide](/docs/import-freshdesk).
+Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. We also move your help center. Old links on your own help center domain redirect with a 301. The data model and the command are public: [import guide](/docs/import-freshdesk).
 
 You get a **reconcile report**: the Freshdesk count and the Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment. One mismatch means the migration failed, and you keep using Freshdesk.
 
@@ -77,7 +77,7 @@ const page: Page = {
   h1: 'We move your team off Freshdesk. You pay after its first real ticket.',
   lede: `For support teams of 11 to ${BUSINESS.agents} agents. We import your Freshdesk history, your team runs one queue in Colliedesk next to Freshdesk, and you pay when it answers its first real ticket here. Smaller team? [Founding](/pricing) works the same way for 3 to 10 agents.`,
   cta: true,
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   ctaCall: { href: SWITCH_CALL_HREF, label: SWITCH_CALL_LABEL },
   pre: 'switch-plans',
   preMd,

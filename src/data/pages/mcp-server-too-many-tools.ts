@@ -37,7 +37,7 @@ const faq: Faq[] = [
   },
 ];
 
-const body = `Our MCP server listed 315 tools in one list. On Colliedesk Cloud, an AI app that connected after the change got 55 by default, and the rest came in toolsets it asks for by name. The counts on this page are from 4 December 2026; the [MCP guide](/docs/mcp) has today's.
+const body = `Our MCP server listed 315 tools in one list. On Colliedesk Cloud, an AI app that connected after the change got 55 by default, and the rest came in toolsets it asks for by name. Our counts on this page are from 4 December 2026; the [MCP guide](/docs/mcp) has today's.
 
 In our 25-task eval, Sonnet 5.5 with every listed tool loaded up front cost $1.39 on the smaller list against $2.96 on the full one, and passed 25 tasks instead of 24.
 
@@ -152,7 +152,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Too many MCP tools: 315 to 55',
   path: '/mcp-server-too-many-tools',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   section: 'Product',
   byline: true,
   title: 'MCP server with too many tools: how we cut 315 to 55',

@@ -28,7 +28,7 @@ const body = `Each row below links to the export page that shows the steps and c
 
 | Helpdesk | What the CSV export leaves out | The free route that gets the rest | Plans that can run it | Colliedesk imports it |
 |---|---|---|---|---|
-| Freshdesk | Replies, notes and archived tickets | [107-line API script](/migrate/freshdesk/export#3-api-script-every-ticket-reply-and-file-with-counts): every ticket, reply, note, archived ticket and attachment, with counts to check | Growth, Pro and Enterprise, and the older Blossom, Garden, Estate and Forest. Free gets 0 API calls a minute | **Yes**, in the app or with a command, with a reconcile report |
+| Freshdesk | Replies, notes and archived tickets | [107-line API script](/migrate/freshdesk/export#3-api-script-every-ticket-reply-and-file-with-counts): every ticket, reply, note and attachment, archived tickets where your plan allows the archive API, with counts to check | Growth, Pro and Enterprise, and the older Blossom, Garden, Estate and Forest. Free gets 0 API calls a minute | **Yes**, in the app or with a command, with a reconcile report |
 | Zendesk | Comments, ticket descriptions and deleted tickets | [41-line OAuth script](/migrate/zendesk/export#3-export-tickets-with-comments-through-the-api): every comment, user and organization | Every plan, Team included, run by an admin | **Not yet**: on the roadmap under Later |
 | Help Scout | The text of every thread, and still open conversations | [44-line script](/migrate/help-scout/export#2-inbox-api-every-thread-as-a-csv): every thread of one inbox as \`threads.csv\`, closed conversations included | Standard, Plus and Pro. Not Free | **Yes**, with a command on your own server, with a reconcile report |
 
@@ -36,7 +36,7 @@ None of the three scripts has been run against a live account. Each export page 
 
 ## Freshdesk
 
-The ticket list export gives ticket fields as CSV or Excel. Freshdesk says it does not give you the entire conversation or archived tickets. The account export (XML) does, but only the Account Administrator can run it, and it can take up to 10 business days. The API script on the [Freshdesk export page](/migrate/freshdesk/export) reads every ticket, every page of its replies and notes, archived tickets by id and the attachments. It does not export customers. API calls depend on the plan: 100 a minute on Growth, 400 on Pro, 700 on Enterprise and 0 on Free, in the per-minute limits Freshdesk is rolling out to accounts in batches. The older plans have their own limits: 100 a minute on Blossom, 200 on Garden, 400 on Estate and 700 on Forest.
+The ticket list export gives ticket fields as CSV or Excel. Freshdesk says it does not give you the entire conversation or archived tickets. The account export (XML) does, but only the Account Administrator can run it, and it can take up to 10 business days. The API script on the [Freshdesk export page](/migrate/freshdesk/export) reads every ticket, every page of its replies and notes, the attachments, and archived tickets by id where your plan allows the archive API. It does not export customers. API calls depend on the plan: 100 a minute on Growth, 400 on Pro, 700 on Enterprise and 0 on Free, in the per-minute limits Freshdesk is rolling out to accounts in batches. The older plans have their own limits: 100 a minute on Blossom, 200 on Garden, 400 on Estate and 700 on Forest.
 
 Colliedesk imports Freshdesk in the app under **Settings > Data > Import from Freshdesk**, or with the \`collie import freshdesk\` command. It copies archived tickets where your Freshdesk plan allows the archive API. The [import guide](/docs/import-freshdesk) has the steps, and [Migrate from Freshdesk](/migrate/freshdesk) has the full exit plan.
 
@@ -79,7 +79,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Helpdesk migration: what each export leaves out',
   path: '/migrate',
-  updated: '2026-12-16',
+  updated: '2026-12-23',
   section: 'Migrate',
   title: 'Helpdesk migration: the replies 3 CSV exports leave out',
   description:

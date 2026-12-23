@@ -5,15 +5,15 @@ import type { Faq, Page } from '../../lib/page';
 const faq: Faq[] = [
   {
     q: 'How do I export all tickets from Freshdesk?',
-    a: 'For ticket fields only, use **Export** on the All tickets view (CSV or Excel). For the replies, notes and archived tickets too, run the account export from **Admin > Account > Account Details**, or the API script on this page, which also prints counts to check.',
+    a: 'For ticket fields only, use **Export** on the All tickets view (CSV or Excel). For the replies, notes and archived tickets too, run the account export from **Admin > Account > Account Details**, or the API script on this page, which also prints counts to check. The script gets archived tickets only where your plan allows the archive API.',
   },
   {
     q: 'Does the Freshdesk ticket export include the conversation?',
-    a: 'No. Freshdesk says the ticket list export does not give you the entire conversation or archived tickets. The account export and the API do.',
+    a: 'No. Freshdesk says the ticket list export does not give you the entire conversation or archived tickets. The account export does. The API does too, with archived tickets where your plan allows the archive API.',
   },
   {
     q: 'Does the Freshdesk API export include archived tickets?',
-    a: 'Freshdesk archives a closed ticket after 120 days with no activity. The API docs give no endpoint that lists archived tickets; the API reads one only by its id, from `/api/v2/tickets/archived/[id]`. The script on this page tries every id the list did not return, and goes on past the highest one.',
+    a: 'Yes, where your Freshdesk plan allows the archive API. Freshdesk archives a closed ticket after 120 days with no activity. The API docs give no endpoint that lists archived tickets; the API reads one only by its id, from `/api/v2/tickets/archived/[id]`. The script on this page tries every id the list did not return, and goes on past the highest one. If Freshdesk refuses, the script says so in its last lines; use the account export for those tickets.',
   },
   {
     q: 'How long do Freshdesk attachment links last?',
@@ -133,13 +133,13 @@ echo "Conversations exported: $(n conversations.ndjson)"
 echo "Attachments: $(find attachments -type f | wc -l | tr -d ' ') files," \
   "$(find attachments -type f -exec cat {} + | wc -c | tr -d ' ') bytes; size or download problems: $(n attachment-errors.txt)"`;
 
-const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, archived tickets included, and ends with counts you check against Freshdesk's own total. Freshdesk's All tickets export (CSV or Excel) has the ticket fields only: no replies, notes or archived tickets.
+const body = `The 107-line script in section 3 exports every Freshdesk ticket with its replies, notes and attachments through the API, and archived tickets where your Freshdesk plan allows the archive API. It ends with counts you check against Freshdesk's own total. Freshdesk's All tickets export (CSV or Excel) has the ticket fields only: no replies, notes or archived tickets.
 
 | What you get | Ticket list export (CSV/Excel) | Account export (XML) | API script on this page |
 |---|---|---|---|
 | Ticket fields (subject, status, priority, dates) | Yes, fields you choose | Yes | Yes |
 | Replies and private notes | No | Yes | Yes, every page of each ticket's conversations |
-| Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id |
+| Archived tickets | Not in the All tickets export; the Archive view has its own export | Yes | Yes, looked up by id, where your plan allows the archive API |
 | Attachments | Not offered in Freshdesk's export article | Not covered in Freshdesk's export articles | Downloaded into \`attachments/\` |
 | Customers | Separate contact and company exports | The customer list | No |
 | Counts you can check | No | No | Yes, printed at the end |
@@ -172,7 +172,7 @@ The file holds your tickets, solutions, forums and customer list. Freshdesk sugg
 
 ## 3. API script: every ticket, reply and file, with counts
 
-You need someone who can run a shell script; if that is not you, send them this section. The script reads tickets, every page of their replies and notes, archived tickets and attachments, and writes them to files in the folder you run it from.
+You need someone who can run a shell script; if that is not you, send them this section. The script reads tickets, every page of their replies and notes, attachments, and archived tickets where your plan allows it, and writes them to files in the folder you run it from.
 
 1. **Get your API key.** In Freshdesk, click your profile picture and open **Profile settings**. The key is below the change password section.
 2. **Save the script** below as \`freshdesk-export.sh\` in the folder where you run the commands in step 3. It needs \`bash\`, \`curl\` and \`jq\`.
@@ -259,7 +259,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export tickets from Freshdesk',
   path: '/migrate/freshdesk/export',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   section: 'Migrate',
   title: 'Export Freshdesk tickets with every reply: a 107-line script',
   description:

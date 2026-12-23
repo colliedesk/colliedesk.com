@@ -45,7 +45,7 @@ ${valuesMarkdown()}
 | Conversations, replies, private notes | Yes, as resolved history in separate import inboxes | Yes |
 | Attachments | Not transferred; a note on each message counts the skipped files | Downloaded and checksummed (SHA-256) |
 | Agents | Not recreated | Matched by email to your Colliedesk agents |
-| Ticket count | Stops at Freshdesk's API cap of 30,000 tickets | Archived tickets included; totals checked against what Freshdesk reports |
+| Ticket count | Stops at Freshdesk's API cap of 30,000 tickets | Archived tickets too, where your Freshdesk plan allows the archive API; totals checked against what Freshdesk reports |
 | Proof that nothing was lost | Counts of what was imported, plus error and skip logs as CSV | Reconcile report against the totals Freshdesk reports |
 
 ## What Colliedesk does today
@@ -72,7 +72,7 @@ Read on ${PRICES_READ}.
 const page: Page = {
   jsonLd: [],
   path: '/vs/chatwoot',
-  updated: '2026-12-03',
+  updated: '2026-12-23',
   section: 'Compare',
   title: 'Colliedesk vs Chatwoot: email helpdesk vs omnichannel inbox',
   description:

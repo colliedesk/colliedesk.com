@@ -25,7 +25,7 @@ export const CLOSING_HEADING = 'Bring your tickets. We count every one.';
 export const FOUNDING_TEXT = `For small teams of 3 to 10 agents planning to leave Freshdesk; 10 places. Your price never goes up, we migrate your Freshdesk data for free, you pay for the first time only when your team answers its first real ticket, and you can export the whole workspace at any time. Bigger team? ${TEAM_25_AGENTS} agents: ${TEAM_25.name}. ${BUSINESS_AGENTS} agents: Business, through a call.`;
 
 export const HOME_FAQ: Faq[] = [
-  { q: 'Will we lose any tickets or attachments?', a: 'No. The reconcile report counts every record in Freshdesk and in Colliedesk and checks each attachment with SHA-256. One mismatch means the migration failed, and you keep Freshdesk.' },
+  { q: 'Will we lose any tickets or attachments?', a: 'Not without you knowing. The reconcile report counts the records in Freshdesk and in Colliedesk and checks each attachment with SHA-256. One mismatch means the migration failed, and you keep Freshdesk. Some Freshdesk plans do not let us read archived tickets: those stay in Freshdesk, and the report lists the ticket numbers to check before you close it.' },
   { q: 'Do our old help-center links keep working?', a: 'On your own help-center domain, yes: published articles redirect with a 301, drafts with a 302. On a freshdesk.com address, only Freshdesk Pro and Enterprise can redirect.' },
   { q: 'How long does the move take?', a: "Before you start, the import page gives a time range from your ticket count and your Freshdesk plan's API limit. Example: 10,000 tickets on Growth take about 5 to 9 hours. The newest tickets arrive within the first minute, and your team keeps working meanwhile." },
   { q: 'Can we keep Freshdesk while we test?', a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk, catch up with a second import, and move your support address when your team is sure.' },
@@ -107,10 +107,10 @@ const page: Page = {
   name: 'Colliedesk overview',
   path: '/',
   section: 'Product',
-  updated: '2026-12-03',
+  updated: '2026-12-23',
   title: 'Colliedesk: leave Freshdesk with every ticket, counted',
   description:
-    'Open-source helpdesk for teams leaving Freshdesk: every ticket, reply and attachment moves, counted on both sides. A help center your AI can answer from.',
+    'Open-source helpdesk for teams leaving Freshdesk: your tickets, replies and attachments move, counted on both sides. A help center your AI can answer from.',
   summary: 'What Colliedesk is, the Freshdesk migration and its reconcile report, a help center that is right so AI answers right, what AI agents can do through MCP, reliability and status, founding offer',
   h1: HOME_H1,
   lede: HOME_LEDE,
