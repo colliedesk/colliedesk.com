@@ -219,6 +219,8 @@ Every import ends with a reconcile report: counts for each kind of record in Fre
 
 Follow the cutover and after steps in the [Freshdesk migration checklist](#freshdesk-migration-checklist).
 
+Does an AI agent work your queue through a Freshdesk MCP server? See [which Colliedesk tool does each action](/docs/freshdesk-mcp-map).
+
 ## Sources
 
 - Ticket export: [support.freshdesk.com article 225158](https://support.freshdesk.com/support/solutions/articles/225158)
