@@ -43,7 +43,7 @@ export const STEPS: readonly (readonly [title: string, text: string])[] = [
 ];
 export const DONE_FOR_YOU = 'The migration is free and done by us, on Founding, Team 25 and Business.';
 export const NOT_MOVED =
-  'What does not move: custom fields (listed), custom statuses (they become Pending), canned responses in personal folders unless you ask, and files attached to canned responses. The report lists each one by Freshdesk id. Archived tickets move where your Freshdesk plan allows the archive API; where it does not, the report lists the ticket numbers to check. If one count does not match, the migration failed and you keep Freshdesk.';
+  'What does not move: custom fields (listed), custom statuses (they become Pending), canned responses in personal folders unless you ask, and files attached to canned responses. The report lists each one by Freshdesk id. Archived tickets move where your Freshdesk plan allows the archive API; where it does not, the report lists the ticket numbers to check. The Freshdesk Free plan has no API calls, so nothing can be imported from it: start a trial of a higher Freshdesk plan first. If one count does not match, the migration failed and you keep Freshdesk.';
 export const SWITCH_STEPS_HREF = SWITCH_HREF;
 
 // "Your AI agent can do this too", as shipped in colliedesk (docs/user/mcp.md, roles-and-permissions.md).

@@ -20,7 +20,7 @@ export const PRICES_READ = '14 October 2026';
 export const TAGLINE = 'The open-source alternative to Freshdesk, Zendesk and Help Scout.';
 // Value, not price: Colliedesk does not compete on price (scripts/price-comparison-gate.mjs).
 export const POSITIONING =
-  'Leave Freshdesk with every ticket, counted on both sides. Keep your help center right, so AI answers right. Your AI agent works through MCP, within its permissions. Open source, AGPL-3.0.';
+  'Leave Freshdesk with your tickets, counted on both sides. Keep your help center right, so AI answers right. Your AI agent works through MCP, within its permissions. Open source, AGPL-3.0.';
 
 // Shown at the end of every page in the Compare section, HTML and Markdown twin.
 export const TRADEMARK_NOTE =

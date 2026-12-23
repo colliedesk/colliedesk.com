@@ -733,7 +733,7 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   }
 }
 
-// Home hero: the h1 promises our buyer leaves Freshdesk with every ticket and that we count them; the
+// Home hero: the h1 promises our buyer switches from Freshdesk and pays only once it works; the
 // lede names the category (a helpdesk) and the proof (a reconcile report); the note under the actions
 // links /pricing, with the risk reversal. The home page states no price (scripts/price-comparison-gate.mjs).
 {
@@ -748,6 +748,13 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   const lede = home.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
   if (!/\bhelpdesk\b/.test(lede)) fail('/: hero lede must name the category: a helpdesk');
   if (!lede.includes('prove nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  // Owner 2026-12-23: some Freshdesk plans refuse the archive API, so an import can miss archived tickets.
+  // The title, the hero lede and the positioning line promise "your tickets", never "every ticket".
+  if (!home.includes('<title>Colliedesk: leave Freshdesk with your tickets, counted</title>')) fail('/: title must say "leave Freshdesk with your tickets, counted"');
+  if (!lede.includes('brings your Freshdesk tickets, replies and attachments')) fail('/: hero lede must say it "brings your Freshdesk tickets, replies and attachments"');
+  for (const name of ['index.html', 'index.md', 'llms.txt']) {
+    if (!read(name).includes('Leave Freshdesk with your tickets, counted on both sides.')) fail(`/${name}: positioning must say "Leave Freshdesk with your tickets, counted on both sides."`);
+  }
   if (!lede.includes('first real ticket') || !lede.includes('not per agent')) fail('/: hero lede must say you pay after your first real ticket, one price not per agent');
   const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? '';
   if ((actions.match(/<a /g) ?? []).length > 2) fail('/: hero offers two actions only: the trial and the switch call');
