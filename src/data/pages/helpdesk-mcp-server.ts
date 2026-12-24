@@ -130,7 +130,7 @@ Moving from it? See [which Colliedesk tool does each Freshdesk action](/docs/fre
 A read-only server is fine for "summarize this week's refund tickets". It cannot clear a queue. Check who can narrow what the agent does:
 
 - **Help Scout:** you turn off single tools in your AI app.
-- **Colliedesk:** an agent token follows a role, or holds a fixed list of your permissions. It never does more than the person who made it. Give it \`messages:send\` only when you want it to write to customers.
+- **Colliedesk:** an agent token follows a role, or holds a fixed list of your permissions. It never does more than the person who made it. Give it \`messages:send\` only when you want it to write to customers. To try an agent first, open a [sandbox](/docs/sandbox): a separate workspace with sample conversations, where a reply looks sent and reaches nobody.
 
 Zendesk lets an admin pick the tools per connection, and Freshdesk has no per-tool limit; both are in their sections above.
 
