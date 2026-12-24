@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from '../../lib/site';
 
 // /terms reads LEGAL_UPDATED; privacy has its own date.
 export const LEGAL_UPDATED = '2026-11-06';
-export const PRIVACY_UPDATED = '2026-11-21';
+export const PRIVACY_UPDATED = '2026-12-24';
 export { CONTACT_EMAIL };
 
 const body = `## The short version
@@ -111,7 +111,7 @@ Some of the providers below are outside the European Union (for example in the U
 | Google | Sends your replies through the Gmail API, and reads new emails in the inbox when an admin allows it, only for workspaces that connect Gmail | United States |
 | Microsoft | Sends your replies through Microsoft Graph from your own mailbox, only for workspaces that connect Microsoft 365 | United States |
 | Polar | Payments, invoices and tax, as merchant of record | United States |
-| Anthropic | Cloud AI provider (Claude models): receives, only when an admin turns on AI features (reply drafts, triage), what the feature needs: the ticket messages, the customer's name, matching published knowledge base articles and short excerpts of similar solved tickets (other customers' names and emails removed). Private notes are never sent. This includes emails read from a connected Gmail inbox; it never receives Microsoft data and does not train on what it receives | United States |
+| Anthropic | Cloud AI provider (Claude models): receives, only when an admin turns on AI features (reply drafts, triage), what the feature needs: the ticket messages, the customer's name, matching published knowledge base articles and short excerpts of similar solved tickets (other customers' names and emails removed), and, when an admin also connects one of your own systems for lookups, what that system answered about the customer. Private notes are never sent. This includes emails read from a connected Gmail inbox; it never receives Microsoft data and does not train on what it receives | United States |
 | Resend | Sends the replies your team writes, and our service emails | United States |
 | Cloudflare | DNS and network protection | Global |
 | PostHog | Website statistics (with a cookie only after you accept cookies) and anonymous usage counts. It does not store your IP address | United States |
