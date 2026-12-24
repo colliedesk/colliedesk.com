@@ -195,7 +195,7 @@ Freshdesk's ticket export in the UI gives you **ticket fields only**, as CSV or 
 | Tags and contacts | Tags as a field | Yes | Yes |
 | Help center categories, folders and articles | No (the account export, in XML, holds solutions) | Solutions endpoints | Yes |
 | Proof that nothing was lost | No | No | Reconcile report |
-| Time entries | No | Yes | Yes, except on archived tickets (shown on the timeline; logging new time comes later) |
+| Time entries | No | Yes | Yes, except on archived tickets; you [log new time](/docs/inbox#log-time) and export it per company |
 
 ## 3. Know the API traps
 

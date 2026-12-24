@@ -69,9 +69,15 @@ test('previous and next follow the order of the group', opts, () => {
   const pager = section(read('docs/connect-codex.html'), /<nav class="docs-pager" aria-label="Previous and next page">[\s\S]*?<\/nav>/);
   assert.match(pager, /<a class="docs-pager-prev" href="\/docs\/connect-claude-code" rel="prev"><span>Previous<\/span>Connect Claude Code<\/a>/);
   assert.match(pager, /<a class="docs-pager-next" href="\/docs\/connect-cursor" rel="next"><span>Next<\/span>Connect Cursor<\/a>/);
-  const last = section(read('docs/freshdesk-mcp-map.html'), /<nav class="docs-pager"[\s\S]*?<\/nav>/);
-  assert.match(last, /href="\/docs\/agent-skills" rel="prev"/);
-  assert.ok(!last.includes('rel="next"'), 'the last guide of a group has no next link');
+  // Walk to the end of the group, whatever guides the product adds to it: each next page links back.
+  const link = (slug, rel) => section(read(`docs/${slug}.html`), /<nav class="docs-pager"[\s\S]*?<\/nav>/).match(new RegExp(`href="/docs/([^"]+)" rel="${rel}"`))?.[1];
+  const walked = ['connect-codex'];
+  for (let next = link(walked.at(-1), 'next'); next; next = link(next, 'next')) {
+    assert.ok(!walked.includes(next), `${next} comes twice`);
+    assert.equal(link(next, 'prev'), walked.at(-1), `${next} links back to the guide before it`);
+    walked.push(next);
+  }
+  assert.ok(walked.includes('agent-skills'), 'the walk covers the whole group');
 });
 
 test('each guide shows the date its own file last changed, the feedback question and the source note', opts, () => {
