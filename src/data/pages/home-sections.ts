@@ -2,34 +2,26 @@
 // The layout and words follow the Paper design "L1-b Landing" (page 50 Landing); facts come from
 // src/lib/site.ts and the product docs, and win where the design disagrees.
 import { foundingState } from '../../lib/founding';
-import { GA_BACKUPS, PRICES_READ, REPO, STATUS_PAGE, SWITCH_HREF, TEAM } from '../../lib/site';
-import { billAt } from '../../lib/team-bill';
+import { GA_BACKUPS, REPO, STATUS_PAGE, SWITCH_HREF } from '../../lib/site';
+import { mcpToolCount } from './repo-docs';
 
-// While Founding is open it leads the plans we sell, so the home page prices Founding; once the
-// places are taken (the site rebuilds on that change) it prices Cloud Team.
+// While Founding is open the home page names it; once the places are taken the site rebuilds. The home
+// page states no price: our price is on /pricing only (scripts/price-comparison-gate.mjs).
 export const FOUNDING_OPEN = foundingState().open;
-export const OURS_NAME = FOUNDING_OPEN ? 'Colliedesk Founding' : 'Colliedesk Cloud Team';
-
-// The hero, the title and the description name what five agents pay Freshdesk in a year, from the
-// cheapest plan (Growth, no AI) to the dearest (Pro + Copilot), against our yearly price.
-const [FIVE_PRO, FIVE_GROWTH, FIVE_OURS] = billAt(5, FOUNDING_OPEN);
-export interface HeroRange { name: string; currency: '$' | '€'; low: number; high: number }
-export const FRESHDESK_RANGE: HeroRange = { name: 'Freshdesk', currency: '$', low: FIVE_GROWTH?.usd ?? 0, high: FIVE_PRO?.usd ?? 0 };
-export const rangeLabel = (r: HeroRange): string =>
-  `${r.currency}${r.low.toLocaleString('en-US')}–${r.high.toLocaleString('en-US')}`;
-export const OURS_YEAR = FIVE_OURS?.usd ?? TEAM.yearly;
 
 export const MIGRATE_REPORT_HREF = '/migrate/freshdesk#5-check-the-reconcile-report';
 
-/** Three facts under the hero: cost, data safety, reliability; each links to its proof. */
+/** Three facts under the hero: data safety, help-center quality, reliability; each links to its proof. */
 export const FACTS: readonly (readonly [fact: string, line: string, link: string, href: string])[] = [
-  [`$${OURS_YEAR} a year`, 'for 3 to 10 agents, not per agent', 'see pricing', '/pricing'],
   ['0 missing', 'records, counted on both sides', 'what it checks', MIGRATE_REPORT_HREF],
+  ['24 hours', 'for a free audit of your help center', 'get yours', '/audit'],
   ['1 restore test a week', 'backups in another EU data centre', 'how we test', GA_BACKUPS],
 ];
 
+// A before-and-after the reader can picture (the empty export, then the matching columns), not a list of
+// record types: the report right under it already lists them.
 export const MIGRATE_LEDE =
-  "Freshdesk's CSV export leaves the conversations out. Our importer brings tickets, replies, notes, attachments, tags, time entries, contacts, companies, saved replies and your help center, then counts both sides.";
+  "Open Freshdesk's CSV export and the conversations are not in it. Run our importer and you open a report like this one: your tickets, replies and attachments, counted in Freshdesk and in Colliedesk, side by side.";
 /** The sample reconcile report: illustrative counts, labelled as an example account. */
 export const REPORT_ROWS: readonly (readonly [record: string, count: string])[] = [
   ['Tickets, archived ones included', '18,422'],
@@ -41,25 +33,28 @@ export const REPORT_ROWS: readonly (readonly [record: string, count: string])[] 
   ['Saved replies', '64'],
   ['Help-center articles', '214'],
 ];
-export const REPORT_NOT_IMPORTED = 'Not imported, listed by Freshdesk id: 3 custom fields, 12 canned responses in personal folders.';
+export const REPORT_NOT_IMPORTED = 'Not imported: custom contact fields. Listed by Freshdesk id: 12 canned responses in personal folders.';
 // The import time is the app's own estimate (web/src/features/settings/import-estimate.ts), not a measured run.
 export const STEPS: readonly (readonly [title: string, text: string])[] = [
-  ['We import it for you', 'You send an API key. The page estimates the time first: 10,000 tickets on Freshdesk Growth take about 5 to 9 hours, and the newest tickets arrive within the first minute.'],
+  ['We import it for you', 'You paste your Freshdesk API key in your own Colliedesk workspace. The page estimates the time first: 10,000 tickets on Freshdesk Growth take about 5 to 9 hours, and the newest tickets arrive within the first minute.'],
   ['Run both', 'One queue answers in Colliedesk. Freshdesk keeps the rest until your team is sure.'],
-  ['Catch up', 'Run the import again before you switch. It never copies a ticket twice.'],
+  ['Stay in sync', 'Colliedesk follows Freshdesk every 5 minutes until you switch. It never copies a ticket twice.'],
   ['Move mail and help center', 'Point your support address and help-center domain here. Published articles keep their old links with a 301.'],
 ];
 export const DONE_FOR_YOU = 'The migration is free and done by us, on Founding, Team 25 and Business.';
 export const NOT_MOVED =
-  'What does not move: custom fields (listed), custom statuses (they become Pending), canned responses in personal folders unless you ask, and files attached to canned responses. The report lists each one by Freshdesk id. If one count does not match, the migration failed and you keep Freshdesk.';
+  'What does not move: custom contact fields (listed), custom statuses (they become Pending), canned responses in personal folders unless you ask, and files attached to canned responses. The report lists each one by Freshdesk id. Archived tickets move where your Freshdesk plan allows the archive API; where it does not, the report lists the ticket numbers to check. The Freshdesk Free plan has no API calls, so nothing can be imported from it: start a trial of a higher Freshdesk plan first. If one count does not match, the migration failed and you keep Freshdesk.';
 export const SWITCH_STEPS_HREF = SWITCH_HREF;
 
 // "Your AI agent can do this too", as shipped in colliedesk (docs/user/mcp.md, roles-and-permissions.md).
 export const MCP_URL = 'https://app.colliedesk.com/mcp';
 /** The community connector listing (published 10/11/2026); Claude users connect from here with OAuth, no token. */
 export const CLAUDE_DIRECTORY_URL = 'https://claude.ai/directory/connectors/colliedesk';
-export const AGENT_HEADING = 'Everything you see here, your AI agent can do too';
-export const AGENT_LEDE = 'Give Claude Code, Codex or Cursor one URL and an agent token. It does what you allow, never more than you can.';
+/** Only a person creates tokens and lets an AI app in (docs/user/mcp.md); every other action has a tool. */
+export const AGENT_HEADING = `${mcpToolCount()} MCP tools: your AI agent can do what you do in Colliedesk, except create tokens or approve AI apps`;
+export const AGENT_LEDE = 'Paste one sentence into Claude Code, Codex or Cursor. It signs in as you and does what you allow, never more than you can.';
+/** What a visitor pastes into their agent: the agent adds the server, the person signs in once (OAuth). */
+export const MCP_SENTENCE = `Add ${MCP_URL} as an MCP server`;
 /** The terminal: [tool call, its result]; the last line is the outcome. */
 export const AGENT_PROMPT = 'Triage open refund questions, draft replies, fix the refund article';
 export const AGENT_CALLS: readonly string[] = [
@@ -76,7 +71,15 @@ export const AGENT_POINTS: readonly (readonly [title: string, text: string])[] =
   ['Some things stay with you', 'Only a person creates tokens. A reply it may not send waits as a draft. Your workspace content never trains AI models.'],
 ];
 
-export const BILL_LEDE = `Pick your team size. Freshdesk list prices per year, billed annually, read on ${PRICES_READ}. Colliedesk is one flat price for the workspace${FOUNDING_OPEN ? ', and Founding is locked for life' : ''}.`;
+// A help center that is right, so AI answers right: shipped in colliedesk (docs/user/knowledge-base.md,
+// Gaps and Out of date articles), and the free audit on /audit.
+export const HELP_CENTER_HEADING = 'A help center that is right, so AI answers right.';
+export const HELP_CENTER_LEDE = 'AI drafts and the help chat answer from your articles. A wrong article becomes a wrong answer, so Colliedesk shows you what to fix.';
+export const HELP_CENTER_POINTS: readonly (readonly [title: string, text: string, link: string, href: string])[] = [
+  ['Gaps', 'Searches that found nothing, "No" votes and chats handed to a person, grouped by the words readers used.', 'How gaps work', '/docs/knowledge-base#gaps'],
+  ['May be out of date', 'When a sent reply contradicts an article, the article is marked so someone checks it.', 'Out of date articles', '/docs/knowledge-base#out-of-date-articles'],
+  ['A free audit before you switch', 'We read your Freshdesk help center and email you its dead links, outdated answers and prices that disagree with your pricing page, within 24 hours.', 'Get the free audit', '/audit'],
+];
 
 /** What a team uses every day, each with a crop of the product (public/daily-*.webp). */
 export const DAILY: readonly (readonly [title: string, text: string, image: string, alt: string])[] = [
@@ -97,8 +100,6 @@ export const GUARANTEES: readonly (readonly [title: string, text: string])[] = [
 export const STATUS_NOTE = `Live from ${new URL(STATUS_PAGE).host}, checked from several regions. Paid plans: 99.9% uptime a month, with service credits.`;
 /** Roadmap items still to come, with their state on the roadmap and their issue. */
 export const STILL_COMING: readonly { title: string; text: string; state: string; issue: number; soon?: boolean }[] = [
-  { title: 'Live chat widget', text: 'Chats from your site land in the same inbox as email.', state: 'Coming Q1 2027', issue: 124, soon: true },
   { title: 'Zendesk importer', text: 'Move from Zendesk with the same reconcile report.', state: 'Later', issue: 122 },
-  { title: 'Auto-answer where drafts proved right', text: 'Only for topics where drafts were accurate, with a person in the loop.', state: 'Planned', issue: 281 },
 ];
 export const issueHref = (n: number): string => `${REPO}/issues/${n}`;

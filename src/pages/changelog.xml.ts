@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { ENTRIES } from '../data/pages/changelog';
+import { changelogItems } from '../data/pages/changelog';
 import { changelogRss } from '../lib/feeds';
 
-export const GET: APIRoute = () => new Response(changelogRss(ENTRIES), { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
+export const GET: APIRoute = () => new Response(changelogRss(changelogItems()), { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });

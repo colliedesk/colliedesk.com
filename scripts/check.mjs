@@ -7,16 +7,20 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { homeFindings, onePlanFindings, pricingFindings } from './pricing-gate.mjs';
+import { llmsPriceFindings, priceComparisonFindings } from './price-comparison-gate.mjs';
+import { REDIRECTS } from '../src/lib/redirects.mjs';
 import {
-  businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
+  businessCardFindings, doneForYouFindings, KEY_PAGES, keySentenceFindings, offerFindings, retiredClaimFindings, SWITCH_CALL, SWITCH_PATH, switchPageFindings,
 } from './switch-offer-gate.mjs';
 
 const ORIGIN = 'https://colliedesk.com';
 const UPDATES_FORM_URL = 'https://app.colliedesk.com/api/v1/public/forms/hclabs';
 const JS_BUDGET_BYTES = 100 * 1024;
 // The page is neutral grey and ink (app brand guideline); the price has its own token (--price)
-// (README, Design). Every var(--accent…) in styles.css counts. Raise this only with a reason in the commit.
-const ACCENT_BUDGET = 26;
+// (README, Design). Every var(--accent…) in styles.css and docs.css counts. Focus is amber, a note is
+// neutral and a held key is grey, so the budget is the count after those moved off the orange (17/11/2026).
+// Raise this only with a reason in the commit.
+const ACCENT_BUDGET = 11;
 const REQUIRED_PAGES = [
   '/', '/pricing', '/migrate/freshdesk', '/vs/freshdesk', '/vs/zendesk', '/vs/help-scout',
   '/open-source', '/roadmap', '/docs', '/changelog', '/privacy', '/terms',
@@ -48,7 +52,7 @@ async function docsCopyClick(source, { fetch, refuse = false, clipboardItem = fa
   const button = el({ querySelector: () => label });
   button.attrs['data-md'] = '/docs/x.md';
   let ready;
-  const document = { addEventListener: (t, f) => { if (t === 'DOMContentLoaded') ready = f; }, querySelector: (s) => (s === '[data-docs-copy]' ? button : status) };
+  const document = { addEventListener: (t, f) => { if (t === 'DOMContentLoaded') ready = f; }, querySelector: (s) => (s === '[data-docs-copy]' ? button : s === '[data-docs-copy-status]' ? status : null) };
   const answer = () => (refuse ? Promise.reject(new Error('NotAllowedError')) : Promise.resolve());
   const clipboard = { writeText: answer, write: (items) => items[0].data['text/plain'].then(answer) };
   const ctx = { document, navigator: { clipboard }, fetch, Blob: class {}, setTimeout: (f, ms) => timers.push({ f, ms }), clearTimeout: () => {} };
@@ -118,7 +122,8 @@ if (!existsSync(outDir)) {
 }
 
 const files = walk(outDir);
-const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith(`${sep}404.html`));
+const isRedirect = (f) => Object.hasOwn(REDIRECTS, urlPathOf(f));
+const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith(`${sep}404.html`) && !isRedirect(f));
 const read = (name) => (existsSync(join(outDir, name)) ? readFileSync(join(outDir, name), 'utf8') : '');
 const llms = read('llms.txt');
 const llmsFull = read('llms-full.txt');
@@ -132,6 +137,20 @@ if (!sitemap.includes('<urlset')) fail('sitemap.xml missing');
 if (!/Sitemap: https:\/\/colliedesk\.com\/sitemap\.xml/.test(robots)) fail('robots.txt has no Sitemap line');
 for (const bot of AI_CRAWLERS) {
   if (!new RegExp(`User-agent: ${bot}\\s*\\nAllow: /`).test(robots)) fail(`robots.txt does not allow ${bot}`);
+}
+
+// A retired page is an instant meta refresh with a canonical to its target, and is listed nowhere.
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  const html = read(`${from.slice(1)}.html`);
+  if (!html) { fail(`${from}: redirect page not built`); continue; }
+  if (!html.includes(`content="0;url=${to}"`)) fail(`${from}: no instant meta refresh to ${to}`);
+  if (!html.includes(`<link rel="canonical" href="${ORIGIN}${to}">`)) fail(`${from}: canonical does not point to ${to}`);
+  if (!existsSync(join(outDir, `${to.slice(1) || 'index'}.html`))) fail(`${from}: target ${to} not built`);
+  if (sitemap.includes(`<loc>${ORIGIN}${from}</loc>`)) fail(`${from}: retired page still in sitemap.xml`);
+  if (llms.includes(`(${ORIGIN}${from}.md)`)) fail(`${from}: retired page still in llms.txt`);
+  for (const f of files.filter((x) => x.endsWith('.html') && !isRedirect(x))) {
+    if (readFileSync(f, 'utf8').includes(`href="${from}"`)) fail(`${urlPathOf(f)}: links to retired page ${from}`);
+  }
 }
 
 const urlPaths = pages.map(urlPathOf);
@@ -168,6 +187,16 @@ for (const file of pages) {
     if (!form.includes(`action="${UPDATES_FORM_URL}"`)) fail(`${where}: updates form does not post to ${UPDATES_FORM_URL}`);
     if (!/<label for="updates-email"/.test(form) || !/<input[^>]*id="updates-email"[^>]*type="email"[^>]*required/.test(form)) fail(`${where}: updates form has no labelled required email field`);
     if (!/<input[^>]*name="website"[^>]*tabindex="-1"/.test(form)) fail(`${where}: updates form has no honeypot`);
+  }
+  // The audit form's "monthly re-check" box is the only consent to more email, so it must be a labelled
+  // checkbox that starts unticked and is not required: the audit itself never depends on it (GDPR bars
+  // bundled or pre-ticked consent; see public/audit.js for how the answer is recorded).
+  const auditForm = html.match(/<form[^>]*data-audit-form[^>]*>[\s\S]*?<\/form>/)?.[0] || '';
+  if (auditForm) {
+    const box = auditForm.match(/<input[^>]*id="audit-recheck"[^>]*>/)?.[0] || '';
+    if (!/type="checkbox"/.test(box) || !/name="recheck"/.test(box)) fail(`${where}: audit form has no "recheck" checkbox`);
+    else if (/\s(checked|required)(\s|=|>|\/)/.test(box)) fail(`${where}: audit form re-check box is pre-ticked or required`);
+    if (!/<label[^>]*for="audit-recheck"[^>]*>[^<]*\S[^<]*<\/label>/.test(auditForm)) fail(`${where}: audit form re-check box has no label`);
   }
 
   for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -277,14 +306,23 @@ const foundingOpen = existsSync(foundingFile) ? JSON.parse(readFileSync(founding
 for (const file of files.filter((f) => /\.(html|md|txt)$/.test(f) && !/[\\/]docs[\\/]/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt'))) {
   for (const finding of onePlanFindings({ path: file.slice(outDir.length - 1), text: readFileSync(file, 'utf8'), open: foundingOpen })) fail(finding);
 }
-// The home page follows /pricing: while Founding is open it quotes Founding and Team 25, never the rest of the ladder.
-// Hand-worked: Founding is 4 x $99 = $396 a year; a year of Freshdesk Pro + Copilot for five agents is
-// 5 x ($55 + $29) x 12 = $5,040, the first state of the bill by team size.
+// Colliedesk does not compete on price: no page compares our price with a competitor's, and our
+// price is stated on /pricing only. The rules and their tests are in scripts/price-comparison-gate.mjs.
+for (const file of pages) {
+  for (const f of priceComparisonFindings({ path: urlPathOf(file), text: readFileSync(file, 'utf8'), format: 'html' })) fail(f);
+}
+for (const file of files.filter((f) => f.endsWith('.md') && !/[\\/]docs[\\/]/.test(f.slice(outDir.length - 1)))) {
+  const rel = file.slice(outDir.length - 1).replace(/\.md$/, '');
+  const path = rel === '/index' ? '/' : rel;
+  for (const f of priceComparisonFindings({ path: `${path}`, text: readFileSync(file, 'utf8') })) fail(f.replace(`${path}: `, `${path}.md: `));
+}
+for (const f of llmsPriceFindings(llms)) fail(f);
+// The home page states no price (scripts/price-comparison-gate.mjs): while Founding is open it names
+// Founding and Team 25, never the rest of the ladder, and links /pricing (scripts/pricing-gate.mjs).
 if (foundingOpen) {
   for (const name of ['index.html', 'index.md']) {
     const text = read(name);
     for (const finding of homeFindings({ path: `/${name}`, text, open: true })) fail(finding);
-    if (!text.includes('$396 a year') || !text.includes('$5,040')) fail(`/${name}: founding is open but the home page does not price Founding at $396 a year against Freshdesk's $5,040 for five agents`);
   }
 }
 
@@ -303,8 +341,11 @@ if (foundingOpen) {
   for (const name of ['migrate/freshdesk/done-for-you.html', 'migrate/freshdesk/done-for-you.md']) {
     for (const finding of doneForYouFindings({ path: `/${name}`, text: read(name) })) fail(finding);
   }
-  // /docs, /changelog and llms-full.txt come from the product repository.
-  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/]docs[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
+  for (const name of KEY_PAGES.flatMap((page) => [`${page}.html`, `${page}.md`])) {
+    for (const finding of keySentenceFindings({ path: `/${name}`, text: read(name) })) fail(finding);
+  }
+  // /docs, /changelog (and each entry under it) and llms-full.txt come from the product repository.
+  const ownCopy = (f) => /\.(html|md|txt)$/.test(f) && !/[\\/](docs|changelog)[\\/]|[\\/](docs|changelog|roadmap)\.(html|md)$/.test(f.slice(outDir.length - 1)) && !f.endsWith('llms-full.txt');
   for (const file of files.filter(ownCopy)) {
     const text = readFileSync(file, 'utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g, (m) => (m.includes('ld+json') ? m : ''));
     for (const finding of retiredClaimFindings({ path: file.slice(outDir.length - 1), text })) fail(finding);
@@ -346,7 +387,9 @@ if (!read('docs/knowledge-base.md').includes('`![name](/api/v1/kb/images/…)`')
     const html = readFileSync(file, 'utf8');
     const loads = html.includes('<script src="/docs-copy.js" defer></script>');
     if (!docsTwins.has(mdUrl)) {
-      if (html.includes('data-docs-copy') || html.includes('docs-copy.js')) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
+      // The home page loads docs-copy.js for one thing only: Copy beside the sentence that connects an agent.
+      const homeCopiesMcp = urlPath === '/' && !html.includes('data-docs-copy=');
+      if (!homeCopiesMcp && (html.includes('data-docs-copy') || html.includes('docs-copy.js'))) fail(`${urlPath}: has the Copy for AI button or script but is not a Docs page`);
       continue;
     }
     const buttons = html.match(/<button\b[^>]*\sdata-docs-copy=""[^>]*>/g) ?? [];
@@ -355,7 +398,9 @@ if (!read('docs/knowledge-base.md').includes('`![name](/api/v1/kb/images/…)`')
       if (!buttons[0].includes(`data-md="${mdUrl}"`)) fail(`${urlPath}: Copy for AI button does not copy ${mdUrl}`);
       if (/\shidden(=""|[\s>])/.test(buttons[0])) fail(`${urlPath}: Copy for AI button must not start hidden; CSS shows it from the first paint when scripting is on, so showing it later would shift the row`);
     }
-    if (!html.includes(`<a class="docs-md-link" href="${mdUrl}" type="text/markdown">View as Markdown</a>`)) fail(`${urlPath}: no "View as Markdown" link to ${mdUrl}`);
+    const mdOpen = `<a class="docs-md-link" href="${mdUrl}" type="text/markdown">`;
+    const mdAt = html.indexOf(mdOpen);
+    if (mdAt < 0 || !html.slice(mdAt, html.indexOf('</a>', mdAt)).includes('View as Markdown')) fail(`${urlPath}: no "View as Markdown" link to ${mdUrl}`);
     if (!/<p class="docs-copy-status visually-hidden" role="status" data-docs-copy-status=""><\/p>/.test(html)) fail(`${urlPath}: Copy for AI has no empty visually-hidden status (role="status") in the page from load`);
     if (!loads) fail(`${urlPath}: docs-copy.js not loaded`);
     // Between the h1 and the lede, so a long lede never pushes the row under the cookie banner on a phone.
@@ -478,7 +523,10 @@ else {
   if (!granted.fbqCalls.some((c) => c[0] === 'init' && c[1] === META_PIXEL_ID)) fail(`consent.js: the Meta pixel must init dataset ${META_PIXEL_ID}`);
   if (!granted.fbqCalls.some((c) => c[0] === 'track' && c[1] === 'PageView')) fail('consent.js: the Meta pixel must track PageView');
   if (!/name === '_fbp'/.test(source) || !/name === '_fbc'/.test(source)) fail('consent.js: declining must delete the Meta _fbp and _fbc cookies');
-  if (!/Meta/.test(source.match(/banner\.innerHTML =[\s\S]*?<\/p>/)?.[0] ?? '')) fail('consent.js: the cookie banner must name Meta');
+  // The banner names no vendor; it must say the cookies include advertising ones and link to the
+  // privacy page, which names Meta and its cookies (checked below).
+  const bannerText = source.match(/banner\.innerHTML =[\s\S]*?<\/p>/)?.[0] ?? '';
+  if (!/advertising cookies/.test(bannerText) || !bannerText.includes('href="/privacy#cookies"')) fail('consent.js: the cookie banner must say it sets advertising cookies and link to /privacy#cookies');
 }
 for (const file of pages) {
   const page = readFileSync(file, 'utf8');
@@ -514,79 +562,10 @@ for (const file of pages) {
   if (!readFileSync(file, 'utf8').includes('src="/attribution.js"')) fail(`${file.slice(outDir.length - 1)}: does not load /attribution.js`);
 }
 
-// The Freshdesk page leads with price, so its chart must let a visitor pick a team size, say where
-// Colliedesk stops being the cheaper choice, and carry a price read date that is kept fresh.
-// Expected figures are worked by hand from Freshdesk's monthly-billing list prices (Growth $23,
-// Pro $66, Copilot $35 per agent) against the Colliedesk plan that covers the team, also billed
-// monthly: Solo $19 (1 agent), Small $39 (3), Team $69 (10), Team 25 $149 (25). The "costs less"
-// line is held to Freshdesk's annual prices too (Growth $19): at 1 agent Solo $19 only matches it,
-// and at 2 agents 2 x $19 = $38 is under Small $39, so the claim starts at 3 agents (3 x $19 = $57).
-const PRICE_MAX_AGE_DAYS = 90;
+// /vs/freshdesk says who Colliedesk fits and who it does not, so the wrong buyer leaves before paying.
 {
-  const vsHtml = read('vs/freshdesk.html');
   const vsMd = read('vs/freshdesk.md');
-  const chart = vsHtml.match(/<figure class="vs-chart"[\s\S]*?<\/figure>/)?.[0] ?? '';
-  if (!chart) fail('/vs/freshdesk: price chart (figure.vs-chart) missing');
-  for (const n of [1, 3, 5, 10, 25]) {
-    if (!new RegExp(`<input[^>]*name="agents"[^>]*value="${n}"`).test(chart)) fail(`/vs/freshdesk: no ${n}-agent option in the price chart`);
-    if (!chart.includes(`data-agents="${n}"`)) fail(`/vs/freshdesk: no price list for ${n} agents`);
-  }
-  if ((chart.match(/name="agents"[^>]*checked/g) ?? []).length !== 1) fail('/vs/freshdesk: price chart needs exactly one team size checked by default');
-  const list = (n) => chart.match(new RegExp(`<ol[^>]*data-agents="${n}"[\\s\\S]*?</ol>`))?.[0] ?? '';
-  // A bar total renders as "$19<small>", so this cannot match $190 or $490.
-  const total = (html, amount) => html.includes(`>${amount}<small>`);
-  const block = (n) => chart.match(new RegExp(`data-size="${n}"[\\s\\S]*?(?=data-size=|<p class="vs-fit-line")`))?.[0] ?? '';
-  if (!total(list(3), '$69') || !total(list(3), '$39')) fail('/vs/freshdesk: 3 agents must show Freshdesk Growth $69 and Colliedesk Small $39');
-  // 5 agents: Pro + Copilot 5 x ($66 + $35) = $505 against Team $69: $436 a month, $5,232 a year.
-  if (!total(list(5), '$505') || !total(list(5), '$69') || !block(5).includes('$5,232 a year')) fail('/vs/freshdesk: 5 agents must show Freshdesk Pro + Copilot $505, Colliedesk Team $69 and a $5,232 yearly saving');
-  if (!total(list(1), '$23') || !total(list(1), '$19')) fail('/vs/freshdesk: 1 agent must show Freshdesk Growth $23 and Colliedesk Solo $19');
-  if (!/billed monthly/.test(chart)) fail('/vs/freshdesk: chart must say Freshdesk prices are billed monthly, like the Colliedesk prices');
-  if (!/from 3 to 25 agents/.test(chart)) fail('/vs/freshdesk: chart must say Colliedesk costs less from 3 to 25 agents');
-  if (/from [12] to 25 agents|every team size from 1/.test(vsHtml + vsMd)) fail('/vs/freshdesk: must not claim Colliedesk costs less at 1 or 2 agents; Solo $19 matches Freshdesk Growth billed annually');
-  // 25 agents: Growth 25 x $23 = $575, Colliedesk Team 25 is $149 flat.
-  if (!total(list(25), '$575') || !total(list(25), '$149')) fail('/vs/freshdesk: 25 agents must show Freshdesk Growth $575 and Colliedesk Team 25 $149');
-  if (!/more than 25 agents/.test(vsHtml)) fail('/vs/freshdesk: "not for you yet" must stop at 25 agents');
-  const readOn = chart.match(/data-read-on="(\d{4}-\d{2}-\d{2})"/)?.[1];
-  if (!readOn) fail('/vs/freshdesk: price chart has no data-read-on date');
-  else if ((Date.now() - Date.parse(readOn)) / 86_400_000 > PRICE_MAX_AGE_DAYS) {
-    fail(`/vs/freshdesk: competitor prices read ${readOn}, older than ${PRICE_MAX_AGE_DAYS} days; read them again`);
-  }
-  if (!/id="fit"/.test(vsHtml) || !/Not for you yet/.test(vsHtml)) fail('/vs/freshdesk: "who it fits" section missing');
-  if (!vsMd.includes('## Who Colliedesk fits') || !vsMd.includes('| 3 agents |')) fail('/vs/freshdesk.md: twin lacks the price-by-team-size table or the fit section');
-}
-
-// Price comparisons outside /vs/freshdesk must also put both sides on one billing period. Expected
-// figures are worked by hand: five agents on Freshdesk Pro + Copilot billed annually are
-// 5 x ($55 + $29) x 12 = $5,040 a year against Colliedesk Team $690 a year (five agents need Team:
-// Small stops at 3); billed monthly they are 5 x ($66 + $35) = $505 a month against $69.
-{
-  const homeMd = read('index.md');
-  const ours = foundingOpen ? '$396' : '$690';
-  if (!homeMd.includes('$5,040') || !homeMd.includes(ours) || !/per year, billed annually/.test(homeMd)) fail('/: five-agent bill must compare yearly totals billed annually ($5,040 vs $690)');
-  const pricingMd = read('pricing.md');
-  if (foundingOpen) {
-    if (!pricingMd.includes('$5,040 a year') || !pricingMd.includes('$396 a year')) fail('/pricing: while founding is open, the five-agent comparison must be $5,040 a year against Founding $396 a year');
-  } else if (!pricingMd.includes('$5,040 a year') || !pricingMd.includes('$690 a year') || pricingMd.includes('$420 per month')) fail('/pricing: five-agent comparison must be $5,040 a year billed annually or $505 a month billed monthly, against Team $690 a year');
-  // Monthly billing on both sides: 2 agents $46 / $202 vs Small $39; 5 agents $115 / $505 vs Team $69.
-  const small = read('helpdesk-for-small-teams.md');
-  if (!small.includes('| 2 | $46 | $202 | $39 (Small) |') || !small.includes('| 5 | $115 | $505 | $69 (Team) |')) fail('/helpdesk-for-small-teams: table must use Freshdesk monthly-billing prices (2 agents: $46, $202; 5 agents: $115, $505) against Small $39 and Team $69 a month');
-  // $690 / 12 = $57.50.
-  if (!read('freshdesk-alternative.md').includes('$57.50')) fail('/freshdesk-alternative: annual-billed table must show Colliedesk at $57.50 a month ($690 a year)');
-}
-
-// Colliedesk is never "the lowest" or "the cheapest": with up to five agents, plans capped at five
-// cost less (Zammad Starter and Zoho Desk Express, 5 x €7 = €35 a month, against Team $57.50 a
-// month billed annually). The Freshdesk alternatives page must show those plans next to ours.
-{
-  const superlative = /Colliedesk(?:[^.|]|\.\d){0,160}\bis the (lowest|cheapest)\b|\bthe (lowest|cheapest)(?:[^.|]|\.\d){0,60}\bis Colliedesk\b/i;
-  for (const urlPath of urlPaths) {
-    const name = urlPath === '/' ? 'index' : urlPath.slice(1);
-    if (name.startsWith('docs')) continue;
-    const m = read(`${name}.md`).match(superlative);
-    if (m) fail(`${urlPath}: claims Colliedesk is the lowest price ("${m[0].slice(0, 90)}"); Zammad Starter and Zoho Desk Express cost less up to five agents`);
-  }
-  const alt = read('freshdesk-alternative.md');
-  if (!/€35 \(Starter, max 5 agents\)/.test(alt) || !/€35 \(Express, max 5 users\)/.test(alt)) fail('/freshdesk-alternative: 5-agent table must list Zammad Starter and Zoho Desk Express at €35');
+  if (!vsMd.includes('## Who Colliedesk fits') || !vsMd.includes('Not for you yet if')) fail('/vs/freshdesk: "who Colliedesk fits" section missing');
 }
 
 // The old prices (Team $49 / $490, Team 25 $99 / $990) must not survive anywhere on the site. Other
@@ -696,7 +675,7 @@ const TEAM_25_TRIAL_URL = `${TRIAL_URL}&amp;plan=team25`;
 // changelog is history: the 0.0.x notes correctly say Cc was not in that release.
 {
   const notYet = /not there yet|not built yet/i;
-  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog\.(html|md)$/.test(f))) {
+  for (const file of files.filter((f) => /\.(html|md)$/.test(f) && !/[\\/]changelog(\.(html|md)$|[\\/])/.test(f))) {
     const text = readFileSync(file, 'utf8').replace(/<\/(tr|p|li)>/g, '\n');
     for (const part of text.split(/[.!?]\s|\n/)) {
       if (/\bCc\b/.test(part) && notYet.test(part)) fail(`${file.slice(outDir.length - 1)}: lists Cc as not shipped: "${part.trim().slice(0, 90)}"`);
@@ -714,7 +693,7 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
 
 // Marketing pages say "generally available", never a version number ("0.0.x", "0.1.0"). Versions belong
 // to the changelog, the roadmap and the docs, which come from the product repo; JSON-LD is not shown.
-for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/]docs[\\/]|[\\/]docs\.html$/.test(f))) {
+for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|roadmap)\.html$|[\\/](docs|changelog)[\\/]|[\\/]docs\.html$/.test(f))) {
   const shown = readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   const m = shown.match(/\b0\.\d+\.(?:x|\d+)\b/);
   if (m) fail(`${file.slice(outDir.length - 1)}: shows version "${m[0]}"; say generally available instead`);
@@ -747,6 +726,12 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   if (!/href="\/migrate\/freshdesk"[^>]*>Freshdesk</.test(importFrom)) fail('footer: "Import from" does not link Freshdesk to /migrate/freshdesk');
   if (!/href="\/docs\/import-helpscout"[^>]*>Help Scout</.test(importFrom)) fail('footer: "Import from" does not link Help Scout to /docs/import-helpscout');
   if (!/>Zendesk<span class="badge badge-coming">Soon<\/span>/.test(importFrom)) fail('footer: "Import from" lists Zendesk without a "Soon" badge');
+  // Google reaches and re-reads a page through internal links. On 26/12/2026 these two had 6 and 1, and
+  // Google held copies more than five weeks old.
+  const footer = home.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
+  if (!/href="\/migrate\/help-scout\/export"[^>]*>Export Help Scout conversations</.test(footer)) fail('footer: does not link "Export Help Scout conversations" to /migrate/help-scout/export');
+  const agents = home.match(/<section aria-labelledby="agents">[\s\S]*?<\/section>/)?.[0] ?? '';
+  if (!/href="\/helpdesk-mcp-server"[^>]*>Helpdesk MCP servers compared</.test(agents)) fail('/: the AI agent section does not link "Helpdesk MCP servers compared" to /helpdesk-mcp-server');
   for (const urlPath of urlPaths.filter((p) => p.startsWith('/vs/') || p === '/compare')) {
     const name = urlPath.slice(1);
     if (!read(`${name}.html`).includes('trademarks of their owners')) fail(`${urlPath}: no trademark note`);
@@ -754,31 +739,44 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   }
 }
 
-// Home hero: the h1 names why our buyer stays on Freshdesk (leaving is hard) and that we made
-// leaving easy; the lede names the category (a helpdesk) and the proof (a reconcile report); the price
-// line under the actions gives the yearly price for 3 to 10 agents and where teams of 11 to 100 go,
-// with the risk reversal. No "% cheaper" claim: Freshdesk's dearest plan includes AI that Colliedesk
-// prices separately.
+// Home hero: the h1 promises our buyer switches from Freshdesk and pays only once it works; the
+// lede names the category (a helpdesk) and the proof (a reconcile report); the note under the actions
+// links /pricing, with the risk reversal. The home page states no price (scripts/price-comparison-gate.mjs).
 {
   const home = read('index.html');
   const h1 = home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
   // The home page speaks to one buyer: a team of 3 to 10 agents paying for Freshdesk.
   if (/Zendesk|Help Scout/.test(h1)) fail('/: h1 must speak about Freshdesk only, the one tool our buyer pays for');
-  if (!/leaving is hard/.test(h1) || !/made leaving easy/.test(h1)) fail('/: h1 must say leaving Freshdesk is hard and that we made it easy');
+  // Owner 2026-12-07 (Hormozi review): sell the good outcome, guarantee around the bad one. The h1 says you
+  // switch and pay only once it works; the lede keeps the count and says when the first payment is.
+  if (!/Switch from Freshdesk/.test(h1) || !/Pay only once it works/.test(h1)) fail('/: h1 must say you switch from Freshdesk and pay only once it works');
   if (/h1-rotate/.test(h1)) fail('/: h1 is one static sentence, no rotating words');
   const lede = home.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
   if (!/\bhelpdesk\b/.test(lede)) fail('/: hero lede must name the category: a helpdesk');
-  if (!lede.includes('proves nothing was lost')) fail('/: hero lede must promise the reconcile report');
-  const note = home.match(/<p class="hero-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
-  for (const claim of [`3–10 agents: ${foundingOpen ? '$396' : '$690'} a year`, 'Team 25, $149 a month', 'Business, through a call', '14-day free trial, no card', 'money-back guarantee']) {
-    if (!note.includes(claim)) fail(`/: hero price line lacks "${claim}"`);
+  if (!lede.includes('prove nothing was lost')) fail('/: hero lede must promise the reconcile report');
+  // Owner 2026-12-23: some Freshdesk plans refuse the archive API, so an import can miss archived tickets.
+  // The title, the hero lede and the positioning line promise "your tickets", never "every ticket".
+  if (!home.includes('<title>Colliedesk: leave Freshdesk with your tickets, counted</title>')) fail('/: title must say "leave Freshdesk with your tickets, counted"');
+  if (!lede.includes('brings your Freshdesk tickets, replies and attachments')) fail('/: hero lede must say it "brings your Freshdesk tickets, replies and attachments"');
+  for (const name of ['index.html', 'index.md', 'llms.txt']) {
+    if (!read(name).includes('Leave Freshdesk with your tickets, counted on both sides.')) fail(`/${name}: positioning must say "Leave Freshdesk with your tickets, counted on both sides."`);
   }
-  if (/% cheaper/.test(h1) || /% cheaper/.test(lede) || /% cheaper/.test(read('index.md'))) fail('/: hero must state prices, not a "% cheaper" claim');
+  if (!lede.includes('first real ticket') || !lede.includes('not per agent')) fail('/: hero lede must say you pay after your first real ticket, one price not per agent');
+  const actions = home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? '';
+  if ((actions.match(/<a /g) ?? []).length > 2) fail('/: hero offers two actions only: the trial and the switch call');
+  const note = home.match(/<p class="hero-note">([\s\S]*?)<\/p>/)?.[1] ?? '';
+  for (const claim of ['href="/pricing"', 'One count off and you keep Freshdesk', '14-day free trial, no card', 'money-back guarantee']) {
+    if (!note.includes(claim)) fail(`/: hero note lacks "${claim}"`);
+  }
   if (foundingOpen && !/locked for life/i.test(home.match(/<section[^>]*id="founding"[\s\S]*?<\/section>/)?.[0] ?? '')) fail('/: the founding offer must say its price is locked for life');
   // Closing row: the hero's promise again, the trial with its risk reversal, and the call for 11 to 100 agents.
   const closing = home.match(/<section[^>]*aria-labelledby="closing"[\s\S]*?<\/section>/)?.[0] ?? '';
-  if (!closing.includes('Keep the difference')) fail('/: closing block "Keep the difference" missing');
+  if (!closing.includes('We count every one')) fail('/: closing block must repeat the promise: "We count every one"');
   if (!closing.includes('no card') || !closing.includes(SWITCH_CALL)) fail('/: closing block must offer the trial (no card) and the 30-minute call for 11 to 100 agents');
+  // Owner 2026-12-02: bigger teams buy the time saved, so the call link leads with the move we do for them.
+  for (const [where, html] of [['hero', home.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0] ?? ''], ['closing', closing]]) {
+    if (!html.includes('We move your Freshdesk for you, free')) fail(`/: ${where} call link for 11 to 100 agents must say we move their Freshdesk for them, free`);
+  }
   for (const [name, needles] of [
     ['index.html', ['Will we lose any tickets or attachments?', 'Do our old help-center links keep working?', 'Do you train AI on our tickets?', 'Who is behind Colliedesk?']],
     ['pricing.html', foundingOpen ? ['Why only 10 Founding places?', 'Limited to 10 workspaces', 'no card'] : ['Why per workspace, not per agent?', 'Every feature on every plan']],
@@ -793,9 +791,14 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
 // and link the MCP and roles guides rendered from the product docs. Agent requests were removed, so
 // neither may promise an approval queue.
 {
+  const MCP_SENTENCE = 'Add https://app.colliedesk.com/mcp as an MCP server';
   const section = read('index.html').match(/<section[^>]*aria-labelledby="agents"[\s\S]*?<\/section>/)?.[0] ?? '';
   const homeMd = read('index.md');
-  const heading = 'Everything you see here, your AI agent can do too';
+  // The heading's tool count must match the tools table of the MCP guide rendered at /docs/mcp
+  // (operator tools are a separate table and are not counted).
+  const toolCount = (read('docs/mcp.md').match(/^\| `colliedesk_(?!operator_)/gm) ?? []).length;
+  const heading = `${toolCount} MCP tools: your AI agent can do what you do in Colliedesk, except create tokens or approve AI apps`;
+  if (!toolCount) fail('/docs/mcp.md: no MCP tool rows to count for the home AI agent heading');
   if (!section) fail('/: AI agent section (aria-labelledby="agents") missing');
   else {
     if (!section.includes(heading)) fail(`/: AI agent section lacks the heading "${heading}"`);
@@ -805,7 +808,16 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
     for (const stale of ['href="/docs/agent-requests"', 'approves or rejects', 'wait for your yes']) {
       if (section.includes(stale)) fail(`/: AI agent section still promises agent requests ("${stale}")`);
     }
+    // One copied sentence connects an agent: it adds the server and the person signs in with OAuth. The
+    // agent-token command belongs to /docs/mcp (CI and scripts), not to the home page.
+    if (!section.includes(MCP_SENTENCE)) fail(`/: AI agent section lacks the sentence "${MCP_SENTENCE}"`);
+    if (!section.includes('data-docs-copy-mcp')) fail('/: AI agent section lacks the Copy button for the sentence');
+    for (const stale of ['Authorization: Bearer', 'COLLIEDESK_TOKEN', 'claude mcp add']) {
+      if (section.includes(stale)) fail(`/: AI agent section still shows the token command ("${stale}")`);
+    }
   }
+  if (!homeMd.includes(MCP_SENTENCE)) fail(`/index.md: twin lacks the sentence "${MCP_SENTENCE}"`);
+  if (!llms.includes('no token needed')) fail('llms.txt: agent instructions do not say an agent connects with OAuth, no token needed');
   if (!homeMd.includes(`## ${heading}`)) fail('/index.md: twin lacks the AI agent section');
   if (!homeMd.includes('/docs/mcp)') || !homeMd.includes('/docs/roles-and-permissions)')) fail('/index.md: twin lacks the MCP guide or the roles and permissions link');
   if (homeMd.includes('/docs/agent-requests)')) fail('/index.md: twin still links agent requests');
@@ -813,8 +825,9 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   if (!/\(https:\/\/colliedesk\.com\/index\.md\)[^\n]*AI agents/.test(llms)) fail('llms.txt: home entry does not mention AI agents');
 }
 
-const accentUses = (readFileSync(join(outDir, 'styles.css'), 'utf8').match(/var\(--accent/g) ?? []).length;
-if (accentUses > ACCENT_BUDGET) fail(`styles.css uses var(--accent…) ${accentUses} times > ${ACCENT_BUDGET}: the accent is for the primary action, focus and selection (README, Design)`);
+// docs.css (docs pages only) shares the budget: a docs-only stylesheet is not a way around it.
+const accentUses = ['styles.css', 'docs.css'].map((f) => read(f).match(/var\(--accent/g)?.length ?? 0).reduce((a, b) => a + b, 0);
+if (accentUses > ACCENT_BUDGET) fail(`styles.css and docs.css use var(--accent…) ${accentUses} times > ${ACCENT_BUDGET}: the orange is for the primary key and the docs current-page mark, never focus, notes or selection (README, Design)`);
 
 // Brand guideline (app docs/internals/design.md): the price is the one coloured thing on the site
 // (rule 2), and cards sit on a shadow ring, never a border (rule 4), the featured plan included.
