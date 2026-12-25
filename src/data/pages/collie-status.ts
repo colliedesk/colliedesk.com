@@ -23,6 +23,7 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 | Replies sent from your Microsoft 365 or Outlook.com mailbox (incoming mail still arrives by forwarding) | **Shipped** |
 | AI reply drafts and triage suggestions, off until an admin turns them on | **Shipped** |
 | AI drafts that look up the customer in your other systems through their MCP servers, read-only, only the tools an admin allows | **Shipped** |
+| Procedures: your team writes how it handles a kind of request, tries it on past conversations, and AI drafts follow it; a person sends every reply that follows one | **Shipped** |
 | AI auto-answer, off until an admin turns it on, only where drafts proved right | **Shipped** |
 | Response targets (SLA) by priority, counted in business hours, with due-soon and overdue alerts | **Shipped** |
 | Results: your last 30 or 7 days in Freshdesk next to Colliedesk, every number linked to its conversations | **Shipped** |
