@@ -34,7 +34,8 @@ export function AgentSection() {
             <a className="text-link text-small" href="/docs/roles-and-permissions">Roles and permissions</a>
           </p>
           <p className="command-links">
-            <a className="text-link text-small" href={CLAUDE_DIRECTORY_URL}>In Claude, connect from the Claude directory</a>
+            <a className="text-link text-small" href={CLAUDE_DIRECTORY_URL}>In Claude, connect from the Claude directory</a>{' '}
+            <a className="text-link text-small" href="/helpdesk-mcp-server">Helpdesk MCP servers compared</a>
           </p>
         </div>
       </div>
