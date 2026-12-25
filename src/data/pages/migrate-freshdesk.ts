@@ -17,7 +17,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can I migrate from Freshdesk without losing custom fields, SLA policies and automations?',
-    a: 'No. The importer does not carry custom ticket fields, custom contact fields, satisfaction ratings, SLA policies or automations, and the reconcile report lists them as not imported (simple rules on arrival and time-based rules can be recreated in Settings → Rules). Write them down in Freshdesk before you close the account.',
+    a: 'Custom ticket fields, yes: they come over with their values, and a value that does not fit is kept on the conversation and listed in the report. The importer does not carry custom contact fields, satisfaction ratings, SLA policies or automations, and the reconcile report lists them as not imported (simple rules on arrival and time-based rules can be recreated in Settings → Rules). Write them down in Freshdesk before you close the account.',
   },
   {
     q: 'What does it cost to migrate from Freshdesk?',
@@ -60,7 +60,8 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 | Canned responses | Yes, as shared saved replies, text only (files and images on them stay in Freshdesk), up to 500 per workspace. Personal folders only when you ask for them |
 | Time entries | Yes, except on archived tickets (Freshdesk documents no API for those) |
 | Help center: categories, folders and articles | Yes. Categories and folders become collections; articles keep their dates, the images Freshdesk hosts, attached files and translations |
-| Custom ticket and contact fields | No |
+| Custom ticket fields | Yes, with their values, as [conversation fields](/docs/conversation-fields). Each level of a dependent field becomes a dropdown of its own, and a checkbox becomes Yes or No. What does not fit a field is kept on the conversation and listed in the report |
+| Custom contact fields | No |
 | Satisfaction ratings, SLA policies, automations | No |
 | Tickets in Freshdesk Trash or Spam | No (listed by id in the report) |
 
@@ -110,7 +111,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 
 1. Close Freshdesk only after the final report says \`OK\` and every count matches. If your Freshdesk plan refuses the archive, the report says \`UNVERIFIED\`: look up the ticket numbers it lists first. A third-party guide reports that inline images hosted on Freshdesk stop loading after the account closes; the importer copies the PNG, JPEG, GIF and WebP images Freshdesk hosts, up to 5 MB each, before that.
 2. If you pasted the redirect snippet, keep the Freshdesk account for at least 4 weeks after the switch.
-3. Rebuild what did not move: response targets, and automations as rules on arrival and after a wait (Settings → Rules). Custom fields do not come over: write down the values you need before you close Freshdesk.
+3. Rebuild what did not move: response targets, and automations as rules on arrival and after a wait (Settings → Rules). Custom contact fields do not come over: write down the values you need before you close Freshdesk.
 4. Open Knowledge → Gaps. A few minutes after the import it offers drafts for the most frequent questions in your last 90 days of solved tickets that no article answers. You pick the topics and see the AI cost before anything runs, and nothing is published until a person publishes it ([drafts after an import](/docs/knowledge-base#drafts-after-an-import)).
 
 Founding customers get the migration done for them, with the same reconcile report: [free migration with Founding](/migrate/freshdesk/done-for-you).
@@ -167,7 +168,7 @@ Ask any service or tool these questions before you hand over your account. The l
 | Can we test before we commit? | You want to see your own tickets first | **Read account** shows the counts and writes nothing, and a trial import shows your tickets. **Undo import** removes what an import brought in, but keeps conversations your team wrote in and saved replies or articles it edited |
 | What happens to tickets that change during the move? | Your team keeps working | A sync every 5 minutes until you switch |
 | Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends. Kept in sync, it is erased when the switch finishes or you stop the sync |
-| What does not move? | Every move leaves something behind | Custom fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
+| What does not move? | Every move leaves something behind | Custom contact fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
 | Do old help center links keep working? | Search engines and old emails point at them | Yes, with a 301 on your own domain ([old help center links](#old-help-center-links)) |
 
 Also ask for a customer of your size who made the same move, and talk to them.
