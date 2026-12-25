@@ -188,6 +188,7 @@ export const FOOTER: readonly FooterColumn[] = [
       { href: SWITCH_HREF, label: 'Switch offer for 11 to 100 agents' },
       { href: '/migrate/freshdesk/export', label: 'Export Freshdesk tickets' },
       { href: '/migrate/zendesk/export', label: 'Export Zendesk tickets' },
+      { href: '/migrate/help-scout/export', label: 'Export Help Scout conversations' },
       { href: '/compare', label: 'All comparisons' },
       { href: '/freshdesk-alternative', label: 'Freshdesk alternatives' },
       { href: '/freshdesk-pricing-history', label: 'Freshdesk pricing history' },

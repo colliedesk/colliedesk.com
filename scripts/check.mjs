@@ -726,6 +726,12 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   if (!/href="\/migrate\/freshdesk"[^>]*>Freshdesk</.test(importFrom)) fail('footer: "Import from" does not link Freshdesk to /migrate/freshdesk');
   if (!/href="\/docs\/import-helpscout"[^>]*>Help Scout</.test(importFrom)) fail('footer: "Import from" does not link Help Scout to /docs/import-helpscout');
   if (!/>Zendesk<span class="badge badge-coming">Soon<\/span>/.test(importFrom)) fail('footer: "Import from" lists Zendesk without a "Soon" badge');
+  // Google reaches and re-reads a page through internal links. On 26/12/2026 these two had 6 and 1, and
+  // Google held copies more than five weeks old.
+  const footer = home.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
+  if (!/href="\/migrate\/help-scout\/export"[^>]*>Export Help Scout conversations</.test(footer)) fail('footer: does not link "Export Help Scout conversations" to /migrate/help-scout/export');
+  const agents = home.match(/<section aria-labelledby="agents">[\s\S]*?<\/section>/)?.[0] ?? '';
+  if (!/href="\/helpdesk-mcp-server"[^>]*>Helpdesk MCP servers compared</.test(agents)) fail('/: the AI agent section does not link "Helpdesk MCP servers compared" to /helpdesk-mcp-server');
   for (const urlPath of urlPaths.filter((p) => p.startsWith('/vs/') || p === '/compare')) {
     const name = urlPath.slice(1);
     if (!read(`${name}.html`).includes('trademarks of their owners')) fail(`${urlPath}: no trademark note`);
