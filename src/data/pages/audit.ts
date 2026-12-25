@@ -36,6 +36,8 @@ const page: Page = {
   name: 'Free help center audit',
   path: '/audit',
   section: 'Migrate',
+  // A request form, not a guide.
+  byline: false,
   title: 'Free help center audit for Freshdesk support teams',
   description:
     'Paste your Freshdesk help center address. We email you every dead link, outdated answer and price that disagrees with your pricing page, within 24 hours.',

@@ -1,20 +1,24 @@
 // Every page of the site, in llms.txt and sitemap order.
 import type { Page } from '../../lib/page';
+import about from './about';
 import audit from './audit';
-import changelog from './changelog';
+import { changelogPages } from './changelog';
 import compare from './compare';
 import freshdeskAlternative from './freshdesk-alternative';
+import zendeskAlternative from './zendesk-alternative';
 import freshdeskPricingHistory from './freshdesk-pricing-history';
+import zendeskPricingHistory from './zendesk-pricing-history';
 import helpdeskForSmallTeams from './helpdesk-for-small-teams';
 import home from './home';
+import migrate from './migrate';
 import migrateFreshdesk from './migrate-freshdesk';
 import migrateFreshdeskDoneForYou from './migrate-freshdesk-done-for-you';
 import migrateFreshdeskExport from './migrate-freshdesk-export';
 import migrateFreshdeskSwitch from './migrate-freshdesk-switch';
 import migrateZendeskExport from './migrate-zendesk-export';
 import migrateHelpScoutExport from './migrate-help-scout-export';
-import helpdeskFlatPricing from './helpdesk-flat-pricing';
 import helpdeskMcpServer from './helpdesk-mcp-server';
+import mcpServerTooManyTools from './mcp-server-too-many-tools';
 import openSource from './open-source';
 import pricing from './pricing';
 import privacy from './privacy';
@@ -40,10 +44,10 @@ let cache: readonly Page[] | undefined;
 // only a build needs; astro check and the config load must work without it.
 export function allPages(): readonly Page[] {
   cache ??= [
-    home, pricing, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, helpdeskFlatPricing, audit,
+    home, pricing, migrate, migrateFreshdesk, migrateFreshdeskDoneForYou, migrateFreshdeskSwitch, migrateFreshdeskExport, migrateZendeskExport, migrateHelpScoutExport, helpdeskMcpServer, mcpServerTooManyTools, audit,
     compare, vsFreshdesk, vsZendesk, vsHelpScout, vsFront, vsZammad, vsChatwoot, vsFreescout,
-    vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, freshdeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), changelog,
-    privacy, terms, ...docsPages(),
+    vsZohoDesk, vsHappyfox, vsGorgias, vsHubspotServiceHub, vsGroove, freshdeskAlternative, zendeskAlternative, freshdeskPricingHistory, zendeskPricingHistory, selfHostedHelpdesk, helpdeskForSmallTeams, openSource, roadmapPage(), ...changelogPages(),
+    about, privacy, terms, ...docsPages(),
   ];
   return cache;
 }

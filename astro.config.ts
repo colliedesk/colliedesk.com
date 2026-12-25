@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import { cloudflareHeaders } from './src/integrations/cloudflare-headers';
 import { noBundledClientJs } from './src/integrations/no-bundled-client-js';
 import { pagefindIndex } from './src/integrations/pagefind-index';
+import { REDIRECTS } from './src/lib/redirects.mjs';
 
 // Static output with the URL shapes Cloudflare Pages and GitHub Pages serve:
 // /pricing -> pricing.html, /docs/install -> docs/install.html, no trailing slashes.
@@ -13,6 +14,7 @@ export default defineConfig({
   outDir: './_site',
   trailingSlash: 'never',
   build: { format: 'file' },
+  redirects: REDIRECTS,
   devToolbar: { enabled: false },
   integrations: [noBundledClientJs(), cloudflareHeaders(), pagefindIndex()],
 });

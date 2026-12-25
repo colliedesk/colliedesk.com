@@ -120,6 +120,8 @@ ${script}
 
 </details>
 
+Also on GitHub, as a file you can download: [helpdesk-export-scripts/help-scout](https://github.com/colliedesk/helpdesk-export-scripts/tree/main/help-scout).
+
 The script stops at the first failed request other than a 404 and prints the error, for example for a 401 or a 429. A 404 is skipped and logged (see the merged-conversation trap below). Rows go to \`threads.csv.partial\` and become \`threads.csv\` only when the run reaches the end, so a stopped run never looks complete.
 
 ## 3. Traps the API docs mention
@@ -182,7 +184,7 @@ Keep the sheet in a normal Drive folder: Google says Data Studio does not suppor
 
 ## Moving to Colliedesk
 
-Colliedesk's importer reads the same Inbox API 2.0, copies one Help Scout inbox per run and ends with a reconcile report that lists the id of every conversation it could not copy. It runs as a command; the steps in [Import from Help Scout](/docs/import-helpscout) run it on your own Colliedesk server. Its own docs say it has not yet been checked against a live Help Scout account. Comparing the two products first? Read [Colliedesk vs Help Scout](/vs/help-scout), then see [pricing](/pricing) for Cloud and self-host. Leaving Zendesk too? Read [Export your tickets from Zendesk](/migrate/zendesk/export).
+Colliedesk's importer reads the same Inbox API 2.0, copies one Help Scout inbox per run and ends with a reconcile report that lists the id of every conversation it could not copy. It runs as a command; the steps in [Import from Help Scout](/docs/import-helpscout) run it on your own Colliedesk server. Its own docs say it has not yet been checked against a live Help Scout account. Comparing the two products first? Read [Colliedesk vs Help Scout](/vs/help-scout), then see [pricing](/pricing) for Cloud and self-host. Leaving Zendesk too? Read [Export your tickets from Zendesk](/migrate/zendesk/export). Leaving Freshdesk? Read [Export tickets from Freshdesk](/migrate/freshdesk/export). What each of the three exports leaves out is in one table on [helpdesk migration](/migrate).
 
 ## Sources
 
@@ -211,7 +213,7 @@ const page: Page = {
   jsonLd: [],
   name: 'Export conversations from Help Scout',
   path: '/migrate/help-scout/export',
-  updated: '2026-11-24',
+  updated: '2026-12-22',
   section: 'Migrate',
   title: 'Help Scout to Google Sheets or Excel: Every Thread as CSV',
   description:

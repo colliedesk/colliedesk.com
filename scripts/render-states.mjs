@@ -17,7 +17,7 @@ const C = {
     focus: 'rgb(240, 180, 76)', accent: 'rgb(251, 138, 74)',
   },
 };
-const HOME = '/index.html', PRICING = '/pricing.html', AUDIT = '/audit.html', DOCS = '/docs/inbox.html', VS = '/vs/freshdesk.html';
+const HOME = '/index.html', PRICING = '/pricing.html', AUDIT = '/audit.html', DOCS = '/docs/inbox.html';
 const BOTH = [390, 1440];
 // Stands for the Highlight system colour, which the platform picks.
 const HIGHLIGHT = 'system Highlight';
@@ -49,15 +49,6 @@ export const PROBES = [
     states: { focus: { outline: `solid 2px ${C.light.focus}` } } },
   ...['light', 'dark'].map((t) => ({ name: `${t} phone "Menu" while open`, page: HOME, sel: '.nav-mobile summary', widths: [390], theme: t,
     setup: `document.querySelector('.nav-mobile').open = true;`, states: held(t) })),
-  // Options (the bill by team size, the /vs team size): the chosen one is held; the radio is hidden, so the
-  // amber focus outline is drawn on the key.
-  ...[['light', HOME, '.segmented'], ['dark', HOME, '.segmented'], ['light', VS, '.vs-sizes'], ['dark', VS, '.vs-sizes']].flatMap(([t, page, group]) => [
-    { name: `${t} chosen option`, page, sel: `${group} label:has(input:checked)`, widths: BOTH, theme: t, states: held(t) },
-    { name: `${t} option with keyboard focus`, page, sel: `${group} label:not(:has(input:checked))`, force: `${group} label:not(:has(input:checked)) input`,
-      widths: BOTH, theme: t, states: { focus: { outline: `solid 2px ${C[t].focus}` } } },
-  ]),
-  { name: '/vs option', page: VS, sel: '.vs-sizes label:not(:has(input:checked))', widths: BOTH, theme: 'light',
-    states: { rest: { lift: 2, shadows: '2/3.5', border: 1.5 }, hover: { lift: 3 }, active: { lift: 1 } } },
   // Rows: a grey fill on hover, a darker fill when current, 1px down while pressed.
   { name: 'desktop nav link', page: HOME, sel: '.nav-desktop a:not([aria-current])', widths: [1440], theme: 'light',
     states: { rest: { nudge: 'none' }, hover: { bg: C.light.surface2 }, active: { nudge: '0px 1px' } } },
@@ -107,9 +98,6 @@ export const PROBES = [
   // Paper: a note in prose is a neutral sheet on a hairline ring, with no orange bar.
   ...['light', 'dark'].map((t) => ({ name: `${t} docs note`, page: '/docs/results.html', sel: '.prose blockquote', widths: [1440], theme: t,
     states: { rest: { bg: C[t].surface0, markWidth: 0, lip: `${C[t].line} 0px 0px 0px 1px`, radius: 6 } } })),
-  // Forced colours drop the grey face and the base, so a held key takes the system highlight.
-  { name: 'chosen option in forced colours', page: HOME, sel: '.segmented label:has(input:checked)', widths: [1440], theme: 'light',
-    media: [{ name: 'forced-colors', value: 'active' }], states: { rest: { bg: HIGHLIGHT } } },
   // The toggle is on only in the dark theme.
   { name: 'dark "Dark theme" toggle while on', page: HOME, sel: '.theme-toggle', widths: BOTH, theme: 'dark',
     setup: `document.querySelector('.theme-toggle').setAttribute('aria-pressed', 'true');`, states: held('dark') },

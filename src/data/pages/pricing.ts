@@ -1,11 +1,20 @@
 import {
-  AI_EXTRA, AI_RESOLUTION, agentsLabel, BUSINESS, BUSINESS_AGENTS, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, GA_DOC, LADDER_LINE, PRICE, REPO,
+  AI_RESOLUTION, agentsLabel, BUSINESS, BUSINESS_AGENTS, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, GA_DOC, LADDER_LINE, PRICE, REPO,
   SMALL, SOLO, SWITCH_CALL_HREF, SWITCH_OFFER_BLOCK_MD, TEAM, TEAM_25, TEAM_25_AGENTS, TEAM_25_IMPORT, TEAM_25_WHO, TRIAL_HREF, STATUS_LINE,
 } from '../../lib/site';
 import { FOUNDING_SLOTS, foundingState } from '../../lib/founding';
 import { faqPage, softwareApplication } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { valuesMarkdown } from '../../lib/values';
 import { EXPORT_FAQ, MCP_EVERY_PLAN_FAQ } from './direct-answers';
+
+// The page ends with what a team gets, never with a competitor's price: Colliedesk does not compete on
+// price (scripts/price-comparison-gate.mjs). Compare pages: /compare.
+const WHAT_YOU_GET = `## What you get on every plan
+
+${valuesMarkdown()}
+
+How Colliedesk differs from each helpdesk, feature by feature: [compare](/compare).`;
 
 // Shared with the home FAQ.
 export const PER_WORKSPACE_FAQ: Faq = {
@@ -15,7 +24,7 @@ export const PER_WORKSPACE_FAQ: Faq = {
 
 const SWITCH_FAQ: Faq = {
   q: 'Do we have to leave Freshdesk in one day?',
-  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Run the import again to catch up; it never copies an imported ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and run one last catch-up. Founding customers get the migration done for them and pay after their first real ticket. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
+  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Colliedesk keeps itself in sync with Freshdesk every 5 minutes and never copies a ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and select I have switched. Founding customers get the migration done for them and pay after their first real ticket. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
 };
 
 // Business replaced the Unlimited plan; it is sold through a call, not a checkout.
@@ -32,7 +41,7 @@ const ladderFaq: Faq[] = [
   },
   {
     q: 'Is there a free plan?',
-    a: `No, not on Cloud: every Cloud workspace starts with a 14-day free trial, no card, the cheapest plan is Solo at ${dollars(SOLO.monthly)} a month, and self-hosting is free forever with every feature.`,
+    a: `No, not on Cloud: every Cloud workspace starts with a 14-day free trial, no card, the smallest plan is Solo at ${dollars(SOLO.monthly)} a month, and self-hosting is free forever with every feature.`,
   },
   {
     q: 'How much storage is included?',
@@ -41,7 +50,7 @@ const ladderFaq: Faq[] = [
   ABOVE_25_FAQ,
   {
     q: 'How is AI priced?',
-    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is not built yet. It will cost ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. For comparison, Help Scout AI Answers costs $0.75 per resolution ([vs Help Scout](/vs/help-scout)). If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
+    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is off until an admin turns it on, and AI sends a reply by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong. It is included until billing ships; then it costs ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
   },
   {
     q: 'Is there a free trial?',
@@ -96,10 +105,10 @@ ${switchSection}`;
 // Shared by the founding and ladder pages.
 const aiSection = `## AI in every plan
 
-**Shipped**, off until an admin turns it on: reply drafts and triage suggestions; a person edits and sends every reply. **Not built yet**: auto-answer for repetitive tickets with a human in the loop. There is no AI seat licence.
+**Shipped**, off until an admin turns it on: reply drafts, triage suggestions and auto-answer; a person sends each draft unless an admin lets AI send the replies whose articles proved right. There is no AI seat licence.
 
 - **Reply drafts and triage:** included in every plan, with a monthly allowance. We do not publish a number of drafts or a dollar amount here. The amount is set per plan and shown to you on Cloud under Settings → Built-in AI → Usage, with what is used and what is left. Self-hosted servers have no allowance: they use your own key. It resets on the first day of each month (UTC). When it is used up, drafts and triage on our AI pause until then; your own key keeps working.
-- **Auto-answer:** ${AI_RESOLUTION} per resolution once it ships, charged only when the customer does not need a person afterwards.
+- **Auto-answer:** included until billing ships, then ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards.
 - **Bring your own key:** you pay your provider directly; Colliedesk adds no fee. Self-hosted installs use your own key.`;
 
 const body = `## What you pay for
@@ -110,15 +119,13 @@ Self-hosting is free. We sell two things: **Colliedesk Cloud** (we run it for yo
 
 ## What works today, and what does not
 
-Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts and triage suggestions (off until an admin turns them on). Not built yet: AI auto-answer. If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) or take [the founding offer](${FOUNDING_HREF}).
+Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts, triage suggestions and auto-answer where drafts proved right (each off until an admin turns it on). If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) or take [the founding offer](${FOUNDING_HREF}).
 
 ${STATUS_LINE}
 
 ${aiSection}
 
-## How this compares
-
-Most helpdesks charge per agent, then charge again for AI. For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually, or $505 a month billed monthly. Colliedesk Cloud Team is ${PRICE.yearly} a year or ${PRICE.monthly} a month for the workspace, plus ${AI_EXTRA}. Seven helpdesks without per-agent prices: [flat pricing compared](/helpdesk-flat-pricing). Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 // While Founding is open it leads, and Team 25 sits beside it for teams of 11 to 25 agents. The rest of
 // the ladder is what new workspaces choose once the places are taken; the site rebuilds when that happens.
@@ -152,7 +159,7 @@ const foundingFaq: Faq[] = [
   SELF_HOST_FAQ,
   {
     q: 'Does adding an agent raise the price?',
-    a: "No: you pay per workspace, and adding an agent changes the price only when your team passes its plan's agent limit, 10 on Founding ([flat pricing compared](/helpdesk-flat-pricing)).",
+    a: "No: you pay per workspace, and adding an agent changes the price only when your team passes its plan's agent limit, 10 on Founding.",
   },
   MCP_EVERY_PLAN_FAQ,
   EXPORT_FAQ,
@@ -179,7 +186,7 @@ const foundingBody = `## Founding, while we are young
 
 ## What works today, and what does not
 
-Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts and triage suggestions (off until an admin turns them on). Not built yet: AI auto-answer. If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) and write to ${CONTACT_EMAIL}: we migrate your Freshdesk data, and you pay your first $99 when your team answers its first real ticket in Colliedesk. A place is yours once you pay. Not right within 30 days of that payment? Full refund.
+Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts, triage suggestions and auto-answer where drafts proved right (each off until an admin turns it on). If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) and write to ${CONTACT_EMAIL}: we migrate your Freshdesk data, and you pay your first $99 when your team answers its first real ticket in Colliedesk. A place is yours once you pay. Not right within 30 days of that payment? Full refund.
 
 ${STATUS_LINE}
 
@@ -197,9 +204,7 @@ A support team that matches all five:
 
 ${aiSection}
 
-## How this compares
-
-For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually. Founding is $396 a year ($99 every 3 months) for the workspace, plus ${AI_EXTRA}. Seven helpdesks without per-agent prices: [flat pricing compared](/helpdesk-flat-pricing). Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 const foundingPage = {
   title: 'Colliedesk pricing: $396 a year for your team, not per agent',
@@ -231,6 +236,7 @@ const page: Page = {
   name: 'Pricing',
   path: '/pricing',
   section: 'Product',
+  updated: '2026-12-03',
   title: shown.title,
   description: shown.description,
   summary: shown.summary,

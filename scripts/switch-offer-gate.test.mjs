@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  businessCardFindings, doneForYouFindings, offerFindings, retiredClaimFindings, switchPageFindings, SWITCH_CALL, SWITCH_PATH,
+  businessCardFindings, doneForYouFindings, keySentenceFindings, offerFindings, retiredClaimFindings, switchPageFindings,
+  SWITCH_CALL, SWITCH_PATH,
 } from './switch-offer-gate.mjs';
 
 // Fixtures written by hand from the owner's decision of 03/11/2026 and colliedesk.com#134: Business is
@@ -108,4 +109,44 @@ test('retired claims: the Unlimited plan and the "uptime commitment is coming" l
   assert.match(retiredClaimFindings({ path: '/x', text: 'A written uptime commitment is coming.' })[0], /published/);
   assert.match(retiredClaimFindings({ path: '/x', text: 'Written uptime commitment coming' })[0], /published/);
   assert.match(retiredClaimFindings({ path: '/x', text: 'no uptime number is stated until the written commitment is published.' })[0], /published/);
+});
+
+// Owner 27/11/2026: a customer's Freshdesk API key is dangerous to hold, so they paste it in their own
+// workspace and never send it to us. The refused lines are those the site published until 22/12/2026, and
+// wordings that a pattern for "send us your key" let through.
+const APPROVED = ['You never send us the key.', 'You paste your Freshdesk API key in your own Colliedesk workspace.'];
+
+test('key sentences: an approved sentence passes in Markdown and in HTML', () => {
+  for (const text of [
+    '1. You paste your **Freshdesk API key** in your own Colliedesk workspace. We start the import.',
+    '<p class="lede">You never send us the key. We run the import.</p><li>You paste your <strong>Freshdesk API key</strong> in your own Colliedesk workspace.</li>',
+    'Send us your latest Freshdesk invoice. Search by keyword, with keyboard shortcuts.',
+    '<script>const key = "x";</script><style>.key { color: red }</style><p>We run the import.</p>',
+  ]) assert.deepEqual(keySentenceFindings({ path: '/x', text, approved: APPROVED }), [], text);
+});
+
+test('key sentences: any other sentence about a key fails, however it is worded', () => {
+  for (const text of [
+    'Send us a Freshdesk API key. Switch only when every count matches.',
+    '1. You create a Freshdesk API key from your Freshdesk profile and send it to us.',
+    '- A Freshdesk API key from an admin profile. We use it only for the import.',
+    '<li>You send an API key. The page estimates the time first.</li>',
+    'You create a Freshdesk API key in your profile. Send it to us and we run the import.',
+    'Send us your Freshdesk address, your renewal date and an API key.',
+    'We&#x27;ll need your Freshdesk API-key to start.',
+    'Send us your Intercom access token.',
+    '<label>Freshdesk API key</label><input>',
+    '| You send us | Freshdesk API keys |',
+    'You never send us the key. Or send it to us and we paste it for you.',
+    'No. You can also email it to support@colliedesk.com if that is easier.',
+    'Send us your Freshdesk credentials.',
+    'Send us your Freshdesk password.',
+    'Give us API access to your Freshdesk account.',
+    'We need admin access to your Freshdesk account.',
+    'Send us your `FRESHDESK_API_KEY`.',
+  ]) {
+    const findings = keySentenceFindings({ path: '/x', text, approved: APPROVED });
+    assert.ok(findings.length > 0, text);
+    for (const finding of findings) assert.match(finding, /never sends it to us/);
+  }
 });

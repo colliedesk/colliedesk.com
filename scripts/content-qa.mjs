@@ -49,7 +49,7 @@ export const CODE_LINES_MAX = 12;
 const INTERNAL_LINK_RE = /\]\((?:https:\/\/colliedesk\.com)?(\/[^)\s#]*)(?:#[^)\s]*)?\)/g;
 
 // Docs, legal pages and release notes are not marketing copy.
-const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog$/, /^\/privacy$/, /^\/terms$/];
+const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog(\/|$)/, /^\/privacy$/, /^\/terms$/];
 
 // Pages that miss a rule today, by rule. Fix the page, then delete its line; never add one.
 // The finding text each debt rule waives, so the gate can tell when a listed page passes.
@@ -58,14 +58,8 @@ const RULE_FINDING = {
   description: 'meta description is', links: 'other page',
 };
 export const KNOWN_DEBT = {
-  cta: [
-    '/open-source', '/vs/chatwoot', '/vs/front', '/vs/gorgias', '/vs/groove',
-    '/vs/happyfox', '/vs/hubspot-service-hub', '/vs/zoho-desk',
-  ],
-  links: [
-    '/vs/chatwoot', '/vs/freescout', '/vs/front', '/vs/gorgias', '/vs/groove', '/vs/happyfox',
-    '/vs/hubspot-service-hub', '/vs/zammad', '/vs/zoho-desk',
-  ],
+  cta: ['/open-source'],
+  links: [],
 };
 
 // Lines a reader reads as sentences: no headings, tables, lists, quotes, images, HTML or code.
@@ -186,7 +180,10 @@ const BETA_RE = /\bbeta\b/i;
 const ALPHA_RE = /\balpha\b/i;
 const URL_RE = /\]\([^)\s]*\)|https?:\/\/[^\s)"'<>]+/g;
 const PRODUCT_DOCS = [/^\/docs(\/|$)/, /^\/roadmap$/];
-const CHANGELOG = /^\/changelog$/;
+const CHANGELOG = /^\/changelog(\/|$)/;
+
+/** llms.txt without its changelog lines, for the alpha check: dated entries may name the alpha releases. */
+export const llmsCopy = (text) => text.split('\n').filter((line) => !/\]\(https:\/\/colliedesk\.com\/changelog\//.test(line)).join('\n');
 
 /** One finding per line of text that matches `re` outside a URL, quoting where it appears. */
 const wordFindings = (re, message) => (path, text) =>
@@ -226,7 +223,8 @@ export function oldAiPriceFindings(path, text) {
 // While Founding is open it is the only Colliedesk Cloud plan on sale (src/lib/founding.ts); the monthly
 // plans are the prices after its ten places are taken. A page that names a monthly plan with a dollar
 // price must name Founding before it, so a visitor from search meets the offer they can buy first.
-const PLAN_PRICE_RE = /\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
+// Zendesk's "Suite Team" and "Support Team" are not ours.
+const PLAN_PRICE_RE = /(?<!\b(?:Suite|Support) )\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
 const FOUNDING_RE = /\bfounding\b/i;
 
 /** One finding when, with Founding open, the text names a Cloud plan price before it names Founding. */
@@ -320,7 +318,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } else if (/llms(-full)?\.txt$/.test(file)) {
       const text = readFileSync(file, 'utf8');
       const name = `/${relative(outDir, file)}`;
-      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, text)]) sitewide.add(f);
+      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, llmsCopy(text))]) sitewide.add(f);
       for (const f of oldAiPriceFindings(name, text)) sitewide.add(f);
       // llms.txt: one line per page; llms-full.txt: one section per page, split by "---".
       const units = file.endsWith('/llms.txt') ? text.split('\n') : text.split(/\n---\n/);

@@ -1,6 +1,6 @@
 // Pages rendered from Markdown that lives in the product repository (colliedesk/colliedesk):
 // docs/user/*.md (user guides, under /docs), docs/self-host/*.md (running your own server, under
-// /docs/self-host) and ROADMAP.md. Those files stay the single source; the site only rewrites
+// /docs/self-host), ROADMAP.md and docs/changelog/*.md (./changelog.ts). Those files stay the single source; the site only rewrites
 // their links. PRODUCT_DIR points at a checkout of that repo (default ./product).
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,9 +11,9 @@ import { techArticle } from '../../lib/schema';
 import { REPO } from '../../lib/site';
 import { docsGroups, docsPlace } from '../../lib/docs-structure';
 
-const repoRoot = resolve(process.env['PRODUCT_DIR'] || 'product');
+export const repoRoot = resolve(process.env['PRODUCT_DIR'] || 'product');
 
-function readRepo(rel: string): string {
+export function readRepo(rel: string): string {
   try {
     return readFileSync(join(repoRoot, rel), 'utf8');
   } catch (err) {
@@ -64,12 +64,14 @@ function sectionNav(section: DocsSection): DocsNavGroup['items'] {
   return items;
 }
 
-function rewriteLink(href: string, fromDir: string): string {
+export function rewriteLink(href: string, fromDir: string): string {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
   const [path = '', hash = ''] = href.split('#');
   const frag = hash ? `#${hash}` : '';
   const resolved = new URL(path, `https://repo/${fromDir}`).pathname.slice(1); // repo-relative
   if (resolved === 'ROADMAP.md') return `/roadmap${frag}`;
+  const entry = resolved.match(/^docs\/changelog\/\d{4}-\d{2}-\d{2}-([a-z0-9-]+)\.md$/);
+  if (entry) return `/changelog/${entry[1]}${frag}`;
   for (const { dir, path: base } of SECTIONS) {
     if (resolved === `${dir}/README.md`) return `${base}${frag}`;
     const doc = resolved.match(new RegExp(`^${dir}/([a-z-]+)\\.md$`));
@@ -78,7 +80,7 @@ function rewriteLink(href: string, fromDir: string): string {
   return `${REPO}/blob/main/${resolved}${frag}`;
 }
 
-const rewriteLinks = (md: string, fromDir: string): string =>
+export const rewriteLinks = (md: string, fromDir: string): string =>
   outsideCode(md, (prose) => prose.replace(/\]\(([^)\s]+)\)/g, (_, href: string) => `](${rewriteLink(href, fromDir)})`));
 
 // Splits "# Title\n\nFirst paragraph\n\nrest" into parts. The first paragraph becomes the lede

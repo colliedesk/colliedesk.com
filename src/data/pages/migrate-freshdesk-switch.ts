@@ -14,7 +14,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Can we keep Freshdesk while we test?',
-    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. We run the import again to catch up, and it never copies a ticket twice. You switch your support address only when your team is sure.',
+    a: 'Yes. The import only reads Freshdesk. Run one queue in Colliedesk and keep the rest in Freshdesk. New tickets and replies come over from Freshdesk every 5 minutes, and no ticket is copied twice. You switch your support address only when your team is sure.',
   },
   {
     q: 'What does the invoice offer cover?',
@@ -32,18 +32,18 @@ const faq: Faq[] = [
 
 const body = `## What we move
 
-Tickets (archived ones included), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. We also move your help center. Old links on your own help center domain redirect with a 301. The data model and the command are public: [import guide](/docs/import-freshdesk).
+Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, private notes, attachments, tags, contacts, companies and time entries, into one Colliedesk workspace. We also move your help center. Old links on your own help center domain redirect with a 301. The data model and the command are public: [import guide](/docs/import-freshdesk).
 
 You get a **reconcile report**: the Freshdesk count and the Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment. One mismatch means the migration failed, and you keep using Freshdesk.
 
 ## How the switch works
 
 1. [Book a 30-minute call with the founder](${SWITCH_CALL_HREF}). We look at the size of your Freshdesk account, your renewal date and the first queue to move.
-2. You create a Freshdesk API key and send it to us. We run the import into your Colliedesk Cloud workspace.
+2. You invite us to your Colliedesk Cloud workspace as an admin. At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.
 3. You check the reconcile report and a sample of your own tickets.
-4. Your team answers one queue in Colliedesk. Freshdesk keeps running for the rest.
+4. You forward one queue's address to Colliedesk, and your team answers its new email there. Replies to imported tickets stay in Freshdesk until you switch, and Freshdesk keeps running for the rest.
 5. When your team answers its first real ticket in Colliedesk, you pick Team 25 or Business and pay. Not before.
-6. Before your Freshdesk renewal, we run a last catch-up import and you point your support address at Colliedesk.
+6. Before your Freshdesk renewal, you point your support address at Colliedesk. Then we run the last catch-up and the final report.
 
 The full process, step by step: [Freshdesk migration, done for you](/migrate/freshdesk/done-for-you).
 
@@ -51,7 +51,7 @@ The full process, step by step: [Freshdesk migration, done for you](/migrate/fre
 
 Colliedesk is generally available, and [what that guarantees](${GA_DOC}) is written down. The switch is still built to be safe. You run one queue next to Freshdesk, not your whole support desk on day one. We run the import, and the reconcile report shows what arrived. You pay nothing until your team answers real tickets in Colliedesk. Colliedesk Cloud copies every database change, encrypted, to another data centre in Germany within minutes, keeps nightly encrypted backups there too, and tests a restore every week. Colliedesk is open source under AGPL-3.0: the code and the data model are public, and you can [self-host it](/docs/self-host) if you ever leave our cloud.
 
-Freshdesk still does more in some areas, such as automations and reports. Read [Colliedesk vs Freshdesk](/vs/freshdesk) before you decide.
+Freshdesk still does more in some areas, such as macros and custom dashboards. Read [Colliedesk vs Freshdesk](/vs/freshdesk) before you decide. Want a copy of your data before the call? [Export tickets from Freshdesk](/migrate/freshdesk/export) shows each route, and [helpdesk migration](/migrate) compares what the Freshdesk, Zendesk and Help Scout exports leave out.
 
 [Start the free trial](${TRIAL_HREF}) or [${SWITCH_CALL_LABEL.toLowerCase()}](${SWITCH_CALL_HREF}).`;
 
@@ -77,6 +77,7 @@ const page: Page = {
   h1: 'We move your team off Freshdesk. You pay after its first real ticket.',
   lede: `For support teams of 11 to ${BUSINESS.agents} agents. We import your Freshdesk history, your team runs one queue in Colliedesk next to Freshdesk, and you pay when it answers its first real ticket here. Smaller team? [Founding](/pricing) works the same way for 3 to 10 agents.`,
   cta: true,
+  updated: '2026-12-23',
   ctaCall: { href: SWITCH_CALL_HREF, label: SWITCH_CALL_LABEL },
   pre: 'switch-plans',
   preMd,

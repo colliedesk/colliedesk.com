@@ -5,9 +5,12 @@
 // Only listed keys with plain values pass, the same filter the app applies. The keys are kept in
 // sessionStorage for the rest of the visit, at most a day, so a visitor who reads another page
 // first still signs up with them. No cookie is set and nothing is sent anywhere by this script.
+// The path of the visit's first page goes with them as landing_path (/vs/zendesk), so a trial can be
+// counted by the page that brought it: only a lowercase path, never a query (see /privacy).
 (function (root) {
-  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ttclid', 'fbclid'];
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ttclid', 'fbclid', 'landing_path'];
   var PLAIN = /^[A-Za-z0-9._-]{1,300}$/;
+  var PATH = /^\/[a-z0-9\/._-]{0,200}$/;
   var APP = 'https://app.colliedesk.com';
   var PATHS = ['/sign-in', '/settings/billing'];
   var STORE = 'colliedesk.site-attribution';
@@ -18,7 +21,7 @@
     var out = {};
     KEYS.forEach(function (key) {
       var value = params.get(key);
-      if (value !== null && PLAIN.test(value)) out[key] = value;
+      if (value !== null && (key === 'landing_path' ? PATH : PLAIN).test(value)) out[key] = value;
     });
     return out;
   }
@@ -35,18 +38,31 @@
     return added ? url.toString() : href;
   }
 
-  // remember returns the keys for this page: the landing link's, else those kept earlier in the visit.
-  function remember(search, storage, now) {
+  // sameSite tells whether the page that linked here is this site: a tab opened from one of its links.
+  function sameSite(referrer, host) {
+    try { return new URL(referrer).hostname === host; } catch (e) { return false; }
+  }
+
+  // remember returns the keys for this page (page: its path, its referrer and the site's host): an ad
+  // link's keys with this page as the landing page; else those kept earlier in the visit; else, on the
+  // visit's first page, this page as the landing page. A tab opened from a link on the site starts with
+  // empty storage but did not land here, so it keeps none rather than the wrong page.
+  function remember(search, storage, now, page) {
     var keys = fromSearch(search);
+    delete keys.landing_path;
+    var landing = page && PATH.test(page.path) ? page.path : '';
+    var fresh = Object.keys(keys).length > 0;
+    if (landing && (fresh || !sameSite(page.referrer, page.host))) keys.landing_path = landing;
     try {
-      if (Object.keys(keys).length) {
-        storage.setItem(STORE, JSON.stringify({ keys: keys, at: now }));
-        return keys;
+      if (!fresh) {
+        var stored = JSON.parse(storage.getItem(STORE) || 'null');
+        if (stored && typeof stored.at === 'number' && now - stored.at <= MAX_AGE_MS) {
+          // Re-read through the filter: storage may hold something this script did not write.
+          return fromSearch(new URLSearchParams(stored.keys || {}).toString());
+        }
       }
-      var stored = JSON.parse(storage.getItem(STORE) || 'null');
-      if (!stored || typeof stored.at !== 'number' || now - stored.at > MAX_AGE_MS) return {};
-      // Re-read through the filter: storage may hold something this script did not write.
-      return fromSearch(new URLSearchParams(stored.keys || {}).toString());
+      if (Object.keys(keys).length) storage.setItem(STORE, JSON.stringify({ keys: keys, at: now }));
+      return keys;
     } catch (e) {
       return keys;
     }
@@ -59,7 +75,8 @@
 
   var storage;
   try { storage = root.sessionStorage; } catch (e) { storage = null; }
-  var keys = storage ? remember(root.location.search, storage, Date.now()) : fromSearch(root.location.search);
+  var page = { path: root.location.pathname, referrer: root.document.referrer, host: root.location.hostname };
+  var keys = storage ? remember(root.location.search, storage, Date.now(), page) : remember(root.location.search, null, 0, page);
   if (!Object.keys(keys).length) return;
   function apply(link) {
     var href = link.getAttribute('href');

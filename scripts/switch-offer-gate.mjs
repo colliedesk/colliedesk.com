@@ -97,3 +97,52 @@ export function retiredClaimFindings({ path, text }) {
   if (UPTIME_PENDING.test(text)) findings.push(`${path}: says the uptime commitment is still coming; it is published in /terms#availability (99.9% a month)`);
   return findings;
 }
+
+// A customer's helpdesk API key opens every conversation they have, so it never passes through us (owner
+// 27/11/2026): the customer pastes it in their own workspace. Which wordings ask for the key cannot be told
+// by a pattern, so on the pages that say how we run the migration every sentence about a key is listed here,
+// and a new or changed one fails until a person or a reviewer has read it against that rule.
+export const KEY_PAGES = ['index', 'migrate/freshdesk/done-for-you', SWITCH_PATH.slice(1)];
+export const KEY_SENTENCES = [
+  // Who holds the customer's key.
+  'You paste your Freshdesk API key in your own Colliedesk workspace.',
+  'Paste your Freshdesk API key in your own Colliedesk workspace.',
+  'You never send us the key.',
+  'Never send it to us.',
+  'You invite us to your Colliedesk workspace as an admin and, at a time we agree, paste your Freshdesk API key there.',
+  'At a time we agree, you open Settings > Data > Import from Freshdesk, enter your Freshdesk address, paste the API key of a Freshdesk admin and select Read account.',
+  'At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.',
+  'Someone who can copy the API key of a Freshdesk admin and paste it in your workspace.',
+  'Do we have to send you our Freshdesk API key?',
+  // When it is erased.
+  'After an hour without a start, Colliedesk erases the key and you paste it again.',
+  'The key is erased when the switch finishes.',
+  'If the last check is not OK, the key stays until a new check is OK or you select Switch anyway.',
+  'Then deactivate our account in your workspace, and reset the API key in Freshdesk.',
+  'A reset disconnects every other app that uses the same key.',
+  // Our own Freshdesk account, in the import we ran on it.
+  'Freshdesk refused to let our API key read archived tickets (HTTP 403).',
+  'The status was UNVERIFIED, because Freshdesk refused to let the API key read archived tickets, so 13 ticket numbers were left to check by hand.',
+  // The team's own AI provider key, in the plan summary on the home page.
+  'AI reply drafts and triage included, or your own key',
+  'Up to 10 agents, no per-agent fees; 20 GiB of attachments, imported files included; AI reply drafts and triage included, or your own key; 30-day money-back guarantee.',
+];
+// A key by any of its names, or "send it to us" after a sentence that named one.
+const KEY = /\bkeys?\b|api_?keys?\b|\b(?:API|access)[- ]tokens?\b|\b(?:credentials|passwords?)\b|\b(?:API|admin) access\b|\b(?:send|e-?mail|give|share|forward) (?:it|them) (?:to|with) (?:us\b|\S+@)/i;
+
+/** The visible sentences of a built page or its Markdown twin, without markup. */
+function sentencesOf(text) {
+  const plain = decode(text
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<meta\b[^>]*\bcontent="([^"]*)"[^>]*>/g, '\n$1\n')
+    .replace(/<\/?(?:strong|em|b|i|code|a|span)\b[^>]*>|\*\*|`/g, '')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')).replace(/&gt;/g, '>').replace(/&lt;/g, '<');
+  return plain.split(/(?<=[.!?])\s+|\n/).map((line) => line.replace(/^\s*(?:#+|>|[-*]|\d+\.)\s+/, '').trim());
+}
+
+/** Findings for a page or twin that offers to run the migration: its sentences about a key that nobody approved. */
+export function keySentenceFindings({ path, text, approved = KEY_SENTENCES }) {
+  const unknown = new Set(sentencesOf(text).filter((sentence) => KEY.test(sentence) && !approved.includes(sentence)));
+  return [...unknown].map((sentence) => `${path}: new sentence about a key: "${sentence}". The customer pastes the key in their own workspace and never sends it to us; if this sentence keeps to that, add it to KEY_SENTENCES in scripts/switch-offer-gate.mjs`);
+}

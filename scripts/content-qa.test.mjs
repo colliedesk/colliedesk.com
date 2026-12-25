@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alphaFindings, betaFindings, checkPage, foundingLeadFindings, oldAiPriceFindings, readingGrade } from './content-qa.mjs';
+import { alphaFindings, betaFindings, checkPage, llmsCopy, foundingLeadFindings, oldAiPriceFindings, readingGrade } from './content-qa.mjs';
 
 // Plain sentences a 7th grader reads easily; links to pricing (CTA) and to a source.
 const CLEAN = `# Move off Freshdesk before your renewal
@@ -310,6 +310,20 @@ test('ignores competitor plans and prices that are not Colliedesk Cloud plans', 
     'Support Team €19 / €25, Suite Team €55 / €69, Suite Professional €115 / €149',
     'Freshdesk Growth $23 / $19, Pro $66 / $55 per agent per month',
     'Five agents pay $1,140–5,040 on Freshdesk; a small team of three pays $303.',
+    '- **Zendesk.** Suite Team is $55 per agent a month paid yearly, Suite Professional $115.',
   ].join('\n');
   assert.deepEqual(foundingLeadFindings('/vs/x', competitors, true), []);
+});
+
+// llms.txt lists every changelog entry with its summary. Those entries are dated history and may name the
+// alpha releases, like the /changelog pages; every other line is still checked.
+test('changelog entries in llms.txt are history, other lines are copy', () => {
+  const origin = 'https://colliedesk' + '.com';
+  const text = [
+    `- [Colliedesk v0.0.1 is the first public alpha](${origin}/changelog/first-alpha.md): The first alpha.`,
+    `- [Pricing](${origin}/pricing.md): Alpha pricing.`,
+  ].join('\n');
+  const findings = alphaFindings('/llms.txt', llmsCopy(text));
+  assert.equal(findings.length, 1);
+  assert.match(findings[0], /Alpha pricing/);
 });

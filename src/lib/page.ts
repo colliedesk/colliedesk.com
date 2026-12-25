@@ -1,8 +1,8 @@
+import type { ChangelogEntry } from './changelog';
 import type { NavLink } from './site';
-import type { VsPricing } from './vs-pricing';
 
 // The typed model every page module exports. One Page = one HTML file + one Markdown twin.
-export type Section = 'Product' | 'Migrate' | 'Compare' | 'Docs';
+export type Section = 'Product' | 'Migrate' | 'Compare' | 'Docs' | 'Changelog';
 
 export interface Faq {
   q: string;
@@ -84,29 +84,33 @@ export interface Page {
   view?: 'home';
   /** Block rendered between the hero and the prose: the /pricing plans, Team 25 and Business with the switch offer, or (beside the hero copy) the /audit request form. */
   pre?: 'pricing-plans' | 'switch-plans' | 'audit-form';
-  /** Price-by-team-size chart and fit columns between the hero and the prose (/vs pages). */
-  vs?: VsPricing;
   /** Side navigation for docs pages, one group per docs directory. */
   docsNav?: DocsNavGroup[];
   /** Breadcrumb and previous/next page, for docs pages. */
   docsPlace?: DocsPlace;
+  /** /changelog: every entry, newest first, in place of the prose. */
+  changelog?: readonly ChangelogItem[];
+  /** /changelog/<slug>: the entry, with the entries before it under "Earlier updates". */
+  changelogEntry?: { item: ChangelogItem; earlier: readonly ChangelogItem[] };
   /** Repository file the page is rendered from. */
   sourceUrl?: string;
+  /** Name the founder as author under the title and in the TechArticle; defaults to on for Compare and Migrate pages. */
+  byline?: boolean;
 }
 
-export interface ChangelogEntry {
-  version: string;
-  /** ISO date of the release. */
-  date: string;
-  title: string;
-  /** Release notes in Markdown. */
-  md: string;
+/** A changelog entry as the site shows it: guides resolved to site links, body links rewritten. */
+export interface ChangelogItem extends Omit<ChangelogEntry, 'docs'> {
+  docs: DocsNavItem[];
 }
 
 /** The fields the HTML document head needs. */
-export type PageHead = Pick<Page, 'path' | 'title' | 'description' | 'jsonLd'> & Partial<Pick<Page, 'updated' | 'bodyClass' | 'section' | 'sourceUrl' | 'view' | 'cta' | 'pre' | 'vs'>>;
+export type PageHead = Pick<Page, 'path' | 'title' | 'description' | 'jsonLd'> & Partial<Pick<Page, 'updated' | 'bodyClass' | 'section' | 'sourceUrl' | 'view' | 'cta' | 'pre'>>;
+
+/** Guides (Compare and Migrate pages, and pages that opt in) carry the founder's byline; a page can opt out. */
+export const hasByline = (page: { section?: Section | undefined; byline?: boolean | undefined }): boolean =>
+  page.byline ?? (page.section === 'Compare' || page.section === 'Migrate');
 
 /** Pages that only explain (docs, legal, changelog, 404) take the docs type sizes; pages that sell take the marketing ones. */
-export const isProsePage = (page: PageHead): boolean => !page.view && !page.cta && !page.pre && !page.vs;
+export const isProsePage = (page: PageHead): boolean => !page.view && !page.cta && !page.pre;
 
 export const mdUrlOf = (path: string): string => (path === '/' ? '/index.md' : `${path}.md`);

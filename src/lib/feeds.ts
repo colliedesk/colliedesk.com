@@ -1,14 +1,13 @@
 // Machine-readable files built from the page list: llms.txt, llms-full.txt, sitemap.xml,
 // robots.txt, the changelog RSS feed and the Cloudflare Pages _headers file.
 import { AGENT_INSTRUCTIONS } from './agent-instructions';
-import { foundingFirst } from './cloud-price';
-import { escapeHtml, slugify } from './markdown';
-import { mdUrlOf, type ChangelogEntry, type DocsGroup, type Page, type Section } from './page';
+import { escapeHtml } from './markdown';
+import { mdUrlOf, type ChangelogItem, type DocsGroup, type Page, type Section } from './page';
 import { pageDate } from './page-date.mjs';
-import { LADDER_LINE, NAME, ORIGIN, POSITIONING, REPO, UPDATED } from './site';
+import { NAME, ORIGIN, POSITIONING, REPO, UPDATED } from './site';
 import { markdownTwin } from './twin';
 
-const SECTIONS: readonly Section[] = ['Product', 'Migrate', 'Compare', 'Docs'];
+const SECTIONS: readonly Section[] = ['Product', 'Migrate', 'Compare', 'Docs', 'Changelog'];
 
 const entry = (p: Page): string => `- [${p.name || p.h1}](${ORIGIN}${mdUrlOf(p.path)}): ${p.summary}`;
 
@@ -28,7 +27,7 @@ export function llmsTxt(pages: readonly Page[], docsGroups: readonly DocsGroup[]
   const groups = [`## Docs by group\n\n${byGroup.join('\n')}`, ...SECTIONS.map((s) => `## ${s}\n\n${pages.filter((p) => p.section === s).map(entry).join('\n')}`)];
   return `# ${NAME}
 
-> ${NAME} is an open-source (AGPL-3.0) helpdesk for small support teams by HC Labs: the open-source alternative to Freshdesk, Zendesk and Help Scout. ${POSITIONING} ${foundingFirst(`Colliedesk Cloud is one flat price per workspace: ${LADDER_LINE}.`)} Self-host free. Status: generally available, live on Colliedesk Cloud.
+> ${NAME} is an open-source (AGPL-3.0) helpdesk for small support teams by HC Labs: the open-source alternative to Freshdesk, Zendesk and Help Scout. ${POSITIONING} Colliedesk Cloud plans: ${ORIGIN}/pricing. Self-host free. Status: generally available, live on Colliedesk Cloud.
 
 Every page has a Markdown twin: add \`.md\` to the URL (the home page is ${ORIGIN}/index.md).
 All pages in one file: ${ORIGIN}/llms-full.txt
@@ -75,10 +74,12 @@ const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude
 export const robotsTxt = (): string =>
   `${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 
-export const changelogRss = (entries: readonly ChangelogEntry[]): string => `<?xml version="1.0" encoding="UTF-8"?>
+// One item per changelog entry. The guid of an entry that was in the feed before one file per change stays
+// what it was (docs/changelog front matter), so readers do not get it twice.
+export const changelogRss = (entries: readonly ChangelogItem[]): string => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>${NAME} changelog</title><link>${ORIGIN}/changelog</link><description>What shipped in ${NAME}, release by release.</description>
-${entries.map((e) => `<item><title>${escapeHtml(e.title)}</title><link>${ORIGIN}/changelog#${slugify(e.title)}</link><guid isPermaLink="false">colliedesk-${e.version}</guid><pubDate>${new Date(`${e.date}T00:00:00Z`).toUTCString()}</pubDate><description>${escapeHtml(e.md)}</description></item>`).join('\n')}
+<title>${NAME} changelog</title><link>${ORIGIN}/changelog</link><description>What is new in ${NAME}, change by change.</description>
+${entries.map((e) => `<item><title>${escapeHtml(e.title)}</title><link>${ORIGIN}/changelog/${e.slug}</link><guid isPermaLink="false">${escapeHtml(e.guid)}</guid><pubDate>${new Date(`${e.date}T00:00:00Z`).toUTCString()}</pubDate><description>${escapeHtml(e.summary)}</description></item>`).join('\n')}
 </channel></rss>
 `;
 

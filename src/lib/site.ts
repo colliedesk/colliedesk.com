@@ -18,8 +18,9 @@ export const UPDATED = '2026-10-20';
 export const PRICES_READ = '14 October 2026';
 
 export const TAGLINE = 'The open-source alternative to Freshdesk, Zendesk and Help Scout.';
+// Value, not price: Colliedesk does not compete on price (scripts/price-comparison-gate.mjs).
 export const POSITIONING =
-  'Leave Freshdesk with every ticket, counted on both sides. One flat price for up to 10 agents, AI reply drafts included. Open source, AGPL-3.0.';
+  'Leave Freshdesk with your tickets, counted on both sides. Keep your help center right, so AI answers right. Your AI agent works through MCP, within its permissions. Open source, AGPL-3.0.';
 
 // Shown at the end of every page in the Compare section, HTML and Markdown twin.
 export const TRADEMARK_NOTE =
@@ -42,6 +43,10 @@ export const TEAM_25_TRIAL_HREF = `${TRIAL_HREF}&plan=team25`;
 // signup lands there as a conversation tagged web-form.
 export const UPDATES_FORM_URL = 'https://app.colliedesk.com/api/v1/public/forms/hclabs';
 export const CONTACT_EMAIL = 'support@colliedesk.com';
+// The person named as author of the guides (comparison and migration pages), with the name and role on his
+// public booking page, https://cal.com/chinh, which the switch call already links. The author page is
+// FOUNDER.path; schema.ts and the byline under each guide's title read these fields.
+export const FOUNDER = { name: 'Chính Hoàng', role: 'founder of HC Labs', path: '/about', booking: 'https://cal.com/chinh' } as const;
 // Colliedesk is generally available since release 1.0.0. What that promises is written in the product
 // repository; the public status page is the only source for uptime. The written commitment (99.9% a
 // month, service credits, support response times) is in /terms#availability.
@@ -99,9 +104,9 @@ export const TEAM_25_IMPORT = 'We run the Freshdesk import with you.';
 export const BUSINESS_AGENTS = `${BUSINESS.agentsFrom} to ${BUSINESS.agents}`;
 
 // AI on Colliedesk Cloud: reply drafts and triage are included in every plan with a monthly allowance;
-// auto-answer (not built yet) is charged per resolution, only when the customer needs no person
+// auto-answer is included until billing ships (#262), then charged per resolution, only when the customer needs no person
 // afterwards, at this price; your own key adds no Colliedesk fee.
-export const AI_RESOLUTION = '$0.50';
+export const AI_RESOLUTION = '$0.75';
 
 export const PRICE = {
   monthly: dollars(TEAM.monthly),
@@ -111,11 +116,8 @@ export const PRICE = {
   // "$19 to $149": the plans that can be bought today, cheapest to dearest.
   range: `${dollars(SOLO.monthly)} to ${dollars(TEAM_25.monthly)}`,
   founding: '$99 every 3 months ($396 a year), locked for life, with free Freshdesk migration',
-  ai: `reply drafts and triage included with a monthly allowance; auto-answer ${AI_RESOLUTION} per resolution once it ships; your own key adds no fee`,
+  ai: `reply drafts and triage included with a monthly allowance; auto-answer included until billing ships, then ${AI_RESOLUTION} per resolution; your own key adds no fee`,
 } as const;
-// "+ AI ..." after a Colliedesk price in comparisons. Drafts and triage are included, so the only AI
-// that can add to the bill is auto-answer, which is not built yet.
-export const AI_EXTRA = `${AI_RESOLUTION} per AI resolution once auto-answer ships`;
 // One line naming every plan, for page copy and the Markdown twins.
 export const LADDER_LINE = `Solo ${dollars(SOLO.monthly)} a month for 1 agent, Small ${dollars(SMALL.monthly)} for up to 3, Team ${dollars(TEAM.monthly)} for up to 10, Team 25 ${dollars(TEAM_25.monthly)} for up to 25; Business ${dollars(BUSINESS.monthly)} a month for ${BUSINESS_AGENTS} agents, through a call with the founder`;
 
@@ -129,6 +131,8 @@ export const LADDER_LINE = `Solo ${dollars(SOLO.monthly)} a month for 1 agent, S
 export const SWITCH_HREF = '/migrate/freshdesk/switch';
 // A 30-minute call with the founder on Cal.com; the Business card and the switch offer book it.
 export const SWITCH_CALL_HREF = 'https://cal.com/chinh/colliedesk-switch';
+/** The call link for 11 to 100 agents: it leads with the move we do for them (free on Team 25 and Business). */
+export const SWITCH_CALL_LINE = '11–100 agents? We move your Freshdesk for you, free. Book 30 minutes';
 export const SWITCH_CALL_LABEL = 'Book a 30-min switch call';
 export const SWITCH_OFFER_MD = '**We move your team for you.** We migrate you from Freshdesk, and you pay when your team answers its first real ticket in Colliedesk, not before. After your first payment you still have 30 days to ask for your money back.';
 export const INVOICE_OFFER_MD = "**Don't pay twice while you switch.** Send us your latest Zendesk, Freshdesk, Help Scout or Intercom invoice from the last 3 months. Your first paid month of Colliedesk is on us, up to the amount on that invoice. Paying yearly? You get 13 months for the price of one year.";
@@ -184,6 +188,7 @@ export const FOOTER: readonly FooterColumn[] = [
       { href: SWITCH_HREF, label: 'Switch offer for 11 to 100 agents' },
       { href: '/migrate/freshdesk/export', label: 'Export Freshdesk tickets' },
       { href: '/migrate/zendesk/export', label: 'Export Zendesk tickets' },
+      { href: '/migrate/help-scout/export', label: 'Export Help Scout conversations' },
       { href: '/compare', label: 'All comparisons' },
       { href: '/freshdesk-alternative', label: 'Freshdesk alternatives' },
       { href: '/freshdesk-pricing-history', label: 'Freshdesk pricing history' },
