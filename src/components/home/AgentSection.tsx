@@ -1,39 +1,49 @@
-import { AGENT_HEADING, AGENT_LEDE_SHORT, AGENT_POINTS, AGENT_TIERS, MCP_URL } from '../../data/pages/home-sections';
-import { Badge } from '../Badge';
-import { ProductCrop, THREAD } from './ProductCrop';
-import { RequestTile } from './RequestTile';
+import { AGENT_CALLS, AGENT_HEADING, AGENT_LEDE, AGENT_OUTCOME, AGENT_POINTS, AGENT_PROMPT, CLAUDE_DIRECTORY_URL, MCP_SENTENCE } from '../../data/pages/home-sections';
+import { SectionIntro } from './SectionIntro';
 
-// "Your AI agent can do this too": the shipped MCP server and agent token tiers, then what waits for
-// a person. The picture is a real conversation with a private note written through Claude Code; the
-// request card over it plays one request on the Requests screen. The text says the same.
+// "Your AI agent can do this too": one session of an agent whose token may not send, next to the one
+// sentence that connects it (the agent adds the server, the person signs in with OAuth, no token). It searches, assigns, notes, drafts and edits an article; the reply waits for a person.
+// On a phone only the assign and draft lines stay, the two that show draft versus send.
 export function AgentSection() {
   return (
-    <section className="section" aria-labelledby="agents">
-      <div className="wrap">
-        <div className="feature-row feature-rev">
-          <div className="feature-copy">
-            <p className="eyebrow">For your AI agent</p>
-            <h2 id="agents">{AGENT_HEADING}</h2>
-            <p className="section-lede">{AGENT_LEDE_SHORT}</p>
-            <p><Badge kind="shipped">Shipped</Badge> <a href="/docs/mcp">Connect an AI agent</a> · <a href="/docs/agent-requests">How approval works</a></p>
-            <pre className="code-card"><code><span className="t-prompt">$</span>{` claude mcp add --transport http colliedesk \\\n    ${MCP_URL} \\\n    --header "Authorization: Bearer $COLLIEDESK_TOKEN"`}</code></pre>
+    <section aria-labelledby="agents">
+      <SectionIntro id="agents" title={`${AGENT_HEADING}.`} lede={AGENT_LEDE} />
+      <div className="sheet-row stage agent-stage">
+        <figure className="terminal" aria-label="An example Claude Code session with Colliedesk over MCP">
+          <figcaption className="terminal-head">claude · Colliedesk MCP · token without send</figcaption>
+          <div className="terminal-body">
+            <p className="terminal-prompt">› {AGENT_PROMPT}</p>
+            {AGENT_CALLS.map((call) => (
+              <p key={call} className={/conversation_update|reply_draft/.test(call) ? 'terminal-call' : 'terminal-call terminal-extra'}>{call}</p>
+            ))}
+            <p className="terminal-ok">{AGENT_OUTCOME}</p>
           </div>
-          <div className="panel agent-panel">
-            <ProductCrop region={THREAD} maxWidth={600} label="A Colliedesk conversation: the customer's email, a private note by Tom Okoye via Claude Code, and the reply Claude Code drafted and Tom approved, marked Sent." />
-            <RequestTile />
+        </figure>
+        <div className="command">
+          <p className="command-title">Connect it in one sentence</p>
+          <div className="command-sentence">
+            <pre className="command-card"><code>{MCP_SENTENCE}</code></pre>
+            {/* public/docs-copy.js copies data-url; without a clipboard it hides the button and the text stays selectable. */}
+            <button type="button" className="command-copy" data-docs-copy-mcp="" data-url={MCP_SENTENCE}>
+              <span data-docs-copy-mcp-label="">Copy</span>
+            </button>
           </div>
+          <p className="command-note">Paste it into Claude Code, Codex or Cursor. Your agent opens a Colliedesk sign-in and you choose the workspace. For CI and scripts, <a className="text-link" href="/docs/mcp#endpoint-and-sign-in">use an agent token</a>.</p>
+          <p className="command-links">
+            <a className="text-link" href="/docs/mcp">See every MCP tool <span aria-hidden="true">→</span></a>{' '}
+            <a className="text-link text-small" href="/docs/roles-and-permissions">Roles and permissions</a>
+          </p>
+          <p className="command-links">
+            <a className="text-link text-small" href={CLAUDE_DIRECTORY_URL}>In Claude, connect from the Claude directory</a>{' '}
+            <a className="text-link text-small" href="/helpdesk-mcp-server">Helpdesk MCP servers compared</a>
+          </p>
         </div>
-        <ol className="agent-tiers" aria-label="Agent token tiers, each with everything of the one before">
-          {AGENT_TIERS.map(([tier, , text]) => (
-            <li key={tier}><h3><code>{tier}</code></h3><p>{text}</p></li>
-          ))}
-        </ol>
-        <ul className="bento agent-points">
-          {AGENT_POINTS.map(([k, , v]) => (
-            <li key={k} className="bento-card"><h3>{k}</h3><p>{v}</p></li>
-          ))}
-        </ul>
       </div>
+      <ul className="sheet-row cells">
+        {AGENT_POINTS.map(([title, text]) => (
+          <li key={title} className="cell"><h3>{title}</h3><p>{text}</p></li>
+        ))}
+      </ul>
     </section>
   );
 }

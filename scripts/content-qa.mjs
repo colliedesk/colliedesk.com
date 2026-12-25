@@ -1,7 +1,8 @@
 // Content QA for the marketing pages, read from their Markdown twins in _site/. A page fails when
 // its prose reads above READING_GRADE_MAX, uses an em dash or an AI-slop phrase, has no call to
 // action in the body, quotes a competitor price without a source link, has a title or meta
-// description outside the length the top results use, or links fewer than 2 other pages here. Any
+// description outside the length the top results use, links fewer than 2 other pages here, or shows
+// a code block over CODE_LINES_MAX lines outside a <details> block. Any
 // page this site writes, legal pages and release notes included, fails when it says "beta" or states the
 // retired AI price. While Founding is open (founding-state.json), a page, its Markdown twin or an llms
 // file that names a monthly Cloud plan price before it names Founding fails. Pages listed in
@@ -42,11 +43,13 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 120;
 export const DESCRIPTION_MAX = 160;
 export const INTERNAL_LINKS_MIN = 2;
+// Longer code goes in a closed <details> block, so the page reads for a support lead first.
+export const CODE_LINES_MAX = 12;
 // Body links to another page of this site; app.colliedesk.com is not one.
 const INTERNAL_LINK_RE = /\]\((?:https:\/\/colliedesk\.com)?(\/[^)\s#]*)(?:#[^)\s]*)?\)/g;
 
 // Docs, legal pages and release notes are not marketing copy.
-const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog$/, /^\/privacy$/, /^\/terms$/];
+const EXEMPT = [/^\/docs(\/|$)/, /^\/roadmap$/, /^\/changelog(\/|$)/, /^\/privacy$/, /^\/terms$/];
 
 // Pages that miss a rule today, by rule. Fix the page, then delete its line; never add one.
 // The finding text each debt rule waives, so the gate can tell when a listed page passes.
@@ -55,26 +58,8 @@ const RULE_FINDING = {
   description: 'meta description is', links: 'other page',
 };
 export const KNOWN_DEBT = {
-  cta: [
-    '/migrate/zendesk/export', '/open-source', '/vs/chatwoot', '/vs/front', '/vs/gorgias', '/vs/groove',
-    '/vs/happyfox', '/vs/help-scout', '/vs/hubspot-service-hub', '/vs/zoho-desk',
-  ],
-  title: [
-    '/', '/compare', '/freshdesk-alternative', '/freshdesk-pricing-history', '/migrate/freshdesk',
-    '/migrate/freshdesk/export', '/migrate/zendesk/export', '/open-source', '/pricing', '/self-hosted-helpdesk',
-    '/vs/chatwoot', '/vs/freescout', '/vs/freshdesk', '/vs/front', '/vs/gorgias', '/vs/groove', '/vs/happyfox',
-    '/vs/help-scout', '/vs/hubspot-service-hub', '/vs/zammad', '/vs/zendesk', '/vs/zoho-desk',
-  ],
-  description: [
-    '/', '/compare', '/freshdesk-alternative', '/freshdesk-pricing-history', '/helpdesk-for-small-teams',
-    '/migrate/freshdesk', '/migrate/freshdesk/done-for-you', '/migrate/zendesk/export', '/open-source', '/pricing',
-    '/self-hosted-helpdesk', '/vs/freescout', '/vs/freshdesk', '/vs/front', '/vs/gorgias', '/vs/groove',
-    '/vs/happyfox', '/vs/help-scout', '/vs/hubspot-service-hub', '/vs/zammad', '/vs/zendesk', '/vs/zoho-desk',
-  ],
-  links: [
-    '/open-source', '/vs/chatwoot', '/vs/freescout', '/vs/front', '/vs/gorgias', '/vs/groove', '/vs/happyfox',
-    '/vs/help-scout', '/vs/hubspot-service-hub', '/vs/zammad', '/vs/zoho-desk',
-  ],
+  cta: ['/open-source'],
+  links: [],
 };
 
 // Lines a reader reads as sentences: no headings, tables, lists, quotes, images, HTML or code.
@@ -102,6 +87,44 @@ export function readingGrade(text) {
   if (!sentences.length || words.length < 50) return null;
   const syl = words.reduce((sum, w) => sum + syllables(w), 0);
   return 0.39 * (words.length / sentences.length) + 11.8 * (syl / words.length) - 15.59;
+}
+
+// A <details> block without the open attribute starts closed, so its code is out of the way.
+const DETAILS_TAG_RE = /<(\/?)details\b([^>]*)>/gi;
+// List markers and blockquote marks in front of a fence, as in "4. ```bash" or "> ```".
+const CONTAINER_RE = /^(?:\s*(?:>|[-*+]\s|\d+[.)]\s))*\s*/;
+const FENCE_RE = /^(`{3,}|~{3,})(.*)$/;
+const startsOpen = (attrs) => /(?:^|\s)open(?:[\s=]|$)/i.test(attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+
+/**
+ * Line count of each fenced code block outside a closed <details>, CommonMark style. A details tag
+ * counts only at the start of a line (an HTML block), and hides code only once its </details> is found.
+ */
+export function openCodeBlockLengths(md) {
+  const blocks = [];
+  const details = []; // unclosed <details> tags, innermost last
+  let fence = null;
+  let count = 0;
+  const end = () => blocks.push({ count, inside: details.filter((d) => !d.open) });
+  for (const line of md.replace(/\r/g, '').split('\n')) {
+    const [, mark = '', rest = ''] = line.replace(CONTAINER_RE, '').match(FENCE_RE) ?? [];
+    if (fence) {
+      if (mark[0] === fence[0] && mark.length >= fence.length && !rest.trim()) {
+        end();
+        fence = null;
+      } else count++;
+    } else if (mark && !(mark[0] === '`' && rest.includes('`'))) {
+      fence = mark;
+      count = 0;
+    } else if (/^\s*<\/?details\b/i.test(line)) {
+      for (const [, close, attrs] of line.matchAll(DETAILS_TAG_RE)) {
+        if (!close) details.push({ open: startsOpen(attrs), closed: false });
+        else if (details.length) details.pop().closed = true;
+      }
+    }
+  }
+  if (fence) end();
+  return blocks.filter((b) => !b.inside.some((d) => d.closed)).map((b) => b.count);
 }
 
 /** Findings for one page's Markdown twin; an empty array means it passes. */
@@ -135,6 +158,12 @@ export function checkPage({ path, md, title, description }, debt = {}) {
   if (description !== undefined && (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) && !owes('description')) {
     findings.push(`${path}: meta description is ${description.length} characters; keep it between ${DESCRIPTION_MIN} and ${DESCRIPTION_MAX}`);
   }
+  // A long script in the open pushes the prose off the screen for a reader who will never run it.
+  for (const lines of openCodeBlockLengths(md)) {
+    if (lines > CODE_LINES_MAX) {
+      findings.push(`${path}: code block of ${lines} lines in the open; keep it at ${CODE_LINES_MAX} or fewer, or put it in a <details> block: a <summary> line, a blank line, the fence, a blank line, then </details>`);
+    }
+  }
   const linked = new Set([...md.matchAll(INTERNAL_LINK_RE)].map((m) => m[1].replace(/\/$/, '') || '/').filter((p) => p !== path));
   if (linked.size < INTERNAL_LINKS_MIN && !owes('links')) {
     findings.push(`${path}: body links ${linked.size} other page(s) on this site; link at least ${INTERNAL_LINKS_MIN} related pages`);
@@ -142,24 +171,38 @@ export function checkPage({ path, md, title, description }, debt = {}) {
   return findings;
 }
 
-// Colliedesk as a whole is alpha. Until HC Labs announces beta, nothing this site writes calls the
-// product, a release or a feature beta: a feature is shipped or not built yet. Link targets and bare
-// URLs are not copy. /docs and /roadmap bodies come from the product repository, which has the same
-// rule for its own text; their titles and descriptions are written here and are checked.
+// Colliedesk is generally available (release 1.0.0). No page describes the product, a release or a
+// feature as alpha or beta any more: a feature is shipped or not built yet. Link targets and bare URLs
+// are not copy. /docs and /roadmap bodies come from the product repository, which has the same rule for
+// its own text; their titles and descriptions are written here and are checked. The changelog is
+// history: its dated entries may still name the alpha releases, so the caller skips /changelog for alpha.
 const BETA_RE = /\bbeta\b/i;
+const ALPHA_RE = /\balpha\b/i;
 const URL_RE = /\]\([^)\s]*\)|https?:\/\/[^\s)"'<>]+/g;
 const PRODUCT_DOCS = [/^\/docs(\/|$)/, /^\/roadmap$/];
+const CHANGELOG = /^\/changelog(\/|$)/;
 
-/** One finding per line of text that says "beta" outside a URL. */
-export function betaFindings(path, text) {
-  return text.split('\n').flatMap((raw) => {
+/** llms.txt without its changelog lines, for the alpha check: dated entries may name the alpha releases. */
+export const llmsCopy = (text) => text.split('\n').filter((line) => !/\]\(https:\/\/colliedesk\.com\/changelog\//.test(line)).join('\n');
+
+/** One finding per line of text that matches `re` outside a URL, quoting where it appears. */
+const wordFindings = (re, message) => (path, text) =>
+  text.split('\n').flatMap((raw) => {
     const line = raw.replace(URL_RE, '');
-    const at = line.search(BETA_RE);
+    const at = line.search(re);
     if (at < 0) return [];
     const quote = line.slice(Math.max(0, at - 50), at + 40).replace(/\s+/g, ' ').trim();
-    return [`${path}: says "beta"; Colliedesk is alpha as a whole, so say shipped or not built yet: "${quote}"`];
+    return [`${path}: ${message}: "${quote}"`];
   });
-}
+
+/** One finding per line of text that says "beta" outside a URL. */
+export const betaFindings = wordFindings(BETA_RE, 'says "beta"; Colliedesk is generally available, so say shipped or not built yet');
+
+/** One finding per line of text that says "alpha" outside a URL. */
+export const alphaFindings = wordFindings(
+  ALPHA_RE,
+  'says "alpha"; Colliedesk is generally available, so say that and mark a feature shipped or not built yet',
+);
 
 // AI on Colliedesk Cloud is no longer sold at the model provider's cost plus a margin: reply drafts and
 // triage are included with a monthly allowance, auto-answer is priced per resolution, and your own key
@@ -180,7 +223,8 @@ export function oldAiPriceFindings(path, text) {
 // While Founding is open it is the only Colliedesk Cloud plan on sale (src/lib/founding.ts); the monthly
 // plans are the prices after its ten places are taken. A page that names a monthly plan with a dollar
 // price must name Founding before it, so a visitor from search meets the offer they can buy first.
-const PLAN_PRICE_RE = /\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
+// Zendesk's "Suite Team" and "Support Team" are not ours.
+const PLAN_PRICE_RE = /(?<!\b(?:Suite|Support) )\b(?:Solo|Small|Team 25|Team|Unlimited)\b[^.;|\n$€£]{0,40}\$\d|\$\d[\d,.]*\**\s*\((?:Solo|Small|Team|Unlimited)\b/;
 const FOUNDING_RE = /\bfounding\b/i;
 
 /** One finding when, with Founding open, the text names a Cloud plan price before it names Founding. */
@@ -257,7 +301,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (const f of betaFindings(path, `${title}\n${description}`)) sitewide.add(f);
       if (!fromProduct) for (const f of betaFindings(path, visibleText(html))) sitewide.add(f);
       // JSON-LD included: search engines quote it.
-      for (const f of oldAiPriceFindings(path, fromProduct ? `${title}\n${description}` : decode(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')))) sitewide.add(f);
+      const withJsonLd = decode(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' '));
+      const head = `${title}\n${description}`;
+      if (!CHANGELOG.test(path)) for (const f of alphaFindings(path, fromProduct ? head : `${head}\n${withJsonLd}`)) sitewide.add(f);
+      for (const f of oldAiPriceFindings(path, fromProduct ? head : withJsonLd)) sitewide.add(f);
       if (!fromProduct) {
         for (const text of [title, description, visibleText(html.replace(/<head>[\s\S]*?<\/head>/, ''))]) {
           for (const f of foundingLeadFindings(path, text, foundingOpen)) sitewide.add(f);
@@ -265,12 +312,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
     } else if (file.endsWith('.md') && !fromProduct) {
       for (const f of betaFindings(path, readFileSync(file, 'utf8'))) sitewide.add(f);
+      if (!CHANGELOG.test(path)) for (const f of alphaFindings(`${path}.md`, readFileSync(file, 'utf8'))) sitewide.add(f);
       for (const f of oldAiPriceFindings(path, readFileSync(file, 'utf8'))) sitewide.add(f);
       for (const f of foundingLeadFindings(`${path}.md`, readFileSync(file, 'utf8'), foundingOpen)) sitewide.add(f);
     } else if (/llms(-full)?\.txt$/.test(file)) {
       const text = readFileSync(file, 'utf8');
       const name = `/${relative(outDir, file)}`;
-      if (file.endsWith('/llms.txt')) for (const f of betaFindings(name, text)) sitewide.add(f);
+      if (file.endsWith('/llms.txt')) for (const f of [...betaFindings(name, text), ...alphaFindings(name, llmsCopy(text))]) sitewide.add(f);
       for (const f of oldAiPriceFindings(name, text)) sitewide.add(f);
       // llms.txt: one line per page; llms-full.txt: one section per page, split by "---".
       const units = file.endsWith('/llms.txt') ? text.split('\n') : text.split(/\n---\n/);

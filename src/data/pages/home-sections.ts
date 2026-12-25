@@ -1,136 +1,105 @@
-// Home page facts shared by the HTML sections (src/components/home/*) and the Markdown twin.
-import { FOUNDING_SLOTS, foundingState } from '../../lib/founding';
-import { AI_EXTRA, LADDER_LINE, PRICE, PRICES_READ, TEAM } from '../../lib/site';
+// Home page copy shared by the HTML sections (src/components/home/*) and the Markdown twin (home.ts).
+// The layout and words follow the Paper design "L1-b Landing" (page 50 Landing); facts come from
+// src/lib/site.ts and the product docs, and win where the design disagrees.
+import { foundingState } from '../../lib/founding';
+import { GA_BACKUPS, REPO, STATUS_PAGE, SWITCH_HREF } from '../../lib/site';
+import { mcpToolCount } from './repo-docs';
 
-// While Founding is open it leads the plans we sell, so the home page prices Founding; once the
-// places are taken (the site rebuilds on that change) it prices Cloud Team.
+// While Founding is open the home page names it; once the places are taken the site rebuilds. The home
+// page states no price: our price is on /pricing only (scripts/price-comparison-gate.mjs).
 export const FOUNDING_OPEN = foundingState().open;
-export const OURS_NAME = FOUNDING_OPEN ? 'Colliedesk Founding' : 'Colliedesk Cloud Team';
 
-export interface PriceBar {
-  name: string;
-  /** List price per year for five agents, billed annually, USD. */
-  usd: number;
-  math: string;
-  href: string;
-  ours?: boolean;
-}
+export const MIGRATE_REPORT_HREF = '/migrate/freshdesk#5-check-the-reconcile-report';
 
-// 5 agents, list price per year, billed annually on every bar so the billing periods match.
-// Freshdesk only: it is the one tool our buyer pays for.
-export const BARS: readonly PriceBar[] = [
-  { name: 'Freshdesk Pro + Freddy AI Copilot', usd: 5040, math: '5 × ($55 + $29) × 12', href: '/vs/freshdesk' },
-  { name: 'Freshdesk Growth, no AI', usd: 1140, math: '5 × $19 × 12', href: '/vs/freshdesk' },
-  FOUNDING_OPEN
-    ? { name: OURS_NAME, usd: 4 * 99, math: `4 × $99, one workspace, up to 10 agents, locked for life, only ${FOUNDING_SLOTS} places, + ${AI_EXTRA}`, href: '/pricing', ours: true }
-    : { name: OURS_NAME, usd: TEAM.yearly, math: `one workspace, up to 10 agents, + ${AI_EXTRA}`, href: '/pricing', ours: true },
-];
-export const BAR_MAX = Math.max(...BARS.map((b) => b.usd));
-const OURS = BARS.find((b) => b.ours)?.usd;
-if (OURS === undefined) throw new Error('BARS needs one entry with ours: true');
-
-// The hero names Freshdesk with what five agents pay it in a year, from the
-// cheapest plan to the dearest. The top of each range includes AI that Colliedesk does not ship
-// yet, so the hero states prices instead of a "% cheaper" claim.
-export interface HeroRange { name: string; currency: '$' | '€'; low: number; high: number }
-// Freshdesk Growth 5 × $19 × 12 to Pro + Copilot.
-export const FRESHDESK_RANGE: HeroRange = { name: 'Freshdesk', currency: '$', low: 5 * 19 * 12, high: BAR_MAX };
-export const rangeLabel = (r: HeroRange): string =>
-  `${r.currency}${r.low.toLocaleString('en-US')}–${r.high.toLocaleString('en-US')}`;
-// A year of Freshdesk Pro + Copilot for five agents, billed annually, against Cloud Team billed yearly.
-export const FRESHDESK_YEAR = BAR_MAX;
-export const FRESHDESK_MONTH = BAR_MAX / 12;
-export const OURS_YEAR = OURS;
-
-// Answers "you can't just build a helpdesk over a weekend": the unglamorous parts, each already on
-// main and running on Colliedesk Cloud. Only list what shipped; anything else belongs in the status table.
-// `short` is the line on the home page; the Markdown twin keeps the full text.
-export const BORING: readonly (readonly [title: string, text: string, short: string])[] = [
-  ['Mail that lands', 'Replies leave signed with DKIM and pass SPF and DMARC. Tested against real Gmail inboxes, in the customer\'s thread.', 'Signed with DKIM, passing SPF and DMARC.'],
-  ['Mail you can trust', 'Inbound mail is checked on arrival. Spoofed senders and auto-reply loops are stopped before they become tickets.', 'Spoofed senders and auto-reply loops never become tickets.'],
-  ['Threading', 'A customer\'s reply joins its conversation, so one problem stays one ticket.', 'A reply joins its conversation. One problem, one ticket.'],
-  ['Nothing lost on import', 'The reconcile report counts tickets, replies, notes, tags and contacts on both sides, and checks every attachment by SHA-256.', 'Every count compared, every attachment checked by SHA-256.'],
-  ['Your data out, any time', 'Export the whole workspace as a ZIP, even after a trial ends or a plan lapses.', 'The whole workspace as a ZIP, even after a plan lapses.'],
-  ['Workspaces kept apart', 'PostgreSQL row-level security keeps each workspace\'s rows apart. Passwordless sign-in, revocable sessions.', 'Row-level security in PostgreSQL. Passwordless sign-in.'],
-  ['A supply chain you can check', 'Signed container images with provenance and SBOM. CodeQL and an OSV gate on every pull request, the email parser fuzzed.', 'Signed images with provenance and SBOM, checked on every pull request.'],
-  ['Nothing to stitch together', 'Self-hosted, it is one server and PostgreSQL. Bring an SMTP account for outgoing mail and a forwarder, such as Cloudflare Email Routing, for incoming mail. That is the list.', 'Self-hosted, it is one server and PostgreSQL.'],
+/** Three facts under the hero: data safety, help-center quality, reliability; each links to its proof. */
+export const FACTS: readonly (readonly [fact: string, line: string, link: string, href: string])[] = [
+  ['0 missing', 'records, counted on both sides', 'what it checks', MIGRATE_REPORT_HREF],
+  ['24 hours', 'for a free audit of your help center', 'get yours', '/audit'],
+  ['1 restore test a week', 'backups in another EU data centre', 'how we test', GA_BACKUPS],
 ];
 
-// "Your AI agent can do this too": the MCP server, agent token tiers and agent requests, as shipped in
-// colliedesk (docs/user/mcp.md, docs/user/sessions.md#agent-tokens, docs/user/agent-requests.md). Each
-// tier includes the one above it. Only state what those guides say.
+// A before-and-after the reader can picture (the empty export, then the matching columns), not a list of
+// record types: the report right under it already lists them.
+export const MIGRATE_LEDE =
+  "Open Freshdesk's CSV export and the conversations are not in it. Run our importer and you open a report like this one: your tickets, replies and attachments, counted in Freshdesk and in Colliedesk, side by side.";
+/** The sample reconcile report: illustrative counts, labelled as an example account. */
+export const REPORT_ROWS: readonly (readonly [record: string, count: string])[] = [
+  ['Tickets, archived ones included', '18,422'],
+  ['Messages: replies, notes, forwards', '96,310'],
+  ['Attachments, each SHA-256 checked', '6,031'],
+  ['Contacts', '3,902'],
+  ['Companies', '216'],
+  ['Time entries', '1,240'],
+  ['Saved replies', '64'],
+  ['Help-center articles', '214'],
+];
+export const REPORT_NOT_IMPORTED = 'Not imported: custom contact fields. Listed by Freshdesk id: 12 canned responses in personal folders.';
+// The import time is the app's own estimate (web/src/features/settings/import-estimate.ts), not a measured run.
+export const STEPS: readonly (readonly [title: string, text: string])[] = [
+  ['We import it for you', 'You paste your Freshdesk API key in your own Colliedesk workspace. The page estimates the time first: 10,000 tickets on Freshdesk Growth take about 5 to 9 hours, and the newest tickets arrive within the first minute.'],
+  ['Run both', 'One queue answers in Colliedesk. Freshdesk keeps the rest until your team is sure.'],
+  ['Stay in sync', 'Colliedesk follows Freshdesk every 5 minutes until you switch. It never copies a ticket twice.'],
+  ['Move mail and help center', 'Point your support address and help-center domain here. Published articles keep their old links with a 301.'],
+];
+export const DONE_FOR_YOU = 'The migration is free and done by us, on Founding, Team 25 and Business.';
+export const NOT_MOVED =
+  'What does not move: custom contact fields (listed), custom statuses (they become Pending), canned responses in personal folders unless you ask, and files attached to canned responses. The report lists each one by Freshdesk id. Archived tickets move where your Freshdesk plan allows the archive API; where it does not, the report lists the ticket numbers to check. The Freshdesk Free plan has no API calls, so nothing can be imported from it: start a trial of a higher Freshdesk plan first. If one count does not match, the migration failed and you keep Freshdesk.';
+export const SWITCH_STEPS_HREF = SWITCH_HREF;
+
+// "Your AI agent can do this too", as shipped in colliedesk (docs/user/mcp.md, roles-and-permissions.md).
 export const MCP_URL = 'https://app.colliedesk.com/mcp';
-export const AGENT_HEADING = 'Everything you see here, your AI agent can do too';
-// The home page's shorter lede; the Markdown twin keeps AGENT_LEDE.
-export const AGENT_LEDE_SHORT =
-  'Give Claude Code, Codex or Cursor one URL and an agent token. The risky things wait for your yes.';
-export const AGENT_LEDE =
-  'Colliedesk has an MCP server. Give an MCP client, such as Claude Code, Codex, Cursor or Claude Desktop, one URL and an agent token, and it works the same inbox your team does. The risky things wait for your yes.';
-export const AGENT_TIERS: readonly (readonly [tier: string, text: string, short: string])[] = [
-  ['read', 'Searches and reads conversations, customers, saved replies and settings. Anything more becomes a request.', 'Reads everything. Anything more becomes a request.'],
-  ['draft', 'Also sets status, priority, assignee and tags, and adds private notes. Nothing reaches a customer.', 'Also triages and adds notes. Nothing reaches a customer.'],
-  ['send', 'Also replies to customers, adds customers and conversations, and edits saved replies.', 'Also replies to customers.'],
-  ['admin', 'Also changes workspace settings, the team and the channels, with the role of the admin who created it.', 'Also changes settings, the team and the channels.'],
+/** The community connector listing (published 10/11/2026); Claude users connect from here with OAuth, no token. */
+export const CLAUDE_DIRECTORY_URL = 'https://claude.ai/directory/connectors/colliedesk';
+/** Only a person creates tokens and lets an AI app in (docs/user/mcp.md); every other action has a tool. */
+export const AGENT_HEADING = `${mcpToolCount()} MCP tools: your AI agent can do what you do in Colliedesk, except create tokens or approve AI apps`;
+export const AGENT_LEDE = 'Paste one sentence into Claude Code, Codex or Cursor. It signs in as you and does what you allow, never more than you can.';
+/** What a visitor pastes into their agent: the agent adds the server, the person signs in once (OAuth). */
+export const MCP_SENTENCE = `Add ${MCP_URL} as an MCP server`;
+/** The terminal: [tool call, its result]; the last line is the outcome. */
+export const AGENT_PROMPT = 'Triage open refund questions, draft replies, fix the refund article';
+export const AGENT_CALLS: readonly string[] = [
+  'colliedesk_inbox_search status=open "refund" → 14',
+  'colliedesk_conversation_update #4821 assignee=Tom status=pending',
+  'colliedesk_note_add #4821 → "Same cause as #4790"',
+  'colliedesk_reply_draft #4821 → waiting for a person to send',
+  'colliedesk_kb_article_update "Refunds" → new version, history kept',
 ];
-export const AGENT_POINTS: readonly (readonly [title: string, text: string, short: string])[] = [
-  ['Every action, not a subset', 'Each action in the web app has an API route and an MCP tool. A test in the product repository fails the build when one is missing.', "Every action in the web app has an MCP tool. A test keeps it that way."],
-  ['Above its tier, it asks', 'A call above the token\'s tier is not refused. It becomes a request, and a person approves or rejects it in one click. A reply from a token below send becomes a draft you edit, send or discard.', "A call above the token's tier becomes a request. A person approves or rejects it in one click."],
-  ['Some things always ask', 'New tokens, invites, admin role changes, signing out another person, export, billing, disconnecting the email channel, a new inbound secret and the workspace address wait for a person, admin tokens included. A request expires after seven days.', "Tokens, invites, export and billing always wait for a person. A request expires after seven days."],
-  ['Saved replies keep their history', 'A send token edits saved replies directly; lower tiers propose a change you see before and after. Every edit is a version you can restore, and a deleted reply stays in the trash for 30 days.', "Every edit is a version you can restore."],
+export const AGENT_OUTCOME = '3 drafts ready. Nothing was sent: this token has no send permission.';
+export const AGENT_POINTS: readonly (readonly [title: string, text: string])[] = [
+  ['Never more than you', 'A token follows your role. Lose a permission and every token of yours loses it too.'],
+  ['Most actions are MCP tools', "Inbox, help-center and settings work are MCP tools. A call outside the token's permissions is refused and names the permission it needs."],
+  ['Some things stay with you', 'Only a person creates tokens. A reply it may not send waits as a draft. Your workspace content never trains AI models.'],
 ];
-const agentSectionMd = `## ${AGENT_HEADING}
 
-${AGENT_LEDE} MCP endpoint on Colliedesk Cloud: \`${MCP_URL}\`, with the agent token as a bearer token. [Connect an AI agent](/docs/mcp).
+// A help center that is right, so AI answers right: shipped in colliedesk (docs/user/knowledge-base.md,
+// Gaps and Out of date articles), and the free audit on /audit.
+export const HELP_CENTER_HEADING = 'A help center that is right, so AI answers right.';
+export const HELP_CENTER_LEDE = 'AI drafts and the help chat answer from your articles. A wrong article becomes a wrong answer, so Colliedesk shows you what to fix.';
+export const HELP_CENTER_POINTS: readonly (readonly [title: string, text: string, link: string, href: string])[] = [
+  ['Gaps', 'Searches that found nothing, "No" votes and chats handed to a person, grouped by the words readers used.', 'How gaps work', '/docs/knowledge-base#gaps'],
+  ['May be out of date', 'When a sent reply contradicts an article, the article is marked so someone checks it.', 'Out of date articles', '/docs/knowledge-base#out-of-date-articles'],
+  ['A free audit before you switch', 'We read your Freshdesk help center and email you its dead links, outdated answers and prices that disagree with your pricing page, within 24 hours.', 'Get the free audit', '/audit'],
+];
 
-${AGENT_TIERS.map(([t, v]) => `- \`${t}\`: ${v}`).join('\n')}
+/** What a team uses every day, each with a crop of the product (public/daily-*.webp). */
+export const DAILY: readonly (readonly [title: string, text: string, image: string, alt: string])[] = [
+  ['One owner per conversation', 'Assign, mark pending or resolved. Nobody answers the same customer twice.', 'owner', 'Conversation properties: status Open, priority Urgent, an assignee, tags and the due time.'],
+  ['Saved replies', 'Your Freshdesk canned responses arrive as saved replies. Insert one with Ctrl+/ while you type.', 'saved-replies', 'The saved-reply picker searching "refund" with three matching replies.'],
+  ['Private notes', 'Talk about a ticket next to it. The customer never sees a note.', 'notes', 'A private note from a teammate inside a conversation.'],
+  ['Help center', 'Your Freshdesk articles and translations, on your own domain.', 'help-center', 'A help-center article about how long a refund takes, under Home and Billing.'],
+  ['Response targets', 'First response and resolution targets, counted in your business hours.', 'targets', 'Response targets by priority: urgent, high, normal and low.'],
+  ['Results', 'Your last 30 days in Freshdesk next to Colliedesk. Every number opens its tickets.', 'results', 'Results: first reply time in Freshdesk before the move next to Colliedesk now.'],
+];
 
-${AGENT_POINTS.map(([k, v]) => `- **${k}.** ${v}`).join('\n')}
-
-How approval works: [Agent requests and reply drafts](/docs/agent-requests).`;
-
-const cloudLine = FOUNDING_OPEN
-  ? `Founding: $99 every 3 months per workspace for up to 10 agents, locked for life, for ${FOUNDING_SLOTS} teams. [Who it is for](/pricing#who-founding-is-for).`
-  : `One flat price per workspace, never per agent: ${LADDER_LINE}. Team is ${PRICE.monthly} a month or ${PRICE.yearly} a year.`;
-const flatLine = FOUNDING_OPEN
-  ? 'Founding is $99 every 3 months per workspace for up to 10 agents, no per-agent fees. Self-host for $0.'
-  : `Team is ${PRICE.monthly} per workspace per month for up to 10 agents, no per-agent fees. Self-host for $0.`;
-const foundingTail = FOUNDING_OPEN ? '' : ` Cloud plans: ${LADDER_LINE}.`;
-
-export const homeSectionsMd = `## Wait, what are you selling me?
-
-Self-hosting is free, forever, with every feature. We sell two things:
-
-1. **Colliedesk Cloud**: we run it for you. ${cloudLine}
-2. **Migration**: we move your Freshdesk history (tickets, replies, attachments, tags) and give you a reconcile report that proves nothing was lost.
-
-## Why teams switch
-
-- **Leave Freshdesk with all your data** (importer shipped): tickets, replies, notes, checksummed attachments, tags and contacts, with a reconcile report. Switch gradually: keep answering in Freshdesk, import, run the import again to catch up, and move your mail forwarding last. [Migration guide](/migrate/freshdesk).
-- **AI drafts and triage, included** (shipped, off until an admin turns them on; auto-answer not built yet). Included in every plan with a monthly allowance, or your own key at no extra fee.
-- **Flat price**: ${flatLine}
-
-## The bill for five agents
-
-Freshdesk list prices per year, billed annually, read on ${PRICES_READ} ([details](/vs/freshdesk)).
-
-${BARS.map((b) => `- ${b.name}: $${b.usd.toLocaleString('en-US')} (${b.math})`).join('\n')}
-
-## The boring parts already work
-
-We are not rebuilding every Freshdesk feature. We build what a team of three to ten uses every day, and we label the rest. HC Labs runs its own support on Colliedesk Cloud.
-
-${BORING.map(([k, v]) => `- **${k}.** ${v}`).join('\n')}
-
-${agentSectionMd}
-
-## Why a collie?
-
-A collie does not own the flock. It brings every sheep back to the pen and the shepherd decides what happens next. That is the job of Colliedesk's AI once it is built: sort, draft and chase every ticket so none is lost, while a person on your team approves what goes out.
-
-## If you don't like something, fork it
-
-Colliedesk is AGPL-3.0. The code, your data and the export format are yours. [How the license and the business fit together](/open-source).
-
-## Founding offer
-
-$99 every 3 months per workspace, locked for life, with free Freshdesk migration and a reconcile report. Only 10 workspaces get it. Up to 10 agents, no per-agent fees, 20 GiB of attachments including imported files.${foundingTail} AI reply drafts and triage included with a monthly allowance, or your own key. Colliedesk Cloud is live; every workspace starts with a 14-day free trial.`;
+export const RELIABILITY_LEDE = 'Since 5 November 2026. What is guaranteed is written down, and what is still coming is listed below with its state.';
+export const GUARANTEES: readonly (readonly [title: string, text: string])[] = [
+  ['Copied within minutes', 'Every database change goes, encrypted, to a second data centre in Germany.'],
+  ['Restore tested every week', 'Nightly encrypted backups, and a weekly test that we can bring them back.'],
+  ['Your data, any time', 'Export the whole workspace as a ZIP. Open source, so you can also self-host it.'],
+];
+export const STATUS_NOTE = `Live from ${new URL(STATUS_PAGE).host}, checked from several regions. Paid plans: 99.9% uptime a month, with service credits.`;
+/** Roadmap items still to come, with their state on the roadmap and their issue. */
+export const STILL_COMING: readonly { title: string; text: string; state: string; issue: number; soon?: boolean }[] = [
+  { title: 'Zendesk importer', text: 'Move from Zendesk with the same reconcile report.', state: 'Later', issue: 122 },
+];
+export const issueHref = (n: number): string => `${REPO}/issues/${n}`;

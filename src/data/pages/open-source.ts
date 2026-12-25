@@ -1,6 +1,7 @@
 import { REPO } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { EXPORT_FAQ } from './direct-answers';
 
 const faq: Faq[] = [
   {
@@ -15,11 +16,20 @@ const faq: Faq[] = [
     q: 'Do contributions need a CLA?',
     a: 'HC Labs holds the copyright of Colliedesk, and every contributor signs the HC Labs Contributor License Agreement. The CLA text and signing process will follow; until then, external contributions cannot be merged.',
   },
+  {
+    q: 'Is the open-source version the same product as Colliedesk Cloud?',
+    a: 'Yes: a self-hosted server runs every feature except billing, the free trial, the sign-up page and the ready-made `support@<workspace>.colliedesk.com` address ([self-host guide](/docs/self-host)).',
+  },
+  {
+    q: 'Is the Colliedesk roadmap public?',
+    a: 'Yes: the roadmap, the product decisions and the code are public, and the [roadmap](/roadmap) lists what is live now and what comes later, such as the Zendesk importer.',
+  },
+  EXPORT_FAQ,
 ];
 
 const body = `## Wait, what are you selling me?
 
-Self-hosting Colliedesk is free, forever, with every feature. We sell two things:
+Self-hosting stays free, forever. What you can pay us for:
 
 1. **Colliedesk Cloud**: we run it for you. One flat price per workspace, not per agent.
 2. **Migration**: we move your Freshdesk history (tickets, replies, attachments, tags) and give you a reconcile report that proves nothing was lost.
@@ -68,19 +78,27 @@ Colliedesk is written from its own public specification. Nobody working on it ma
 
 ## Built with
 
-A Go server with PostgreSQL serves a JSON API under \`/api/v1\` (described by one OpenAPI contract) and an embedded React + TypeScript web app.`;
+A Go server with PostgreSQL serves a JSON API under \`/api/v1\` (described by one OpenAPI contract) and an embedded React + TypeScript web app.
+
+## Related pages
+
+- [Self-hosted helpdesk](/self-hosted-helpdesk)
+- [Colliedesk vs Zammad](/vs/zammad)
+- [Colliedesk vs FreeScout](/vs/freescout)
+- [Colliedesk vs Chatwoot](/vs/chatwoot)`;
 
 const page: Page = {
   jsonLd: [],
   name: 'Open source, license and self-hosting',
   path: '/open-source',
   section: 'Product',
-  title: 'Colliedesk: open source helpdesk and ticketing system (AGPL-3.0), self-host or fork',
+  byline: true,
+  title: 'Open source helpdesk software: AGPL-3.0, free to self-host',
   description:
-    'Colliedesk is an AGPL-3.0 open source helpdesk and ticketing system by HC Labs. Self-hosting is free with every feature. What we sell, the license and CLA, and how to self-host.',
-  summary: 'AGPL-3.0-only license, CLA, what HC Labs sells, self-host in two commands, fork it, clean-room rule',
+    'Colliedesk is an AGPL-3.0 open source helpdesk and ticketing system by HC Labs. Self-hosting is free with every feature. What we sell, the license and the CLA.',
+  summary: 'AGPL-3.0-only license, CLA, what HC Labs sells, self-host in one command, fork it, clean-room rule',
   eyebrow: 'Open source',
-  h1: 'Open source, and honest about the business',
+  h1: 'Every feature free to self-host. We sell Cloud and migration.',
   lede: 'Colliedesk is an open source helpdesk and ticketing system, licensed AGPL-3.0. Self-hosting is free with every feature. Here is exactly what we sell and how you keep control.',
   cta: true,
   body,

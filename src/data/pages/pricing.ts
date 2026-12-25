@@ -1,10 +1,20 @@
 import {
-  AI_EXTRA, AI_RESOLUTION, agentsLabel, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, LADDER_LINE, PRICE, REPO, SMALL, SOLO, TEAM, TEAM_25,
-  TEAM_25_AGENTS, TEAM_25_BELOW, TEAM_25_IMPORT, TEAM_25_WHO, TRIAL_HREF, UNLIMITED,
+  AI_RESOLUTION, agentsLabel, BUSINESS, BUSINESS_AGENTS, CLOUD_PLANS, CONTACT_EMAIL, dollars, FOUNDING_CHECKOUT, FOUNDING_HREF, GA_DOC, LADDER_LINE, PRICE, REPO,
+  SMALL, SOLO, SWITCH_CALL_HREF, SWITCH_OFFER_BLOCK_MD, TEAM, TEAM_25, TEAM_25_AGENTS, TEAM_25_IMPORT, TEAM_25_WHO, TRIAL_HREF, STATUS_LINE,
 } from '../../lib/site';
 import { FOUNDING_SLOTS, foundingState } from '../../lib/founding';
 import { faqPage, softwareApplication } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { valuesMarkdown } from '../../lib/values';
+import { EXPORT_FAQ, MCP_EVERY_PLAN_FAQ } from './direct-answers';
+
+// The page ends with what a team gets, never with a competitor's price: Colliedesk does not compete on
+// price (scripts/price-comparison-gate.mjs). Compare pages: /compare.
+const WHAT_YOU_GET = `## What you get on every plan
+
+${valuesMarkdown()}
+
+How Colliedesk differs from each helpdesk, feature by feature: [compare](/compare).`;
 
 // Shared with the home FAQ.
 export const PER_WORKSPACE_FAQ: Faq = {
@@ -14,7 +24,13 @@ export const PER_WORKSPACE_FAQ: Faq = {
 
 const SWITCH_FAQ: Faq = {
   q: 'Do we have to leave Freshdesk in one day?',
-  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Run the import again to catch up; it never copies an imported ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and run one last catch-up. Founding customers get the migration done for them. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
+  a: 'No. Keep answering customers in Freshdesk and import your Freshdesk history: the import only reads Freshdesk, and in the app the tickets of the last 90 days come first, so your team can start while older ones follow. Colliedesk keeps itself in sync with Freshdesk every 5 minutes and never copies a ticket twice. When your team is sure, for example before your Freshdesk renewal, forward your support mail to Colliedesk and select I have switched. Founding customers get the migration done for them and pay after their first real ticket. [How to switch gradually](/migrate/freshdesk#switch-gradually).',
+};
+
+// Business replaced the Unlimited plan; it is sold through a call, not a checkout.
+const ABOVE_25_FAQ: Faq = {
+  q: 'What happens above 25 agents?',
+  a: `Team 25 covers up to 25 agents. Business covers ${BUSINESS_AGENTS} agents for ${dollars(BUSINESS.monthly)} a month or ${dollars(BUSINESS.yearly)} a year, with ${BUSINESS.storage} of attachments and the Freshdesk migration done for you. We sell it on a 30-minute call with the founder, not through a checkout: [talk to us](${SWITCH_CALL_HREF}). Above ${BUSINESS.agents} agents, ask us for a quote. Self-hosting has no agent limit.`,
 };
 
 const ladderFaq: Faq[] = [
@@ -25,19 +41,16 @@ const ladderFaq: Faq[] = [
   },
   {
     q: 'Is there a free plan?',
-    a: `Not on Cloud. Every Cloud workspace starts with a 14-day free trial, no card, and the cheapest plan is Solo at ${dollars(SOLO.monthly)} a month. Self-hosting is free forever, with every feature.`,
+    a: `No, not on Cloud: every Cloud workspace starts with a 14-day free trial, no card, the smallest plan is Solo at ${dollars(SOLO.monthly)} a month, and self-hosting is free forever with every feature.`,
   },
   {
     q: 'How much storage is included?',
     a: `${CLOUD_PLANS.map((p) => `${p.name} ${p.storage}`).join(', ')} of attachments. Imported files count. We warn you at 80%. Customer email is always accepted, even over the cap, with its attachments; only your own uploads and new imports pause until you free space or move up. Need more storage? Email us at ${CONTACT_EMAIL}. We do not sell extra storage self-serve yet.`,
   },
-  {
-    q: 'What happens above 25 agents?',
-    a: `Team 25 covers up to 25 agents. Unlimited, for any number of agents and ${UNLIMITED.storage} of attachments, is coming soon at ${dollars(UNLIMITED.monthly)} a month billed annually (${dollars(UNLIMITED.yearly)} a year). Until it opens, email us at ${CONTACT_EMAIL} if you have more than 25 agents. Self-hosting has no agent limit.`,
-  },
+  ABOVE_25_FAQ,
   {
     q: 'How is AI priced?',
-    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is not built yet. While Colliedesk is alpha it will cost ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. For comparison, Help Scout AI Answers costs $0.75 per resolution ([vs Help Scout](/vs/help-scout)). If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
+    a: `Reply drafts and triage suggestions are included in every plan, with a monthly allowance. Auto-answer is off until an admin turns it on, and AI sends a reply by itself only from articles whose drafts a person sent as written 10 times, and with imported history only after a check on past conversations found none wrong. It is included until billing ships; then it costs ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards. If you bring your own key, you pay your provider directly and Colliedesk adds no fee.`,
   },
   {
     q: 'Is there a free trial?',
@@ -50,7 +63,7 @@ const ladderFaq: Faq[] = [
   },
   {
     q: 'What is the founding offer?',
-    a: `A founding customer pays $99 every 3 months per workspace, and that price is locked for life. It is limited to 10 workspaces in total; when they are taken, the offer closes for good. We also migrate your Freshdesk data for you, free. It includes up to 10 agents and 20 GiB of attachments, imported files included. Above 20 GiB nothing is deleted and customer email keeps arriving with its attachments; only your own uploads and new imports wait until you upgrade to Cloud Team, which includes ${TEAM.storage}. It is for teams who want to leave Freshdesk and help shape Colliedesk while it is young.`,
+    a: `A founding customer pays $99 every 3 months per workspace, and that price is locked for life. It is limited to 10 workspaces in total; when they are taken, the offer closes for good. We also migrate your Freshdesk data for you, free, and you pay your first $99 only when your team answers its first real ticket in Colliedesk. A place is yours once you pay. It includes up to 10 agents and 20 GiB of attachments, imported files included. Above 20 GiB nothing is deleted and customer email keeps arriving with its attachments; only your own uploads and new imports wait until you upgrade to Cloud Team, which includes ${TEAM.storage}. It is for teams who want to leave Freshdesk and help shape Colliedesk while it is young.`,
   },
   {
     q: 'Can I get my money back if Founding is not right for us?',
@@ -58,52 +71,61 @@ const ladderFaq: Faq[] = [
   },
   {
     q: 'When can I use Colliedesk Cloud?',
-    a: `Now. Colliedesk Cloud is live in alpha, and every workspace starts with a 14-day free trial, no card. [Start the free trial](${TRIAL_HREF}). See the [roadmap](/roadmap) for what comes next.`,
+    a: `Now. Colliedesk is generally available on Colliedesk Cloud, and every workspace starts with a 14-day free trial, no card. [Start the free trial](${TRIAL_HREF}). See the [roadmap](/roadmap) for what comes next.`,
   },
+  MCP_EVERY_PLAN_FAQ,
+  EXPORT_FAQ,
 ];
 
+// Business has no checkout: its row books the call.
+const businessCta = `[Talk to us](${SWITCH_CALL_HREF}): a 30-minute call with the founder.`;
 const cloudRow = (p: (typeof CLOUD_PLANS)[number]): string => {
-  const price = p.annualOnly
-    ? `${dollars(p.monthly)} per workspace per month, billed annually (${dollars(p.yearly)} per year). **Coming soon**`
-    : `${dollars(p.monthly)} per workspace per month, or ${dollars(p.yearly)} per year`;
-  const cta = p.comingSoon ? 'No checkout yet.' : `[Start free trial](${TRIAL_HREF}).`;
+  const price = `${dollars(p.monthly)} per workspace per month, or ${dollars(p.yearly)} per year`;
+  const cta = p.salesOnly ? businessCta : `[Start free trial](${TRIAL_HREF}).`;
   return `| ${p.name} | ${price} | ${agentsLabel(p)}, ${p.storage} of attachments. ${p.who} ${cta} |`;
 };
+
+// The switch and invoice offers, after the plan table in both Founding states.
+export const switchSection = `### Switching from Freshdesk with 11 to 100 agents?
+
+${SWITCH_OFFER_BLOCK_MD}`;
 
 const plansMd = `| Plan | Price | What you get |
 |---|---|---|
 ${CLOUD_PLANS.map(cloudRow).join('\n')}
-| Founding | $99 every 3 months per workspace, locked for life; 30-day money-back guarantee | Limited to 10 workspaces. Freshdesk migration done for you, with a reconcile report. Up to 10 agents, no per-agent fees. 20 GiB of attachments, imported files included. |
+| Founding | $99 every 3 months per workspace, locked for life; 30-day money-back guarantee | Limited to 10 workspaces. Freshdesk migration done for you, with a reconcile report; you pay after your first real ticket. Up to 10 agents, no per-agent fees. 20 GiB of attachments, imported files included. |
 | Self-host | $0, forever | Every feature, no agent limit. AGPL-3.0. AI with your own model key. |
 
 Every plan has every feature, unlimited conversations and no per-agent fees. AI reply drafts and triage are included with a monthly allowance, or use your own key at no extra fee. 14-day free trial, no card. No automatic charge: when the trial ends, you pick a plan or export your data. Cancel anytime.
 
-Need more storage? Email us at ${CONTACT_EMAIL}. Customer email is always accepted, even over the cap; only agent uploads and new imports pause. We warn you at 80%.`;
+Need more storage? Email us at ${CONTACT_EMAIL}. Customer email is always accepted, even over the cap; only agent uploads and new imports pause. We warn you at 80%.
+
+${switchSection}`;
 
 // Shared by the founding and ladder pages.
 const aiSection = `## AI in every plan
 
-**Shipped**, off until an admin turns it on: reply drafts and triage suggestions; a person edits and sends every reply. **Not built yet**: auto-answer for repetitive tickets with a human in the loop. There is no AI seat licence.
+**Shipped**, off until an admin turns it on: reply drafts, triage suggestions and auto-answer; a person sends each draft unless an admin lets AI send the replies whose articles proved right. There is no AI seat licence.
 
 - **Reply drafts and triage:** included in every plan, with a monthly allowance. We do not publish a number of drafts or a dollar amount here. The amount is set per plan and shown to you on Cloud under Settings → Built-in AI → Usage, with what is used and what is left. Self-hosted servers have no allowance: they use your own key. It resets on the first day of each month (UTC). When it is used up, drafts and triage on our AI pause until then; your own key keeps working.
-- **Auto-answer:** ${AI_RESOLUTION} per resolution while Colliedesk is alpha, charged only when the customer does not need a person afterwards.
+- **Auto-answer:** included until billing ships, then ${AI_RESOLUTION} per resolution, charged only when the customer does not need a person afterwards.
 - **Bring your own key:** you pay your provider directly; Colliedesk adds no fee. Self-hosted installs use your own key.`;
 
 const body = `## What you pay for
 
 Self-hosting is free. We sell two things: **Colliedesk Cloud** (we run it for you) and **migration** (we move your Freshdesk history and prove nothing was lost). That is the whole business. There is no "enterprise edition" with the good features held back.
 
-**Every feature on every plan.** Solo, Small, Team, Team 25, Unlimited and Founding differ only in the number of agents and the attachment storage. Self-hosting has every feature too.
+**Every feature on every plan.** Solo, Small, Team, Team 25, Business and Founding differ only in the number of agents and the attachment storage, and in how much of the move we do for you. That includes the [MCP server](/helpdesk-mcp-server) for your AI agents. Self-hosting has every feature too.
 
-## Honest status
+## What works today, and what does not
 
-Colliedesk as a whole is **alpha**: it is released and runs on Colliedesk Cloud, and any release may change the interface or the database schema. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts and triage suggestions (off until an admin turns them on). Not built yet: AI auto-answer. If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) or take [the founding offer](${FOUNDING_HREF}).
+Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts, triage suggestions and auto-answer where drafts proved right (each off until an admin turns it on). If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) or take [the founding offer](${FOUNDING_HREF}).
+
+${STATUS_LINE}
 
 ${aiSection}
 
-## How this compares
-
-Most helpdesks charge per agent, then charge again for AI. For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually, or $505 a month billed monthly. Colliedesk Cloud Team is ${PRICE.yearly} a year or ${PRICE.monthly} a month for the workspace, plus ${AI_EXTRA}. Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 // While Founding is open it leads, and Team 25 sits beside it for teams of 11 to 25 agents. The rest of
 // the ladder is what new workspaces choose once the places are taken; the site rebuilds when that happens.
@@ -129,31 +151,44 @@ const foundingFaq: Faq[] = [
   },
   {
     q: 'Can I try it before I pay?',
-    a: `Yes. Every Cloud workspace starts with a 14-day free trial, no card, and there is no automatic charge. Or pay for Founding now: if it is not right within 30 days, we refund the full amount. [Start the free trial](${TRIAL_HREF}).`,
+    a: `Yes. Every Cloud workspace starts with a 14-day free trial, no card, and there is no automatic charge. With Founding we migrate you during the trial, and you pay your first $99 when your team answers its first real ticket. Not right within 30 days of that payment? We refund the full amount. [Start the free trial](${TRIAL_HREF}).`,
   },
   SWITCH_FAQ,
+  ABOVE_25_FAQ,
   AI_FAQ,
   SELF_HOST_FAQ,
+  {
+    q: 'Does adding an agent raise the price?',
+    a: "No: you pay per workspace, and adding an agent changes the price only when your team passes its plan's agent limit, 10 on Founding.",
+  },
+  MCP_EVERY_PLAN_FAQ,
+  EXPORT_FAQ,
 ];
 
 // Team 25 beside Founding: the plan for teams of 11 to 25 agents.
-const team25Row = `| ${TEAM_25.name} | ${dollars(TEAM_25.monthly)} a month, or ${dollars(TEAM_25.yearly)} a year per workspace | ${agentsLabel(TEAM_25)}, ${TEAM_25.storage} of attachments. ${TEAM_25_WHO} ${TEAM_25_IMPORT} [Start free trial](${TRIAL_HREF}). |`;
+export const team25Row = `| ${TEAM_25.name} | ${dollars(TEAM_25.monthly)} a month, or ${dollars(TEAM_25.yearly)} a year per workspace | ${agentsLabel(TEAM_25)}, ${TEAM_25.storage} of attachments. ${TEAM_25_WHO} ${TEAM_25_IMPORT} [Start free trial](${TRIAL_HREF}). |`;
+export const businessRow = `| ${BUSINESS.name} | ${dollars(BUSINESS.monthly)} a month, or ${dollars(BUSINESS.yearly)} a year per workspace | ${agentsLabel(BUSINESS)}, ${BUSINESS.storage} of attachments. ${BUSINESS.who} We migrate everything for you, help center with 301 redirects included. Priority support. [99.9% uptime with service credits](/terms#availability), like every paid plan. ${businessCta} |`;
 
 const foundingPlansMd = `| Plan | Price | What you get |
 |---|---|---|
-| Founding | $99 every 3 months per workspace ($396 a year, about $7.60 a week), locked for life; 30-day money-back guarantee | Limited to ${FOUNDING_SLOTS} workspaces. Freshdesk migration done for you, with a reconcile report. Up to 10 agents, no per-agent fees. 20 GiB of attachments, imported files included. A direct line to the founder, and a say in the roadmap. [Join for $99 every 3 months](${FOUNDING_CHECKOUT}). |
+| Founding | $99 every 3 months per workspace ($396 a year, about $7.60 a week), locked for life; 30-day money-back guarantee | Limited to ${FOUNDING_SLOTS} workspaces. Freshdesk migration done for you, with a reconcile report; you pay after your first real ticket. Up to 10 agents, no per-agent fees. 20 GiB of attachments, imported files included. A direct line to the founder, and a say in the roadmap. [Start free](${TRIAL_HREF}) and pay after your first real ticket, or [join now for $99 every 3 months](${FOUNDING_CHECKOUT}). |
 ${team25Row}
+${businessRow}
 | Self-host | $0, forever | Every feature, no agent limit. AGPL-3.0. AI with your own model key. |
 
-Want to look first? Every Cloud workspace starts with a 14-day free trial, no card, no automatic charge.`;
+Want to look first? Every Cloud workspace starts with a 14-day free trial, no card, no automatic charge.
+
+${switchSection}`;
 
 const foundingBody = `## Founding, while we are young
 
-**Founding** is for ${FOUNDING_SLOTS} support teams who want to leave Freshdesk. You get every feature, we move your Freshdesk history for you and prove nothing was lost, and you talk to the person who builds Colliedesk. When the ${FOUNDING_SLOTS} places are taken, Founding closes for good and your price stays at $99 every 3 months. ${TEAM_25_INSTEAD}
+**Founding** is for ${FOUNDING_SLOTS} support teams who want to leave Freshdesk. You get every feature (the MCP server for your AI agents included), we move your Freshdesk history for you and prove nothing was lost, you pay your first $99 only when your team answers its first real ticket in Colliedesk, and you talk to the person who builds Colliedesk. When the ${FOUNDING_SLOTS} places are taken, Founding closes for good and your price stays at $99 every 3 months. ${TEAM_25_INSTEAD}
 
-## Honest status
+## What works today, and what does not
 
-Colliedesk as a whole is **alpha**: it is released and runs on Colliedesk Cloud, and any release may change the interface or the database schema. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts and triage suggestions (off until an admin turns them on). Not built yet: AI auto-answer. If you are planning your exit before your next Freshdesk renewal, [join as a founding customer](${FOUNDING_CHECKOUT}) and we refund you in full within 30 days if it is not right.
+Colliedesk is **generally available**: it runs on Colliedesk Cloud, and [what general availability means](${GA_DOC}) is written down in the open-source repository. Shipped today: the email channel, the Freshdesk and Help Scout importers with their reconcile reports, the knowledge base and public help center, starting a new conversation from the inbox, contact history, saved replies, Cc on replies, attachments, live updates, and AI reply drafts, triage suggestions and auto-answer where drafts proved right (each off until an admin turns it on). If you are planning your exit before your next Freshdesk renewal, [start the free trial](${TRIAL_HREF}) and write to ${CONTACT_EMAIL}: we migrate your Freshdesk data, and you pay your first $99 when your team answers its first real ticket in Colliedesk. A place is yours once you pay. Not right within 30 days of that payment? Full refund.
+
+${STATUS_LINE}
 
 ## Who Founding is for
 
@@ -165,33 +200,31 @@ A support team that matches all five:
 - You want it **hosted**: we run, update and back it up.
 - You need a shared inbox and tickets, not a PSA, RMM, client billing or SSO.
 
-**Not for you if** your team has 11 or more agents (Team 25 fits ${TEAM_25_AGENTS}) or a deeply customised setup, you need a PSA or RMM for an MSP, you use a helpdesk other than Freshdesk or Help Scout (we import both, but the free migration we do for you covers Freshdesk only), or you are looking for a free tool. For free, [self-host Colliedesk](/docs/self-host).
+**Not for you if** your team has 11 or more agents (Team 25 fits ${TEAM_25_AGENTS}, Business ${BUSINESS_AGENTS}) or a deeply customised setup, you need a PSA or RMM for an MSP, you use a helpdesk other than Freshdesk or Help Scout (we import both, but the free migration we do for you covers Freshdesk only), or you are looking for a free tool. For free, [self-host Colliedesk](/docs/self-host).
 
 ${aiSection}
 
-## How this compares
-
-For five agents, Freshdesk Pro with Freddy AI Copilot lists at $5,040 a year billed annually. Founding is $396 a year ($99 every 3 months) for the workspace, plus ${AI_EXTRA}. Prices and sources: [vs Freshdesk](/vs/freshdesk), [vs Zendesk](/vs/zendesk), [vs Help Scout](/vs/help-scout).`;
+${WHAT_YOU_GET}`;
 
 const foundingPage = {
-  title: `Colliedesk pricing: Founding $99 every 3 months, ${TEAM_25.name} ${PRICE.team25Monthly} a month`,
+  title: 'Colliedesk pricing: $396 a year for your team, not per agent',
   description:
-    `Founding is $99 every 3 months per workspace for up to 10 agents, locked for life, with Freshdesk migration done for you. Only ${FOUNDING_SLOTS} places, 30-day money-back guarantee. ${TEAM_25.name} is ${PRICE.team25Monthly} a month for up to ${TEAM_25.agents} agents. Self-hosting is free.`,
-  summary: `Founding while it is open: $99 every 3 months per workspace, locked for life, up to 10 agents, Freshdesk migration done for you, ${FOUNDING_SLOTS} places, 30-day money-back guarantee; ${TEAM_25.name} ${PRICE.team25Monthly} a month for up to ${TEAM_25.agents} agents; 14-day free trial; self-host free`,
-  h1: 'Founding: $99 every 3 months, locked for life.',
-  lede: `For ${FOUNDING_SLOTS} support teams of 3 to 10 agents who pay for Freshdesk and just got a price rise. $396 a year, about $7.60 a week for the whole team. If it is not right within 30 days, we refund you in full. ${TEAM_25_BELOW}`,
+    'Founding: $99 every 3 months for up to 10 agents, locked for life. We move your Freshdesk history, count every record, and you pay after your first real ticket.',
+  summary: `Founding while it is open: $99 every 3 months per workspace, locked for life, up to 10 agents, Freshdesk migration done for you, pay after the first real ticket, ${FOUNDING_SLOTS} places, 30-day money-back guarantee; ${TEAM_25.name} ${PRICE.team25Monthly} a month for up to ${TEAM_25.agents} agents; 14-day free trial; self-host free`,
+  h1: '$396 a year for your whole team. Not per agent.',
+  lede: `Founding is for ${FOUNDING_SLOTS} teams of 3 to 10 agents leaving Freshdesk: $99 every 3 months, locked for life. We move your Freshdesk history, prove nothing was lost, and you pay when your team answers its first real ticket. Not right within 30 days of paying? Full refund.`,
   preMd: foundingPlansMd,
   body: foundingBody,
   faq: foundingFaq,
 };
 
 const ladderPage = {
-  title: `Colliedesk pricing: ${PRICE.range} a month per workspace, no per-agent fees, 14-day free trial`,
+  title: `Colliedesk pricing: ${PRICE.range} a month, no per-agent fees`,
   description:
-    `Colliedesk Cloud costs one flat price per workspace: Solo ${dollars(SOLO.monthly)} a month for 1 agent, Small ${dollars(SMALL.monthly)} for 3, Team ${PRICE.monthly} for 10, Team 25 ${PRICE.team25Monthly} for 25. No per-agent fees, 14-day free trial, no card. Self-hosting is free.`,
+    `One flat price per workspace: Solo ${dollars(SOLO.monthly)} a month for 1 agent, Small ${dollars(SMALL.monthly)} for 3, Team ${PRICE.monthly} for 10, Team 25 ${PRICE.team25Monthly} for 25. 14-day free trial, no card.`,
   summary: `14-day free trial, no card; ${LADDER_LINE}; a year costs ten months; no per-agent fees; founding offer limited to 10 workspaces; AI: ${PRICE.ai}; self-host free`,
   h1: 'Clear, fixed prices. No per-agent fees.',
-  lede: `Everyone on your team is included. Pick the plan by team size, from Solo at ${dollars(SOLO.monthly)} a month to Team 25 at ${PRICE.team25Monthly}. Try it free for 14 days, no card. Self-host for $0.`,
+  lede: `Everyone on your team is included. Pick the plan by team size, from Solo at ${dollars(SOLO.monthly)} a month to Team 25 at ${PRICE.team25Monthly}, or talk to us about Business for ${BUSINESS_AGENTS} agents. Try it free for 14 days, no card. Self-host for $0.`,
   preMd: plansMd,
   body,
   faq: ladderFaq,
@@ -203,6 +236,7 @@ const page: Page = {
   name: 'Pricing',
   path: '/pricing',
   section: 'Product',
+  updated: '2026-12-03',
   title: shown.title,
   description: shown.description,
   summary: shown.summary,

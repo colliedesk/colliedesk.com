@@ -13,7 +13,7 @@ on:
           not deploy. Leave empty to build from main and deploy.
         required: false
         default: ''
-  # User guides and the roadmap live in colliedesk/colliedesk, and the founding places left come
+  # User guides, the changelog and the roadmap live in colliedesk/colliedesk, and the founding places left come
   # from Colliedesk Cloud. Every 15 minutes, compare both with what the live site was built from;
   # rebuild only when one differs.
   schedule:
@@ -46,6 +46,7 @@ jobs:
           sparse-checkout: |
             docs/user
             docs/self-host
+            docs/changelog
             ROADMAP.md
           sparse-checkout-cone-mode: false
       - id: compare
@@ -81,20 +82,25 @@ jobs:
           fi
           echo "product ref: ${ref:-main}"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      # Full history without file contents (blobless): each docs page shows the date of the last commit
+      # that changed its own file (src/lib/git-dates.mjs). A depth-1 clone would give every page one date.
       - uses: actions/checkout@v5
         with:
           repository: colliedesk/colliedesk
           ref: ${{ steps.product.outputs.ref }}
           path: product
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: |
             docs/user
             docs/self-host
+            docs/changelog
             ROADMAP.md
           sparse-checkout-cone-mode: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
-          node-version: '22.x'
+          node-version-file: .nvmrc
           package-manager-cache: false
       - run: sh scripts/brand-name-check.sh
       - run: pnpm install --frozen-lockfile

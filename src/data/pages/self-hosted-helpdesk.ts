@@ -1,13 +1,14 @@
-import { REPO } from '../../lib/site';
+import { GA_DOC, REPO } from '../../lib/site';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
+import { MCP_EVERY_PLAN_FAQ } from './direct-answers';
 import { statusTable } from './collie-status';
-import { FOUNDING_ACTION, FOUNDING_OPEN } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
 
 const faq: Faq[] = [
   {
     q: 'What do I need to self-host Colliedesk?',
-    a: 'A Linux server with Docker and Compose v2. Colliedesk runs as one server container plus PostgreSQL 16 or newer. One install command starts both and creates your first workspace.',
+    a: 'A Linux server with Docker and Compose v2. Colliedesk runs as one server container plus PostgreSQL 19 or newer. One install command starts both and creates your first workspace; an external database works too when it runs PostgreSQL 19 or newer.',
   },
   {
     q: 'Is the self-hosted version limited?',
@@ -21,6 +22,15 @@ const faq: Faq[] = [
     q: 'Can I move from self-hosted to Cloud, or back?',
     a: 'Yes. Your data is in PostgreSQL with an open model, and an admin can download everything as one ZIP file. See [export all your data](/docs/export).',
   },
+  {
+    q: 'Does a self-hosted Colliedesk have an agent limit?',
+    a: 'No: a self-hosted server has no agent limit and no licence fee under AGPL-3.0, so a 50-agent team pays Colliedesk nothing ([install guide](/docs/self-host)).',
+  },
+  {
+    q: 'Can a self-hosted Colliedesk import from Freshdesk?',
+    a: 'Yes: an admin imports it in the app or with `collie import freshdesk` on your server, from any Freshdesk plan except Free, which has no API ([import guide](/docs/import-freshdesk)).',
+  },
+  MCP_EVERY_PLAN_FAQ,
 ];
 
 const body = `## When self-hosting is the right call
@@ -29,14 +39,14 @@ const body = `## When self-hosting is the right call
 - You already run Docker services and have someone who keeps them patched and backed up.
 - You want to read the code that handles your customer data, or change it.
 
-If none of these apply, [Colliedesk Cloud](/pricing) runs the same code${FOUNDING_OPEN ? '. Today it sells Founding: $99 every 3 months per workspace for up to 10 agents, locked for life, for the first 10 workspaces. You' : ' from $19 per workspace per month (Team: $69 for up to 10 agents), and you'} can still export everything.
+If none of these apply, [Colliedesk Cloud](/pricing) runs the same code, and you can still export everything.
 
 ## What you run
 
 | Part | Detail |
 |---|---|
 | Server | One container image: \`ghcr.io/colliedesk/colliedesk\` |
-| Database | PostgreSQL 16 or newer, in the same Compose stack or external |
+| Database | PostgreSQL 19 in the same Compose stack (the installer's), or an external PostgreSQL 19 or newer |
 | Requirements | Docker with Compose v2 |
 | Workspace isolation | PostgreSQL row-level security; requests run as a database user that can only read the signed-in workspace |
 | Sign-in | One-time links, no passwords to store |
@@ -62,7 +72,7 @@ Self-hosting is free in money, not in time. You are responsible for:
 
 ## What Colliedesk does today
 
-Colliedesk is alpha: the interface or database schema may change between releases. Self-host it to try it; read the [roadmap](/roadmap) before a production move.
+Colliedesk is generally available. Before a production move, read [what general availability means](${GA_DOC}) and the [roadmap](/roadmap).
 
 ${statusTable}`;
 
@@ -71,12 +81,14 @@ const page: Page = {
   name: 'Self-hosted helpdesk',
   path: '/self-hosted-helpdesk',
   section: 'Product',
-  title: 'Self-hosted helpdesk: open-source, every feature free, one install command',
+  byline: true,
+  updated: '2026-12-03',
+  title: 'Self-hosted helpdesk: open source, every feature free',
   description:
-    'Run Colliedesk, an open-source (AGPL-3.0) helpdesk, on your own server: Docker and PostgreSQL, one install command, every feature free. What you run, what you take on, and honest status.',
-  summary: 'Self-host Colliedesk free: one container plus PostgreSQL 16, one install command, every feature, AGPL-3.0; what you must run yourself',
+    'Run Colliedesk, an AGPL-3.0 open-source helpdesk, on your own server: Docker and PostgreSQL, one install command, every feature free, and what you take on.',
+  summary: 'Self-host Colliedesk free: one container plus PostgreSQL, one install command, every feature, AGPL-3.0; what you must run yourself',
   eyebrow: 'Self-host',
-  h1: 'A self-hosted helpdesk with nothing held back',
+  h1: 'Self-host Colliedesk free: every feature, no agent limit, AGPL-3.0.',
   lede: 'Colliedesk is open source. Run it on your own server with Docker and PostgreSQL, free, with every feature. Here is what that takes.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,

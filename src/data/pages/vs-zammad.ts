@@ -3,17 +3,13 @@ const PRICES_READ = '16 October 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { AI_EXTRA } from '../../lib/site';
-import { FOUNDING_ACTION, OUR_CELL, OUR_PLAN, OUR_PRICE, withFoundingLead } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
     q: 'Is Colliedesk or Zammad better for leaving Freshdesk today?',
-    a: 'Zammad, today. Its Freshdesk migrator is released and self-serve. The Colliedesk Freshdesk importer is available now, in alpha, so its interface may still change. Choose Colliedesk if you can accept alpha software and want a flat price, AI drafts included and a reconcile report that proves every record arrived.',
-  },
-  {
-    q: 'How much does hosted Zammad cost?',
-    a: `On the Zammad pricing page read on ${PRICES_READ}: Starter €7–9 per agent per month (up to 5 agents), Professional €16–18 (up to 35 agents), Plus €25–27 (unlimited agents), depending on annual or monthly billing. AI features cost €0.03 per AI call.`,
+    a: 'Zammad, if you need its mature feature set today: its Freshdesk migrator is released and self-serve. Colliedesk is generally available and its Freshdesk importer is available now. Choose Colliedesk if you want AI drafts included, a reconcile report that counts each record on both sides and MCP tools for your AI agent, and you do not need what the status table marks as not built yet.',
   },
   {
     q: 'Are Zammad and Colliedesk both open source?',
@@ -24,25 +20,19 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Choose Zammad** if you need a mature open-source helpdesk now: many channels (email, chat, Telegram, Facebook, WhatsApp, SMS, phone), SLAs, a knowledge base, and a released Freshdesk migrator.
-- **Choose Colliedesk** if your team is 3 to 10 agents and you want one flat price instead of per-agent fees, AI without a per-call fee on top, and an import that proves nothing was lost. Colliedesk is alpha; read the status table first.
+- **Choose Colliedesk** if your team is 3 to 10 agents and you want AI reply drafts included, an AI agent that works through MCP within its permissions, and an import that proves nothing was lost. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-Zammad hosted prices are in euros, per agent per month, excluding VAT, as published on ${PRICES_READ}. The lower figure is billed annually.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | Zammad | Colliedesk |
 |---|---|---|
-| Hosted plans | Starter €7–9 (max 5 agents), Professional €16–18 (max 35), Plus €25–27 (unlimited) per agent per month | ${c.price} |
-| AI | Optional on Professional and Plus, €0.03 per AI call | ${c.ai} |
-| Self-host | Free; paid support from €2,999 per year | ${c.free} |
+| AI | Optional on the Professional and Plus hosted plans | ${c.ai} |
+| Self-host | Free; paid support available | ${c.free} |
 | Licence | AGPL-3.0 | ${c.source} |
-
-### What five agents pay
-
-| Team | Zammad Professional (hosted) | Colliedesk Cloud |
-|---|---|---|
-| 5 agents | 5 × €16–18 = **€80–90 per month** + €0.03 per AI call | ${OUR_CELL} + ${AI_EXTRA} |
-| 10 agents | 10 × €16–18 = **€160–180 per month** + €0.03 per AI call | ${OUR_CELL} + ${AI_EXTRA} |
 
 ## Moving from Freshdesk
 
@@ -50,10 +40,10 @@ Zammad is ahead here, and we say so.
 
 | Import | Zammad migrator | Colliedesk importer (**Shipped**) |
 |---|---|---|
-| Status | Released, self-serve wizard or console | Shipped, alpha |
-| Imports | Groups, organizations, users, tickets | Tickets (archived ones included), replies, notes, attachments, tags, contacts, companies, time entries |
+| Status | Released, self-serve wizard or console | Shipped, generally available |
+| Imports | Groups, organizations, users, tickets | Tickets (archived ones too, where your Freshdesk plan allows the archive API), replies, notes, attachments, tags, contacts, companies, time entries |
 | Into an existing instance | No: "Migrations are only possible on new instances" | Into one workspace |
-| Catch-up after the first run | No: "Differential migrations are not supported" | Yes, \`--since\` |
+| Catch-up after the first run | No: "Differential migrations are not supported" | Yes: automatic sync until you switch, and \`--since\` |
 | Proof that nothing was lost | Not described | Reconcile report: counts per record type and a SHA-256 checksum per attachment |
 | Done for you | Paid migration workshop, price on request | [Free for founding customers](/migrate/freshdesk/done-for-you) |
 
@@ -61,11 +51,19 @@ Zammad is ahead here, and we say so.
 
 ${statusTable}
 
+## Related pages
+
+- [Colliedesk vs FreeScout](/vs/freescout)
+- [Colliedesk vs Chatwoot](/vs/chatwoot)
+- [Colliedesk open source: license and self-hosting](/open-source)
+- [Export your tickets from Freshdesk](/migrate/freshdesk/export)
+- [Every Colliedesk comparison](/compare)
+
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${PRICES_READ}.
 
-- Zammad pricing: [zammad.com/en/pricing](https://zammad.com/en/pricing)
+- Zammad hosted plans: [zammad.com/en/pricing](https://zammad.com/en/pricing)
 - Freshdesk migration: [docs.zammad.org migration/freshdesk](https://docs.zammad.org/en/latest/migration/freshdesk.html)
 - Migration overview: [docs.zammad.org migration](https://docs.zammad.org/en/latest/migration/index.html)
 - Software requirements: [docs.zammad.org prerequisites](https://docs.zammad.org/en/latest/prerequisites/software.html)
@@ -74,15 +72,15 @@ Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
 const page: Page = {
   jsonLd: [],
   path: '/vs/zammad',
-  updated: '2026-10-16',
+  updated: '2026-12-23',
   section: 'Compare',
-  title: 'Colliedesk vs Zammad: two open-source helpdesks, flat price vs per agent',
+  title: 'Colliedesk vs Zammad: two open-source helpdesks',
   description:
-    `Colliedesk vs Zammad, both AGPL-3.0: Zammad hosted €7–27 per agent plus €0.03 per AI call vs Colliedesk at one flat price per workspace (${OUR_PLAN} ${OUR_PRICE} for up to 10 agents). Freshdesk migration compared honestly.`,
-  summary: `Zammad €7–27 per agent hosted, €0.03 per AI call, released Freshdesk migrator vs Colliedesk ${OUR_PLAN} at a flat ${OUR_PRICE}, importer available now (alpha) with reconcile report`,
+    'Both are AGPL-3.0. Zammad is mature, with many channels and a released Freshdesk migrator; Colliedesk counts your import on both sides in a reconcile report.',
+  summary: 'Zammad mature, many channels, released Freshdesk migrator for new instances only vs Colliedesk importer available now with catch-up runs and a reconcile report; both AGPL-3.0',
   eyebrow: 'Compare · Open source',
   h1: 'Colliedesk vs Zammad',
-  lede: withFoundingLead('Both are open source under AGPL-3.0. Zammad is mature and charges per agent; Colliedesk is young and charges per workspace. Here is where each one wins, with sources.'),
+  lede: 'Both are open source under AGPL-3.0. Zammad is mature and has many channels; Colliedesk is young and built for teams leaving Freshdesk. Here is where each one wins, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,

@@ -9,7 +9,7 @@ const body = `## The short version
 - When the trial or subscription ends, the workspace locks. You can still export everything.
 - Your data stays yours. You can export it and leave at any time.
 - Do not use Colliedesk to send spam or to break the law.
-- Colliedesk is alpha software. We work hard to keep it running and backed up, but we cannot promise it never fails.
+- Colliedesk Cloud is generally available. Paid workspaces get **99.9% uptime a month**, measured on [status.colliedesk.com](https://status.colliedesk.com), with a service credit if we miss it, and a first reply within 2 hours, any hour, when the workspace is down. See [Availability](#availability).
 
 ## Who you agree with
 
@@ -33,12 +33,14 @@ These terms are an agreement between you and **HC Labs Co., Ltd.** (CÔNG TY TNH
 - Prices are on the [pricing page](/pricing). Payment is handled by Polar, our merchant of record, which also charges the applicable tax.
 - Plans are paid in advance, monthly, quarterly (the Founding plan) or yearly, and renew automatically until you cancel.
 - You can cancel at any time. The plan stays active until the end of the period you paid for, then the workspace locks.
+- **Switch offer** (Founding, Team 25 and Business): we migrate your Freshdesk data and take the first payment only after your team answers its first real ticket in Colliedesk. A Founding place is held only once you pay. **Invoice offer** (Team 25 and Business): send an invoice from Zendesk, Freshdesk, Help Scout or Intercom dated in the last 3 months. On a monthly plan your first paid month is free, up to the amount on that invoice; on a yearly plan you get 13 months for the price of one year. Once per workspace. The 14-day free trial is unchanged.
 - A price change applies from your next renewal, never to a period you already paid for, and we email workspace admins before it applies. The Founding price stays locked for as long as you keep the subscription.
 
 ## Refunds
 
 - **Founding 30-day money-back guarantee.** If Colliedesk is not right for you, email support@colliedesk.com within 30 days of your first Founding payment and we refund it in full. No questions asked, and a free Freshdesk migration we already did does not reduce the refund.
-- The guarantee covers the first Founding payment, not renewals.
+- **Switch offer 30-day money-back.** If we migrated your team to Team 25 or Business through the [switch offer](/migrate/freshdesk/switch), email support@colliedesk.com within 30 days of your first payment and we refund it in full.
+- The guarantees cover the first payment, not renewals.
 - We refund through Polar to the card you paid with. Your bank may take 5 to 10 business days to show it.
 - When we refund, the Founding subscription ends and the workspace locks. You can still sign in and export everything.
 
@@ -65,7 +67,38 @@ Do not use Colliedesk Cloud to:
 
 ## Availability
 
-Colliedesk is alpha. We back up every workspace daily and monitor the service around the clock, but we do not offer an uptime guarantee yet. Features change; we write each change in the [changelog](/changelog).
+Colliedesk Cloud is generally available; [what that guarantees](https://github.com/colliedesk/colliedesk/blob/main/docs/general-availability.md) is written down. These commitments apply to paid Cloud workspaces. Free trials are not covered.
+
+### Uptime: 99.9% a month
+
+- We commit to **99.9% uptime per calendar month**: no more than about 43 minutes down in a 30-day month.
+- [status.colliedesk.com](https://status.colliedesk.com) is the only measure. It checks the app and API, help centers, incoming email and outgoing email from several regions outside our servers, around the clock.
+- Downtime means a part on the status page is down. Not counted: maintenance we announce at least 48 hours ahead on the status page and by email to workspace admins, and problems outside our service, such as your own network or a third-party service you connected.
+
+### Service credit
+
+If we miss the target in a month, a workspace admin emails support@colliedesk.com within 30 days after that month ends. We check it against the status page and take the credit off your next invoice.
+
+| Uptime in the month | Credit |
+|---|---|
+| Below 99.9% | 10% of that month's fee |
+| Below 99.0% | 25% of that month's fee |
+| Below 95.0% | 50% of that month's fee |
+
+- The fee is the monthly share of what you paid: one third of a quarterly payment, one twelfth of a yearly one. The credit for one month is at most 50% of that fee.
+- Credits are not paid out in cash.
+- **Right to leave:** if we miss the target 3 months in a row within any 12 months, you can cancel and we refund the unused part of what you prepaid.
+- Credits and the right to leave are the only remedies for missed uptime.
+
+### Support response
+
+- **Workspace down or unusable:** a first reply within **2 hours, any hour, any day**, on every paid plan.
+- **Everything else**, billing included: within 1 business day.
+- Write to support@colliedesk.com. We post incidents and updates on the status page.
+
+### Backups
+
+Every change to a Cloud database (conversations, messages, contacts, the knowledge base, settings) is copied continuously, encrypted, to another data centre in the EU, so losing a server loses at most 5 minutes of those changes. Attachment files, and a second copy of the database, are backed up every night, encrypted, in another data centre in the EU. We test a restore every week. Features change; we write each change in the [changelog](/changelog).
 
 ## Warranty and liability
 
@@ -92,8 +125,8 @@ const page: Page = {
   section: 'Product',
   title: 'Terms of service | Colliedesk',
   description:
-    'The terms for Colliedesk Cloud: free trial, plans and payment, your content, acceptable use, suspension, liability and the law that applies.',
-  summary: 'Terms for Colliedesk Cloud: trial rules, payment through Polar, your content, acceptable use, liability',
+    'Terms for Colliedesk Cloud: free trial, plans and payment, 99.9% uptime with service credits, support response times, backups, your content and liability.',
+  summary: 'Terms for Colliedesk Cloud: trial rules, payment through Polar, 99.9% uptime with service credits, 2-hour support for outages, backups, your content, acceptable use, liability',
   eyebrow: 'Legal',
   h1: 'Terms of service',
   lede: `Short and readable. Last updated ${LEGAL_UPDATED}.`,

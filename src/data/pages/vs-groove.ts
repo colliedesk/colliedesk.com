@@ -1,8 +1,9 @@
-const PRICES_READ = '16 October 2026';
+const PRICES_READ = '17 November 2026';
 import { faqPage, techArticle } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { collieFacts as c, statusTable } from './collie-status';
-import { FOUNDING_ACTION, FOUNDING_OPEN, OUR_PLAN, OUR_PRICE, withFoundingLead } from '../../lib/cloud-price';
+import { FOUNDING_ACTION } from '../../lib/cloud-price';
+import { valuesMarkdown } from '../../lib/values';
 
 const faq: Faq[] = [
   {
@@ -11,7 +12,7 @@ const faq: Faq[] = [
   },
   {
     q: 'How does Helply charge?',
-    a: 'By AI credits, not by user. Plans start at $49 per month for a block of credits, with no per-user fees and 15% off annual billing. A simple AI action such as a draft uses 1 credit; harder ones use 4 or 12.',
+    a: 'By plan, sized by the number of agents, with AI credits pooled across the team. A triage or summary uses 1 credit, a reply draft 2, and one conversation at most 15. The current plans are on the [Helply pricing page](https://helply.com/pricing).',
   },
   {
     q: 'How do I export my Groove conversations?',
@@ -21,21 +22,20 @@ const faq: Faq[] = [
 
 const body = `## The short answer
 
-- **Choose Helply** (formerly Groove) if you want AI agents to answer most tickets and you are happy to pay by AI usage.
-- **Choose Colliedesk** if you want a classic shared inbox and helpdesk with a flat price, where AI drafts (off until an admin turns them on) and a human decides, and your data in an open database. Colliedesk is alpha; read the status table first.
+- **Choose Helply** (formerly Groove) if you want AI agents to answer most tickets, with that AI work counted in credits.
+- **Choose Colliedesk** if you want a classic shared inbox and helpdesk where AI drafts (off until an admin turns them on) and a human decides, and your data in an open database. Colliedesk is generally available; read the status table for what is not built yet.
 
-## Price, side by side
+## What you get with Colliedesk
 
-Read on ${PRICES_READ}.
+${valuesMarkdown()}
+
+## Side by side
 
 | Topic | Helply (formerly Groove) | Colliedesk |
 |---|---|---|
-| Plans | From $49 per month for a block of credits (500 to 32,000); no per-user fees; 15% off annual | ${c.price} |
-| AI | Charged in credits: 1 for a draft or summary, 4 or 12 for harder actions; unused credits roll over | ${c.ai} |
-| Free option | 14-day trial with 1,000 credits, no card | ${c.free} |
+| AI | Credits pooled across the team, a set number a month by plan. A triage or summary uses 1, a reply draft 2, one conversation at most 15 | ${c.ai} |
+| Free option | 14-day free trial, no card | ${c.free} |
 | Source code | Proprietary | ${c.source} |
-
-Helply's $49 is a credit budget for AI work. Colliedesk ${OUR_PLAN} at ${OUR_PRICE} is the helpdesk for up to 10 agents${FOUNDING_OPEN ? '' : ' (Solo is $19 for one)'}, with AI reply drafts and triage included (monthly allowance) or on your own key.
 
 ## Leaving: what Groove gives you
 
@@ -49,26 +49,33 @@ ${c.export}
 
 ${statusTable}
 
+## Related pages
+
+- [Colliedesk vs Help Scout](/vs/help-scout)
+- [Colliedesk vs Front](/vs/front)
+- [Colliedesk pricing](/pricing)
+- [Every Colliedesk comparison](/compare)
+
 ## Sources
 
-Read on ${PRICES_READ}. Prices change; check the vendor page before you decide.
+Read on ${PRICES_READ}.
 
 - Helply about (formerly Groove): [helply.com/about](https://helply.com/about)
-- Helply pricing: [helply.com/pricing](https://helply.com/pricing)
+- Helply plans and AI credits: [helply.com/pricing](https://helply.com/pricing)
 - Groove export: [help.groovehq.com](https://help.groovehq.com/help/970-export-your-groove-conversations)`;
 
 const page: Page = {
   jsonLd: [],
   path: '/vs/groove',
-  updated: '2026-10-16',
+  updated: '2026-12-03',
   section: 'Compare',
-  title: 'Colliedesk vs Groove (now Helply): a flat-price helpdesk vs AI credits',
+  title: 'Colliedesk vs Groove (now Helply): open-source alternative',
   description:
-    `Groove is now Helply, priced by AI credits from $49 per month. Colliedesk is an open-source helpdesk at one flat price per workspace (${OUR_PLAN} ${OUR_PRICE} for up to 10 agents) with AI drafts included. Export limits and honest status.`,
-  summary: `Groove is now Helply: AI credits from $49 per month, JSON-only export vs Colliedesk ${OUR_PLAN}, a flat ${OUR_PRICE} per workspace helpdesk`,
+    'Groove is now Helply, rebuilt around AI agents paid in credits, with a JSON-only export. Colliedesk is an open-source shared inbox where a person decides.',
+  summary: 'Groove is now Helply: AI agents with work counted in credits, JSON-only export, vs Colliedesk open-source shared inbox and helpdesk, AI drafts for a person to send, ZIP export of the whole workspace',
   eyebrow: 'Compare · Groove alternative',
   h1: 'Colliedesk vs Groove (now Helply)',
-  lede: withFoundingLead('Groove became Helply and rebuilt itself around AI agents priced by credits. If you chose Groove for a simple shared inbox, here is the difference, with sources.'),
+  lede: 'Groove became Helply and rebuilt itself around AI agents, with AI work paid in credits. If you chose Groove for a simple shared inbox, here is the difference, with sources.',
   cta: true,
   ctaFounding: FOUNDING_ACTION,
   body,
