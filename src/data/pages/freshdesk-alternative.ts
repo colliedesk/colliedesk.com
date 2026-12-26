@@ -59,7 +59,7 @@ const faq: Faq[] = [
 const body = `## The short answer
 
 - **Stay on Freshdesk** if you need phone support today (Freshdesk Omni with its voice add-on), custom dashboards (Pro and Enterprise), or apps from the Freshworks Marketplace ([Omni pricing](${SRC.freshdeskOmni}), [marketplace](${SRC.freshdeskApps}), read ${CHOOSE_READ}).
-- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you want tickets, replies, notes and attachments brought over with a reconcile report (archived tickets where your Freshdesk plan allows the archive API), and you want your data in PostgreSQL, on your own server if you want. Macros are not built yet and there is no phone channel; see [what Colliedesk does today](/vs/freshdesk#what-colliedesk-does-today).
+- **Choose Colliedesk** if your team of 3 to 10 agents mostly answers email, you want tickets, replies, notes and attachments brought over with a reconcile report (archived tickets where your Freshdesk plan allows the archive API), and you want your data in PostgreSQL, on your own server if you want. There is no phone channel; see [what Colliedesk does today](/vs/freshdesk#what-colliedesk-does-today).
 
 ## What to check before you switch
 
@@ -125,7 +125,7 @@ The full steps for Colliedesk are in [migrate from Freshdesk](/migrate/freshdesk
 
 ## Where Colliedesk fits
 
-Colliedesk is for **support teams of 3 to 10 agents leaving Freshdesk**, mostly on email, who want one price for the team and their data in an open database. Today it has the email channel, Cc on replies, AI reply drafts and the Freshdesk importer. If you need macros this week, pick another helpdesk above. If your renewal is months away, [we migrate you for free](/migrate/freshdesk/done-for-you) on the Founding plan.
+Colliedesk is for **support teams of 3 to 10 agents leaving Freshdesk**, mostly on email, who want one price for the team and their data in an open database. Today it has the email channel, Cc on replies, AI reply drafts and the Freshdesk importer. If you need a phone channel this week, pick another helpdesk above. If your renewal is months away, [we migrate you for free](/migrate/freshdesk/done-for-you) on the Founding plan.
 
 ## Why teams pick Colliedesk
 
