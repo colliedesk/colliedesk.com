@@ -1,5 +1,5 @@
 import { BUSINESS_AGENTS, CONTACT_EMAIL, GA_DOC, MONEY_BACK, POSITIONING, REPO, STATUS_PAGE, SWITCH_CALL_HREF, TAGLINE, TEAM_25, TEAM_25_AGENTS, TRIAL_HREF } from '../../lib/site';
-import { faqPage, organization, softwareApplication } from '../../lib/schema';
+import { faqPage, organization, softwareApplication, website } from '../../lib/schema';
 import type { Faq, Page } from '../../lib/page';
 import { faqMarkdown } from '../../lib/twin';
 import { statusTable } from './collie-status';
@@ -118,6 +118,6 @@ const page: Page = {
   md,
   faq: [],
   bodyClass: 'home',
-  jsonLd: [organization(), softwareApplication({ plans: [], founding: false }), faqPage(HOME_FAQ)],
+  jsonLd: [organization(), website(), softwareApplication({ plans: [], founding: false }), faqPage(HOME_FAQ)],
 };
 export default page;
