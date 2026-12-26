@@ -61,6 +61,7 @@ The Colliedesk importer reads your Freshdesk account through its API and does no
 | Time entries | Yes, except on archived tickets (Freshdesk documents no API for those) |
 | Help center: categories, folders and articles | Yes. Categories and folders become collections; articles keep their dates, the images Freshdesk hosts, attached files and translations |
 | Custom ticket fields | Yes, with their values, as [conversation fields](/docs/conversation-fields). Each level of a dependent field becomes a dropdown of its own, and a checkbox becomes Yes or No. What does not fit a field is kept on the conversation and listed in the report |
+| Groups | Yes, with their members and the group of every ticket, as [groups](/docs/groups). Someone without a Colliedesk account yet joins their groups when they accept your invite. Group settings (automatic assignment, business hours, escalation) do not move |
 | Custom contact fields | No |
 | Satisfaction ratings, SLA policies, automations | No |
 | Tickets in Freshdesk Trash or Spam | No (listed by id in the report) |
@@ -91,7 +92,7 @@ Each step is in the [import guide](/docs/import-freshdesk) or below on this page
 3. On a paid Colliedesk Cloud plan, check the attachments and message images fit the plan's storage ([pricing](/pricing)). If they do not, the import is refused before it writes anything.
 4. Get an API key from a Freshdesk **admin** profile. The Freshdesk Free plan has no API calls: start a trial of a higher Freshdesk plan first.
 5. Take a Freshdesk account export as a backup ([how to export from Freshdesk](/migrate/freshdesk/export)).
-6. Invite your team to Colliedesk with the same emails as in Freshdesk, so their imported replies link to them.
+6. Invite your team to Colliedesk with the same emails as in Freshdesk, so their imported replies link to them. Paste the whole list once; Colliedesk emails each person [their own link](/docs/invites).
 
 **During**
 
@@ -168,7 +169,7 @@ Ask any service or tool these questions before you hand over your account. The l
 | Can we test before we commit? | You want to see your own tickets first | **Read account** shows the counts and writes nothing, and a trial import shows your tickets. **Undo import** removes what an import brought in, but keeps conversations your team wrote in and saved replies or articles it edited |
 | What happens to tickets that change during the move? | Your team keeps working | A sync every 5 minutes until you switch |
 | Who holds our Freshdesk API key, and for how long? | An admin's key can read every customer conversation | In the app, you paste it into your own workspace. It is encrypted, and erased when the import ends. Kept in sync, it is erased when the switch finishes or you stop the sync |
-| What does not move? | Every move leaves something behind | Custom contact fields, ticket groups, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
+| What does not move? | Every move leaves something behind | Custom contact fields, merge and parent/child links, contact phone numbers and job titles, satisfaction ratings, SLA policies, automations, and tickets in Trash or Spam ([what moves, and what does not](#what-moves-and-what-does-not); the import report lists the rest) |
 | Do old help center links keep working? | Search engines and old emails point at them | Yes, with a 301 on your own domain ([old help center links](#old-help-center-links)) |
 
 Also ask for a customer of your size who made the same move, and talk to them.
@@ -248,7 +249,7 @@ const page: Page = {
   lede: 'The Colliedesk importer copies your tickets with their replies, notes and attachments, and your help center categories, folders and articles. Close Freshdesk only when the reconcile report shows the same count on both sides.',
   cta: true,
   ctaFounding: { href: '/migrate/freshdesk/done-for-you', label: 'Free migration with Founding' },
-  updated: '2026-12-23',
+  updated: '2026-12-26',
   body,
   faq,
 };

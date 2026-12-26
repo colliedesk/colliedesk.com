@@ -40,7 +40,7 @@ Tickets (archived ones too, where your Freshdesk plan allows the archive API), r
 
 ## How it works
 
-1. You start a Colliedesk Cloud workspace. In **Settings > Members > Invites** you create an invite with the **Admin** role for the address we give you, and send us its one-time link.
+1. You start a Colliedesk Cloud workspace. In **Settings > Members > Invites** you invite the address we give you with the **Admin** role. Colliedesk emails us the one-time link.
 2. At a time we agree, you open **Settings > Data > Import from Freshdesk**, enter your Freshdesk address, paste the API key of a Freshdesk admin and select **Read account**. Leave **Keep Colliedesk in sync with Freshdesk until you switch** ticked.
 3. We select **Start import** within the hour and watch it until it ends. After an hour without a start, Colliedesk erases the key and you paste it again.
 4. You get the **reconcile report**: Freshdesk count vs Colliedesk count for each kind of record, and a SHA-256 checksum for every attachment.
@@ -102,7 +102,7 @@ const page: Page = {
   h1: 'Paste your Freshdesk API key in your own Colliedesk workspace. Switch only when every count matches.',
   lede: 'You never send us the key. We run the import and count each record on both sides in a reconcile report. Your team keeps working in Freshdesk meanwhile.',
   cta: true,
-  updated: '2026-12-23',
+  updated: '2026-12-26',
   body,
   faq,
 };
