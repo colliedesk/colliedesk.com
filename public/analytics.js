@@ -4,7 +4,8 @@
 // daily hash PostHog computes on its servers. After Accept it sets its ph_ cookie, so a returning
 // visitor is recognised, a trial can be traced to the page that brought it, and PostHog records
 // the visit (clicks, scrolls, page changes; form fields masked) to show where a page is unclear.
-// JavaScript errors are reported either way. No person profile
+// JavaScript errors are reported either way, except those no change to this site could fix (dropNoise
+// below; scripts/analytics-errors.test.mjs). No person profile
 // is ever created and the project discards client IP addresses after deriving the country.
 // scripts/check.mjs fails if these settings change.
 // Runs on colliedesk.com only, never on localhost or a preview, and never in a browser driven by
@@ -14,6 +15,22 @@
 // which keeps PostHog off and leaves a colliedesk-internal flag so the next pages stay uncounted
 // (?cd_internal=0 clears it). Some agent browsers hide navigator.webdriver, so the flag is the rule.
 (function () {
+  // An error whose every stack frame has a non-web address (iabjs://, chrome-extension://) was thrown by
+  // code the browser or an extension injected: the Facebook in-app browser on Android throws "Java
+  // object is gone" while a page unloads. A bare "Script error." is a script from another origin whose
+  // error the browser hides; the site's own scripts are same-origin and PostHog's has crossorigin.
+  function injectedOnly(e) {
+    var frames = e && e.stacktrace && e.stacktrace.frames;
+    if (!frames || !frames.length) return !!e && e.value === 'Script error.';
+    for (var i = 0; i < frames.length; i++) if (/^https?:/.test((frames[i] && frames[i].filename) || '')) return false;
+    return true;
+  }
+  function dropNoise(event) {
+    var list = event && event.event === '$exception' && event.properties && event.properties.$exception_list;
+    if (!Array.isArray(list) || !list.length) return event;
+    for (var i = 0; i < list.length; i++) if (!injectedOnly(list[i])) return event;
+    return null;
+  }
   if (location.hostname !== 'colliedesk.com' || navigator.webdriver) return;
   var mark = null;
   try { mark = new URLSearchParams(location.search || '').get('cd_internal'); } catch (e) { /* no URL API */ }
@@ -36,6 +53,7 @@
     // field masked; the project allows recordings on colliedesk.com only.
     session_recording: { maskAllInputs: true },
     capture_exceptions: true,
+    before_send: dropNoise,
   });
   // An Accept from an earlier visit (the banner keeps it under colliedesk-consent) turns the
   // cookie on before the first page view is sent; consent.js reports later choices.

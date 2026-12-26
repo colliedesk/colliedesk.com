@@ -38,7 +38,7 @@ You get a **reconcile report**: the Freshdesk count and the Colliedesk count for
 
 ## How the switch works
 
-1. Book a 30-minute call with the founder. We look at the size of your Freshdesk account, your renewal date and the first queue to move.
+1. [Book a 30-minute call with the founder](${SWITCH_CALL_HREF}). We look at the size of your Freshdesk account, your renewal date and the first queue to move.
 2. You invite us to your Colliedesk Cloud workspace as an admin. At a time we agree, you paste your Freshdesk API key there yourself, never in a message to us, and we run the import.
 3. You check the reconcile report and a sample of your own tickets.
 4. You forward one queue's address to Colliedesk, and your team answers its new email there. Replies to imported tickets stay in Freshdesk until you switch, and Freshdesk keeps running for the rest.
