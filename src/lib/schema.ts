@@ -5,7 +5,7 @@ import { pageDate } from './page-date.mjs';
 import { agentsLabel, CLOUD_PLANS, type CloudPlan, dollars, FOUNDER, NAME, ORIGIN, POSITIONING, REPO, UPDATED } from './site';
 
 // The brand is Colliedesk; HC Labs is the company behind it. Google reads the site name from
-// WebSite and the brand from Organization, and people who get a cold email search the product name.
+// WebSite and the brand from Organization.
 export const organization = (): JsonLd => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',

@@ -212,7 +212,7 @@ for (const file of pages) {
   for (const m of withoutCode(md).matchAll(/\]\(([^)\s]+)\)/g)) checkLink(m[1], urlPath, `${mdUrl}`);
 }
 
-// People who get a cold email search the product name. Google takes the site name from the
+// People search the product name. Google takes the site name from the
 // WebSite entity and the brand from the Organization on the home page, so both must say Colliedesk.
 {
   const home = fileFor('/');
