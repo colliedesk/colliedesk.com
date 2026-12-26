@@ -83,7 +83,7 @@ Freshdesk has had more than a decade to grow. If you need a row marked "Freshdes
 | Reports and dashboards | **Freshdesk**: custom reports and dashboards | Team report for any period up to a year: created and resolved, first response and resolution time (median and p90) per agent and per tag, with CSV; Results puts your last 30 or 7 days next to Freshdesk. No custom dashboards |
 | SLA and business hours | Yes | Yes: response targets by priority, in business hours |
 | Channels beyond email (chat, phone, social) | **Freshdesk**: yes | Email and live chat on your website today |
-| App marketplace | **Freshdesk**: yes | No |
+| App marketplace | **Freshdesk**: yes | No. Signed [webhooks](/docs/webhooks) tell Zapier, n8n or your own code when a conversation changes |
 | Shared inbox, Cc, private notes, saved replies | Yes | Yes, shipped |
 | Knowledge base and help center | Yes | Yes, shipped |
 | AI drafting | Freddy AI Copilot, an add-on for Pro and Enterprise | ${c.ai} |
@@ -119,7 +119,7 @@ const page: Page = {
   jsonLd: [],
   path: '/vs/freshdesk',
   section: 'Compare',
-  updated: '2026-12-16',
+  updated: '2026-12-26',
   title: 'Colliedesk vs Freshdesk: tickets counted on both sides',
   description:
     "Freshdesk's CSV export leaves conversations out; Colliedesk imports tickets and counts both sides. Export limits, AI agents and what is not built yet.",
