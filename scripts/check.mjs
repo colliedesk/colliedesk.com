@@ -715,6 +715,8 @@ for (const file of files.filter((f) => f.endsWith('.html') && !/[\\/](changelog|
   const legal = read('index.html').match(/<div class="wrap footer-legal">[\s\S]*?<\/p>/)?.[0] ?? '';
   if (!legal.includes(`href="${STATUS_URL}"`)) fail(`footer: does not link the status page ${STATUS_URL}`);
   if (!read('pricing.html').includes(`href="${STATUS_URL}"`)) fail(`/pricing: does not link the status page ${STATUS_URL}`);
+  // PeerPush keeps the listing's Verified mark only while it finds a link to the listing on the home page.
+  if (!/<a href="https:\/\/peerpush\.com\/p\/colliedesk"[^>]*>PeerPush<\/a>/.test(legal)) fail('footer: does not link the PeerPush listing');
 }
 
 // /compare is the hub of every comparison page: each /vs page is linked from it, the header
