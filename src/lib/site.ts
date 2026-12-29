@@ -13,6 +13,7 @@ export interface FooterColumn {
 
 export const ORIGIN = 'https://colliedesk.com';
 export const REPO = 'https://github.com/colliedesk/colliedesk';
+export const PEERPUSH_LISTING = 'https://peerpush.com/p/colliedesk';
 export const NAME = 'Colliedesk';
 export const UPDATED = '2026-10-20';
 export const PRICES_READ = '14 October 2026';
