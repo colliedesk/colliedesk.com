@@ -37,6 +37,9 @@ const BANNER_SCREENS = [
   { name: 'phone', width: 390, height: 844, mobile: true },
 ];
 const MAX_BANNER_SHARE = 0.15;
+// Pages are checked this many at a time: one after another they took 134 of CI's 178 seconds, mostly waiting
+// for page loads. 4 is the CI runner's core count.
+const TABS = 4;
 const site = fileURLToPath(new URL('../_site/', import.meta.url));
 const chromeBin = process.env.CHROME_BIN
   || ['google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((b) => !b.startsWith('/') || existsSync(b));
@@ -144,71 +147,78 @@ if (!existsSync(join(site, 'index.html'))) { console.error('check-render: _site/
 const port = 4400 + Math.floor(Math.random() * 500);
 const server = spawn(process.execPath, [fileURLToPath(new URL('./serve.mjs', import.meta.url))], { env: { ...process.env, PORT: String(port) } });
 const profile = mkdtempSync(join(tmpdir(), 'check-render-'));
-const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank']);
+const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank']);
 const failures = [];
 let list = [];
 try {
   await waitForLine(server, /serving/, 'serve.mjs');
   const [, wsUrl] = await waitForLine(chrome, /DevTools listening on (ws:\S+)/, chromeBin);
   const c = await cdp(wsUrl);
-  const { targetId } = await c.send('Target.createTarget', { url: 'about:blank' });
-  const { sessionId } = await c.send('Target.attachToTarget', { targetId, flatten: true });
-  await c.send('Page.enable', {}, sessionId);
-  await c.send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: 812, deviceScaleFactor: 1, mobile: true }, sessionId);
-  list = pages(site).filter((path) => !isRedirect(path));
-  const clippedKeys = async (path, width) => {
-    const { result } = await c.send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: CLIPPED_KEYS }, sessionId);
-    for (const f of result.value) failures.push(`${path}: at ${width}px ${f}`);
+  // A window each, not a tab: Chrome stops transitions in a tab that is not in front.
+  const openTab = async () => {
+    const { targetId } = await c.send('Target.createTarget', { url: 'about:blank', newWindow: true });
+    const { sessionId } = await c.send('Target.attachToTarget', { targetId, flatten: true });
+    await c.send('Page.enable', {}, sessionId);
+    return sessionId;
   };
-  for (const path of list) {
-    const loaded = c.once('Page.loadEventFired', sessionId);
-    await c.send('Page.navigate', { url: `http://localhost:${port}${path}` }, sessionId);
-    await loaded;
-    const { result } = await c.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: SIDEWAYS,
-    }, sessionId);
-    if (result.value) failures.push(`${path}: scrolls sideways at ${WIDTH}px, ${result.value}`);
-    await c.send('Runtime.evaluate', { expression: OPEN_BANNER }, sessionId);
+  const tabs = await Promise.all(Array.from({ length: TABS }, openTab));
+  list = pages(site).filter((path) => !isRedirect(path));
+  // Loads every page once on a screen, TABS at a time, and collects what check() reports, in page order.
+  const everyPage = async (screen, check) => {
+    const found = list.map(() => []);
+    let next = 0;
+    await Promise.all(tabs.map(async (tab) => {
+      await c.send('Emulation.setDeviceMetricsOverride', { deviceScaleFactor: 1, ...screen }, tab);
+      const ev = async (expression) => {
+        const { result, exceptionDetails } = await c.send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression }, tab);
+        if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+        return result.value;
+      };
+      while (next < list.length) {
+        const at = next++;
+        const loaded = c.once('Page.loadEventFired', tab);
+        await c.send('Page.navigate', { url: `http://localhost:${port}${list[at]}` }, tab);
+        await loaded;
+        await check(list[at], ev, (failure) => found[at].push(`${list[at]}: ${failure}`));
+      }
+    }));
+    failures.push(...found.flat());
+  };
+  const sideways = async (ev, fail, width) => {
+    const wide = await ev(SIDEWAYS);
+    if (wide) fail(`scrolls sideways at ${width}px, ${wide}`);
+  };
+  const clippedKeys = async (ev, fail, width) => {
+    for (const f of await ev(CLIPPED_KEYS)) fail(`at ${width}px ${f}`);
+  };
+  await everyPage({ width: WIDTH, height: 812, mobile: true }, async (path, ev, fail) => {
+    await sideways(ev, fail, WIDTH);
+    await ev(OPEN_BANNER);
     for (const theme of ['light', 'dark']) {
-      const { result: low } = await c.send('Runtime.evaluate', { returnByValue: true, expression: lowContrast(theme) }, sessionId);
-      for (const l of low.value) failures.push(`${path}: ${theme} theme, "${l.text}" ${l.ratio}:1 (${l.fg} on ${l.bg}), needs ${MIN_CONTRAST}:1`);
+      for (const l of await ev(lowContrast(theme))) fail(`${theme} theme, "${l.text}" ${l.ratio}:1 (${l.fg} on ${l.bg}), needs ${MIN_CONTRAST}:1`);
     }
-  }
+  });
   for (const width of MORE_WIDTHS) {
-    await c.send('Emulation.setDeviceMetricsOverride', { width, height: 812, deviceScaleFactor: 1, mobile: true }, sessionId);
-    for (const path of list) {
-      const loaded = c.once('Page.loadEventFired', sessionId);
-      await c.send('Page.navigate', { url: `http://localhost:${port}${path}` }, sessionId);
-      await loaded;
-      const { result } = await c.send('Runtime.evaluate', { returnByValue: true, expression: SIDEWAYS }, sessionId);
-      if (result.value) failures.push(`${path}: scrolls sideways at ${width}px, ${result.value}`);
-      if (width === 390) await clippedKeys(path, width);
-    }
+    await everyPage({ width, height: 812, mobile: true }, async (path, ev, fail) => {
+      await sideways(ev, fail, width);
+      if (width === 390) await clippedKeys(ev, fail, width);
+    });
   }
-  await c.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-  for (const path of list) {
-    const loaded = c.once('Page.loadEventFired', sessionId);
-    await c.send('Page.navigate', { url: `http://localhost:${port}${path}` }, sessionId);
-    await loaded;
-    await clippedKeys(path, 1440);
-  }
-  failures.push(...await checkSizes({ send: c.send, once: c.once, sessionId, port }));
-  failures.push(...await checkStates({ send: c.send, once: c.once, sessionId, port }));
-  failures.push(...await checkFirstScreen({ send: c.send, once: c.once, sessionId, port }));
+  await everyPage({ width: 1440, height: 900, mobile: false }, (path, ev, fail) => clippedKeys(ev, fail, 1440));
   for (const screen of BANNER_SCREENS) {
-    await c.send('Emulation.setDeviceMetricsOverride', { width: screen.width, height: screen.height, deviceScaleFactor: 1, mobile: screen.mobile }, sessionId);
-    for (const path of list) {
-      const loaded = c.once('Page.loadEventFired', sessionId);
-      await c.send('Page.navigate', { url: `http://localhost:${port}${path}` }, sessionId);
-      await loaded;
-      const { result } = await c.send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: bannerCover }, sessionId);
-      const at = `${screen.width}x${screen.height}`;
-      if (!result.value.opened) { failures.push(`${path}: the "Your privacy choices" button did not open the cookie banner at ${at}`); continue; }
-      for (const label of result.value.covered) failures.push(`${path}: the cookie banner covers "${label}" at ${at}`);
-      if (result.value.share > MAX_BANNER_SHARE) failures.push(`${path}: the cookie banner takes ${Math.round(result.value.share * 100)}% of the ${at} screen, max ${MAX_BANNER_SHARE * 100}%`);
-    }
+    const at = `${screen.width}x${screen.height}`;
+    await everyPage({ width: screen.width, height: screen.height, mobile: screen.mobile }, async (path, ev, fail) => {
+      const banner = await ev(bannerCover);
+      if (!banner.opened) { fail(`the "Your privacy choices" button did not open the cookie banner at ${at}`); return; }
+      for (const label of banner.covered) fail(`the cookie banner covers "${label}" at ${at}`);
+      if (banner.share > MAX_BANNER_SHARE) fail(`the cookie banner takes ${Math.round(banner.share * 100)}% of the ${at} screen, max ${MAX_BANNER_SHARE * 100}%`);
+    });
   }
+  // These force hover, focus and press on one control at a time and mostly wait for its transition, so they run
+  // together, each in its own window, once no page is loading beside them.
+  const checks = [checkSizes, checkStates, checkFirstScreen];
+  const reports = await Promise.all(checks.map((check, n) => check({ send: c.send, once: c.once, sessionId: tabs[n], port })));
+  failures.push(...reports.flat());
   await c.send('Browser.close').catch(() => {});
   c.close();
 } finally {
