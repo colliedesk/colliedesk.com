@@ -98,7 +98,6 @@ export const agentsLabel = (plan: CloudPlan): string =>
 
 // While Founding is open, Team 25 is also on sale, for the teams Founding does not fit: 11 to 25 agents.
 // The /pricing card, its Markdown twin and the home page share these lines.
-export const FOUNDING_AGENTS = '3 to 10';
 export const TEAM_25_AGENTS = '11 to 25';
 export const TEAM_25_WHO = `For support teams of ${TEAM_25_AGENTS} agents.`;
 export const TEAM_25_IMPORT = 'We run the Freshdesk import with you.';
