@@ -104,6 +104,9 @@ jobs:
           package-manager-cache: false
       - run: sh scripts/brand-name-check.sh
       - run: pnpm install --frozen-lockfile
+      # Unused files and exports, and TODO comments without an issue number.
+      - run: pnpm exec knip --include files,exports
+      - run: sh .github/scripts/no-leftovers.sh
       - run: node scripts/founding-state.mjs > founding-state.json
       - run: pnpm run typecheck
       - run: pnpm run build
