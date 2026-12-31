@@ -30,7 +30,7 @@ export const statusTable = `Colliedesk is generally available. Everything marked
 | Customer ratings after resolve (CSAT) | **Shipped** |
 | Rules on arrival (assign, tag, priority, status) | **Shipped** |
 | Rules after a wait (act on a conversation that waited too long) | **Shipped** |
-| Macros | **Not built yet** |
+| Macros (a saved reply plus actions, applied in one step, with undo) | **Shipped** |
 | Live chat widget into the same inbox | **Shipped** |
 | Zendesk importer | **Not built yet** |`;
 
